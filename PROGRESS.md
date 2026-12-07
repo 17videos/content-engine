@@ -1,6 +1,6 @@
 # Content Business – Progress Log
 
-## Status: Milestone 1 (Analyse & plan) – plan approved 2026-12-07, awaiting visual-direction confirmation
+## Status: Milestone 2 (Free prototype) – 3 test videos produced, awaiting owner review
 
 ### Done
 - [x] Plan approved by owner (Python + GitHub Actions + Google Sheet instead of n8n; dedicated Google account: yes)
@@ -16,6 +16,23 @@
   - Verified 2026-12-07: test prompt succeeded via OpenAI-compatible endpoint, model `gemini-3.5-flash-lite`
   - Note: gemini-2.5-flash is retired for new users; native /v1beta/models listing rejects the Bearer key (fine, not needed)
 
+- [x] Visual direction confirmed: 3D cartoon style
+- [x] Built the content engine (`engine/`), all free/open-source:
+  - 3D renderer (three.js in headless Chromium): 21 character types, 16 sets, 52 props (incl. animals/vehicles/emoji icons), 21 actions, 6 auto-framed camera shots, animated captions + labels
+  - Narration: Kokoro TTS (Apache-2.0, runs on CPU ~4x real time)
+  - SFX + music: synthesized in code (no licensing risk)
+  - Scripts: Gemini 3.5 Flash (free) → topic ideas → script → AI fact-check → fixes
+  - QC: resolution, fps, audio, duration, loudness (-14 LUFS), black frames, caption timing/readability, scene order
+- [x] 3 prototype videos in `review/` (see review/REVIEW.md); ~6-7 min render each, ~4 Gemini calls each
+- [x] Revision flow tested (edit script → re-render with zero AI calls)
+- [x] Code committed to a local git repo (not yet pushed anywhere)
+
+### Lessons from prototype
+- Free Gemini hits "high demand"/rate limits at times: pipeline waits and retries (one video took 20 min instead of 7). Fine for a few videos/day.
+- AI fact-check missed a wrong name → keep human/source check in approval step.
+- Fact-fix step flattened humour → prompt updated to keep hooks punchy.
+- Over-told topics (Emu War) get picked → topic scoring now penalises familiarity.
+
 ### Limitations hit
 - YouTube blocks video downloads from cloud servers (bot check). Audio, exact duration and cut timing not measured.
   Optional fix: owner uploads screen recordings to Google Drive.
@@ -23,5 +40,6 @@
 ### Costs to date: AUD $0 (no services signed up)
 
 ### Next
-- Owner confirms visual direction (3D low-poly animation engine vs AI-illustration)
-- Build prototype renderer, produce 3–5 test videos
+- Owner reviews 3 videos + picks narrator voice (samples/voices/)
+- Owner creates free GitHub account → private repo for durable storage + free cloud scheduling (Milestone 4)
+- Automate metadata regeneration after revisions; measure caption timing from audio
