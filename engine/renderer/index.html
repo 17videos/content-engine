@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: "Baloo 2"; font-weight: 800; src: url(/node_modules/@fontsource/baloo-2/files/baloo-2-latin-800-normal.woff2) format("woff2"); }
+@font-face { font-family: "Fredoka"; font-weight: 700; src: url(/node_modules/@fontsource/fredoka/files/fredoka-latin-700-normal.woff2) format("woff2"); }
+html, body { margin: 0; padding: 0; background: #000; overflow: hidden; }
+#wrap { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
+#c { position: absolute; inset: 0; width: 1080px; height: 1920px; display: block; }
+#cap { position: absolute; left: 50%; top: var(--captop); max-width: 880px; text-align: center;
+  font-family: var(--capfont), sans-serif; font-weight: 800; font-size: 104px; line-height: 1.0; color: #fff;
+  -webkit-text-stroke: 16px #111; paint-order: stroke fill; letter-spacing: 1px;
+  text-shadow: 0 8px 0 rgba(0,0,0,0.35); transform: translate(-50%,-50%); white-space: normal; opacity: 0; }
+#cap .hi { color: var(--hi); }
+#label { position: absolute; left: 50%; top: 9%; max-width: 940px; text-align: center; font-family: var(--capfont), sans-serif;
+  font-weight: 800; font-size: 120px; line-height: 0.95; color: var(--hi); -webkit-text-stroke: 18px #111; paint-order: stroke fill;
+  text-shadow: 0 10px 0 rgba(0,0,0,0.35); opacity: 0; transform-origin: 50% 50%; }
+#flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+</style>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
+</head><body>
+<div id="wrap"><canvas id="c" width="1080" height="1920"></canvas><div id="label"></div><div id="cap"></div><div id="flash"></div></div>
+<script>window.__TIMELINE = null;</script>
+<script type="module">
+  const r = await fetch('/timeline.json'); window.__TIMELINE = await r.json();
+  await import('/renderer/stage.js');
+</script>
+</body></html>

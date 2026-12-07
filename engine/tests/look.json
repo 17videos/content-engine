@@ -1,0 +1,18 @@
+{"fps":30,"width":1080,"height":1920,"duration":12,
+ "brand":{"highlight":"#FFD84D","uppercase":true},
+ "scenes":[
+  {"start":0,"end":3,"set":{"name":"station","params":{"text":"SAKURA STATION"}},
+   "actors":[{"id":"a","type":"salaryman","x":0,"z":0,"action":"shocked"},{"id":"b","type":"conductor","x":1.3,"z":-0.3,"action":"talk","facing":"tl"}],
+   "props":[{"type":"note","held_by":"b","text":"DELAY CERTIFICATE 7 MIN"}],
+   "shots":[{"cam":"medium","yaw":10}]},
+  {"start":3,"end":6,"set":{"name":"office"},
+   "actors":[{"id":"a","type":"salaryman","x":-0.6,"z":0,"action":"bow"},{"id":"c","type":"boss","x":1.0,"z":-0.2,"action":"angry","facing":"tl"}],
+   "shots":[{"cam":"two","yaw":-12}]},
+  {"start":6,"end":9,"set":{"name":"trench"},
+   "actors":[{"id":"s","type":"soldier","x":0,"z":0,"action":"point","facing":"tr"}],
+   "shots":[{"cam":"low","yaw":15}]},
+  {"start":9,"end":12,"set":{"name":"ballroom"},
+   "actors":[{"id":"g","type":"groom","x":-0.4,"z":0,"action":"dance"},{"id":"br","type":"bride","x":0.4,"z":0,"action":"cheer"}],
+   "shots":[{"cam":"over"}]}],
+ "captions":[{"start":0.2,"end":2.9,"words":[{"w":"A"},{"w":"LATE","hi":true},{"w":"NOTE"}]},{"start":3.2,"end":5.9,"words":[{"w":"for"},{"w":"your"},{"w":"boss","hi":true}]}],
+ "labels":[{"text":"SORRY WE'RE LATE","start":3.3,"end":5.8}]}

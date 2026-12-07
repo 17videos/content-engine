@@ -1,0 +1,14 @@
+{"fps":30,"width":1080,"height":1920,"duration":9,"brand":{"highlight":"#FFD84D","uppercase":true},
+ "scenes":[
+  {"start":0,"end":3,"set":{"name":"lab","params":{"text":"PROJECT PIGEON"}},
+   "actors":[{"id":"sk","type":"scientist","x":-0.4,"z":0,"facing":"tr","actions":[{"at":0,"do":"point"},{"at":0.6,"do":"cheer"}]}],
+   "props":[{"type":"bird","x":0.6,"z":0.2,"y":0.95},{"type":"desk","x":0.6,"z":0.2},{"type":"missile","x":1.6,"z":-0.8}],
+   "shots":[{"cam":"medium","yaw":-8,"target":"sk"}]},
+  {"start":3,"end":6,"set":{"name":"park"},
+   "actors":[{"id":"k","type":"kid","x":-0.5,"z":0,"action":"wave"}],
+   "props":[{"type":"dog","x":0.6,"z":0.2},{"type":"rabbit","x":1.2,"z":-0.4},{"type":"icon","text":"🕊️","x":0,"y":2.2,"z":0,"appear":0.4}],
+   "shots":[{"cam":"two","yaw":12}]},
+  {"start":6,"end":9,"set":{"name":"battlefield"},
+   "actors":[{"id":"s","type":"soldier","x":-0.8,"z":0.3,"action":"shocked"}],
+   "props":[{"type":"tank","x":1.2,"z":-1.5},{"type":"emu","x":0.5,"z":0.1},{"type":"plane","x":0,"z":-3,"y":4}],
+   "shots":[{"cam":"wide","yaw":0}]}]}

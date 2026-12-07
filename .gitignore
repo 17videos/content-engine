@@ -1,0 +1,14 @@
+# large / regenerable files
+engine/models/
+engine/node_modules/
+engine/output/
+engine/samples/
+engine/tests/*_stills/
+engine/tests/*.mp4
+engine/tests/*_sheet*.jpg
+*.wav
+*.mp4
+__pycache__/
+# never commit secrets
+.env
+*.key
