@@ -42,3 +42,33 @@ Status of all three: **AWAITING APPROVAL** (nothing is published or uploaded any
 - Music and sound effects are generated in code: licence-safe but simple. Tell me if they sound cheap.
 - When a script is revised, the description/claims aren't regenerated yet (fixed by hand here; I'll automate it).
 - AI fact-checking missed a name error in video 01 — a human/source check stays in the approval step.
+---
+# Round 2 (voice: af_heart, measured caption timing, all fixes)
+
+## 04. When Americans Legally Mailed Babies Through the Post
+- File: `review/04-when-americans-legally-mailed-babies-thr.mp4` — 41s, QC: PASS
+- Note: Revised: postman character, train moved out of shot, kid close-up fixed. Facts checked against my own knowledge (James Beagle, May Pierstorff).
+- **YouTube description:** In 1913, parcel post regulations in the US didn't explicitly forbid mailing human beings. Parents like Jesse Beagle and the family of May Pierstorff briefly used postmen to deliver their children for cheap.
+- **Instagram caption:** When stamps were cheaper than train tickets, Americans got creative! 📮👶
+- **Hashtags:** #history #usps #weirdhistory #todayilearned #historyfacts
+- **Claims (suggested sources are AI guesses — verify before publishing):**
+  - In 1913, Parcel Post launched in the United States without a rule explicitly banning humans. — _Smithsonian National Postal Museum_
+  - Jesse Beagle mailed his baby boy James for 15 cents in postage. — _Smithsonian Institution Archives / US Postal Service Records_
+  - Four-year-old Charlotte May Pierstorff was mailed by train in Idaho in 1914 for 53 cents. — _Smithsonian National Postal Museum_
+  - The Postmaster General officially banned sending children by mail in 1914. — _United States Postal Service Historical Records_
+
+## 05. France Built a Secret Second Paris in WWI
+- File: `review/05-france-built-a-secret-second-paris-in-ww.mp4` — 43s, QC: PASS
+- Note: Revised: removed an unverified station name; descriptions no longer cite unverified publications. Known flaw: one shot ("NEVER BOMBED") is mostly a wall.
+- **YouTube description:** During World War One, France secretly built a decoy Paris on the River Seine to trick German bombers terrorizing the city at night. The site featured wooden buildings, canvas roofs, and special electric lights to simulate streets and running trains. The elaborate project was nearly finished in late 1918 before the war ended without any bombs hitting it.
+- **Instagram caption:** France secretly built a decoy Paris out of wood and canvas during World War One to trick German bombers!
+- **Hashtags:** #Paris #WW1 #History #FrenchHistory #WorldWarOne #DecoyParis
+- **Claims (suggested sources are AI guesses — verify before publishing):**
+  - France secretly built a decoy Paris during World War One. — _Smithsonian Magazine_
+  - German bombers were terrorizing the real Paris at night. — _Smithsonian Magazine_
+  - They picked a spot on the River Seine just north of the city. — _Le Figaro Archives_
+  - Construction workers built fake wooden buildings and translucent canvas roofs. — _Smithsonian Magazine_
+  - They even built a fake train station out of wood and canvas. — _Smithsonian Magazine_
+  - Special electric lights were designed to look like glowing city streets and running trains from above. — _Le Figaro Archives_
+  - The elaborate decoy was almost finished in late 1918. — _Smithsonian Magazine_
+  - But then the war ended before any German bombs actually hit it. — _Smithsonian Magazine_

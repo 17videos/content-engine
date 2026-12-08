@@ -94,7 +94,7 @@ Return JSON:
   "props":[{{"type":"sign","x":1.2,"z":-0.5,"text":"..."}}],
   "shots":[{{"at":0,"cam":"medium","yaw":10,"target":"a"}}],
   "label":"", "sfx":"pop"}}],
-"description":"2-3 sentence YouTube description incl. the key fact and a source mention",
+"description":"2-3 sentence YouTube description incl. the key fact (do not name specific publications)",
 "caption":"Instagram caption, 1-2 lines",
 "hashtags":["#..."],
 "claims":[{{"claim":"each factual claim in the narration","source":"specific reputable source"}}]}}"""}]
@@ -161,7 +161,8 @@ def refresh_metadata(script):
 {narration}
 
 Write metadata that matches it exactly. Do not add facts that are not in the narration. Spell names exactly as in the narration.
-Return JSON: {{"description":"2-3 sentences incl. a source mention","caption":"Instagram caption, 1-2 lines",
+Do NOT name specific publications, archives or websites in the description (we have not verified them). The "source" field is only a SUGGESTION of where a human should verify the claim.
+Return JSON: {{"description":"2-3 sentences","caption":"Instagram caption, 1-2 lines",
 "hashtags":["5-8 relevant hashtags"],"claims":[{{"claim":"each factual claim, quoted from the narration","source":"specific reputable source"}}]}}"""}]
     m = chat(msgs, temperature=0.4)
     for k in ("description", "caption", "hashtags", "claims"):

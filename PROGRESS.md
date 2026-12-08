@@ -1,6 +1,6 @@
 # Content Business – Progress Log
 
-## Status: Milestone 2 (Free prototype) – 3 test videos produced, awaiting owner review
+## Status: Milestone 2 (Free prototype) – 5 test videos produced, awaiting owner review + GitHub connection
 
 ### Done
 - [x] Plan approved by owner (Python + GitHub Actions + Google Sheet instead of n8n; dedicated Google account: yes)
@@ -27,6 +27,13 @@
 - [x] Revision flow tested (edit script → re-render with zero AI calls)
 - [x] Code committed to a local git repo (not yet pushed anywhere)
 
+- [x] Voice switched to af_heart (owner choice)
+- [x] Caption timing measured from audio (prefix synthesis + snap to pauses), short-caption merge
+- [x] Metadata auto-refreshes after fixes/revisions; descriptions no longer cite unverified publications
+- [x] Guardrails: big props pushed behind actors, camera yaw limited, scale-aware close-ups, postman character, network-timeout retries
+- [x] Videos 04 (mail-order babies) and 05 (decoy Paris) produced, QC pass
+- [x] Owner created GitHub account (repo + connection pending)
+
 ### Lessons from prototype
 - Free Gemini hits "high demand"/rate limits at times: pipeline waits and retries (one video took 20 min instead of 7). Fine for a few videos/day.
 - AI fact-check missed a wrong name → keep human/source check in approval step.
@@ -40,6 +47,6 @@
 ### Costs to date: AUD $0 (no services signed up)
 
 ### Next
-- Owner reviews 3 videos + picks narrator voice (samples/voices/)
-- Owner creates free GitHub account → private repo for durable storage + free cloud scheduling (Milestone 4)
-- Automate metadata regeneration after revisions; measure caption timing from audio
+- Owner: create private repo `content-engine`, connect at claude.ai/connect-github, send username → push code
+- Owner reviews videos 01-05 (voice/music/pacing feedback)
+- Then Milestone 4: GitHub Actions schedule + Google Sheet control panel + email notifications
