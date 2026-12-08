@@ -15,9 +15,19 @@ def chunk_captions(timing, emphasis, scene_end, uppercase):
         cur.append((w, s, e))
         txt = " ".join(x[0] for x in cur)
         nxt = timing[i + 1][0] if i + 1 < len(timing) else ""
-        if len(cur) >= 3 or len(txt) + len(nxt) > 17 or re.search(r"[,.!?;:—]$", w):
+        dangling = re.sub(r"[^\w']", "", w).lower() in {"a", "an", "the", "at", "to", "of", "in", "on", "by", "for", "and", "with", "his", "her", "their", "my", "your"}
+        if (len(cur) >= 3 and not (dangling and len(txt) + len(nxt) <= 19)) or len(txt) + len(nxt) > 17 or re.search(r"[,.!?;:—]$", w):
             chunks.append(cur); cur = []
     if cur: chunks.append(cur)
+    # merge captions that would flash by too fast (< 0.3 s) into a neighbour when they fit
+    merged = []
+    for c in chunks:
+        if merged and (c[-1][2] - c[0][1] < 0.3 or merged[-1][-1][2] - merged[-1][0][1] < 0.3) \
+                and len(" ".join(x[0] for x in merged[-1] + c)) <= 20:
+            merged[-1] = merged[-1] + c
+        else:
+            merged.append(c)
+    chunks = merged
     out = []
     for j, c in enumerate(chunks):
         start = c[0][1]; end = chunks[j + 1][0][1] if j + 1 < len(chunks) else min(scene_end, c[-1][2] + 0.25)

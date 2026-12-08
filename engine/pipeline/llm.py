@@ -30,6 +30,11 @@ def chat(messages, json_mode=True, temperature=0.9, max_retries=4):
                 if e.code in (429, 500, 503):
                     time.sleep(20 * 2 ** attempt); continue
                 break  # other errors: try next model
+            except (TimeoutError, urllib.error.URLError, ConnectionError) as e:
+                last = f"{model} network: {e}"
+                with open(CALL_LOG, "a") as f:
+                    f.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')} {model} FAIL network {e}\n")
+                time.sleep(15 * (attempt + 1)); continue
             except (ValueError, KeyError) as e:
                 last = f"{model} bad output: {e}"; continue
     raise RuntimeError(f"LLM failed: {last}")

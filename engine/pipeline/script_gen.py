@@ -70,7 +70,7 @@ sets: {SETS}
 character types: {CHARACTERS}
 actions: {ACTIONS}
 expressions: {EXPRESSIONS}
-props: {PROPS}   (sign/board/note take "text"; icon takes an emoji "text"; note/phone can be held via "held_by")
+props: {PROPS}   (train/ship/plane/tank are BIG: place them in the background, z <= -3; the "platform" set already has a train; sign/board/note take "text"; icon takes an emoji "text"; note/phone can be held via "held_by")
 cameras: {CAMS}  (yaw -30..30 degrees for variety; "over" = top-down)
 Stage coordinates: x from -2.5 (screen left) to 2.5 (screen right), z from -2 (back) to 1.5 (front). Characters ~0.9 apart minimum.
 Facing: "camera", "left", "right", "tl", "tr", "away".
@@ -80,7 +80,7 @@ DIRECTING RULES (very important for quality):
 - VARIETY: use at least 4 different sets across the video, and never the same set more than 3 scenes in a row.
 - ACTION: every actor should DO something that matches the line (walk in, react, point at the subject, cheer, facepalm...). Use 2 actions per actor in most scenes (e.g. at 0 walk, at 0.5 shocked).
 - FRAMING: prefer "medium" and "close"; use "wide" at most twice and "over" at most once. Put the main actor near x=0 and the subject prop 0.8-1.2 to one side, and set the shot target to the main actor.
-- DISTINCT CHARACTERS: different people must look different. Give each actor its own "colors" override, e.g. {"body":"#2e86de"} or {"body":"#27ae60","hairColor":"#d4a017"}, and/or different types. Real people's skin tones: use "skin" in colors ("light","tan","brown","dark") where historically appropriate.
+- DISTINCT CHARACTERS: different people must look different. Give each actor its own "colors" override, e.g. {{"body":"#2e86de"}} or {{"body":"#27ae60","hairColor":"#d4a017"}}, and/or different types. Real people's skin tones: use "skin" in colors ("light","tan","brown","dark") where historically appropriate.
 - Don't put "cheer", "wave" or "shrug" in a "close" shot (arms get cut off); use "medium" for big gestures.
 - Props may use "appear" (0-1) to pop in at that moment of the scene, great for reveals.
 Keep the same character ids/types across scenes for continuity. Vary cameras (don't repeat the same shot twice in a row). Use the "label" field (max 4 words, big on-screen text) on 2-4 key moments only.
@@ -142,8 +142,15 @@ def validate(script):
                 if act.get("do") not in ACTIONS: problems.append(f"scene {i}: action {act.get('do')}"); act["do"] = "idle"
                 if act.get("expr") and act["expr"] not in EXPRESSIONS: act.pop("expr")
         s["props"] = [p for p in s.get("props", []) if p.get("type") in PROPS]
+        # huge props must sit behind the actors (a 10 m train on top of people hides them)
+        if s.get("set") == "platform": s["props"] = [p for p in s["props"] if p["type"] != "train"]
+        for p in s["props"]:
+            limit = {"train": -3.6, "ship": -2.5, "plane": -2.5, "tank": -1.2, "horse": -0.6, "cow": -0.6}.get(p["type"])
+            if limit is not None and float(p.get("z", 0)) > limit:
+                problems.append(f"scene {i}: moved {p['type']} back"); p["z"] = limit
         for sh in s.get("shots", []) or []:
             if sh.get("cam") not in CAMS: sh["cam"] = "medium"
+            sh["yaw"] = max(-35, min(35, float(sh.get("yaw", 0) or 0)))
     return problems
 
 

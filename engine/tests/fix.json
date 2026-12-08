@@ -1,0 +1,4 @@
+{"fps":30,"width":1080,"height":1920,"duration":6,"brand":{"highlight":"#FFD84D","uppercase":true},
+ "scenes":[
+  {"start":0,"end":3,"set":{"name":"station"},"actors":[{"id":"p","type":"postman","x":-0.4,"z":0,"action":"talk"},{"id":"may","type":"kid","x":0.4,"z":0,"action":"wave"}],"shots":[{"cam":"close","yaw":-10,"target":"may"}]},
+  {"start":3,"end":6,"set":{"name":"station"},"actors":[{"id":"p","type":"postman","x":-0.4,"z":0,"action":"point"},{"id":"may","type":"kid","x":0.4,"z":0,"action":"idle"}],"shots":[{"cam":"medium","yaw":10}]}]}

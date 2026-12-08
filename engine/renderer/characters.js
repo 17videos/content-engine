@@ -14,6 +14,7 @@ export const PRESETS = {
   soldier:    { body: '#6f8fc9', belt: '#5a3b22', hat: 'helmet', hatColor: '#6f8fc9', skin: 'light', strap: '#c9b38a' },
   scientist:  { body: '#f4f4f2', shirt: '#9fc3e8', tie: '#3a6ea5', hair: 'messy', hairColor: '#9a9a9a', skin: 'pale', glasses: true },
   doctor:     { body: '#f4f4f2', shirt: '#7fcbb5', hair: 'short', hairColor: '#3b2a1e', skin: 'tan', stethoscope: true },
+  postman:    { body: '#41577d', shirt: '#dfe6ee', tie: '#2a3550', hat: 'cap', hatColor: '#2a3550', skin: 'light', strap: '#7a4a25', buttons: '#d8b648' },
   worker:     { body: '#e0782f', belt: '#3c3c3c', hat: 'hardhat', hatColor: '#f2c230', skin: 'tan' },
   kid:        { body: '#f05a5a', hair: 'short', hairColor: '#5a3a1e', skin: 'light', scale: 0.72 },
   woman:      { body: '#c95b8e', hair: 'long', hairColor: '#3a2416', skin: 'tan' },

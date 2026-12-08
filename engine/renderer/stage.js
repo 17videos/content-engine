@@ -110,7 +110,9 @@ function placeCamera(S, shot, lt, positions) {
   if (shot.cam === 'over') {
     camera.position.set(tx + drift, Math.max(4.6, fitD * 0.9) - u * 0.4, tz + 2.6); camera.lookAt(tx, 0.7, tz);
   } else {
-    const [d0, h, ly] = PRESET[shot.cam] || PRESET.medium;
+    let [d0, h, ly] = PRESET[shot.cam] || PRESET.medium;
+    // close-ups follow the character's real head height (kids are shorter)
+    if (shot.cam === 'close') { const sc = (positions[ids[0]] || {}).s || 1; h *= sc; ly *= sc; d0 *= Math.max(0.8, sc); }
     const yaw = (shot.yaw ?? 0) * Math.PI / 180;
     const d = Math.max(d0, shot.cam === 'close' ? 0 : Math.min(fitD, 9)) * (1.06 - 0.1 * easeInOut(u)) * (shot.zoom || 1);
     camera.position.set(tx + Math.sin(yaw) * d + drift, h + (shot.cam === 'low' ? 0 : drift), tz + Math.cos(yaw) * d);
@@ -142,7 +144,7 @@ window.renderFrame = (t) => {
     A.ch.position.set(st.x, st.p.bob - st.p.sitDrop * 0.9, st.z);
     A.ch.rotation.set(-st.p.fall * 1.45, st.yaw, 0);
     applyPose(A.ch, st.p, st.expr);
-    positions[id] = { x: st.x, z: st.z };
+    positions[id] = { x: st.x, z: st.z, s: A.ch.scale.x };
   }
   S.scene.traverse(o => { if (o.userData.appear !== undefined) { const at = o.userData.appear * dur; const k = Math.max(0, Math.min(1, (lt - at) / 0.25)); const s = k < 1 ? k * 1.15 : 1; o.visible = lt >= at; o.scale.setScalar((o.userData.baseScale ??= o.scale.x) * (k < 1 ? s : 1)); } });
   S.scene.traverse(o => { const an = o.userData.anim; if (!an) return; o.userData.base ??= o.position.clone(); const b = o.userData.base;
