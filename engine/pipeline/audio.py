@@ -43,28 +43,42 @@ def speech_spans(a, min_gap=0.07):
     if start is not None: spans.append((start * 0.01, len(on) * 0.01))
     return spans
 
-def narrate(text, voice, lang, speed):
-    """Returns audio and per-word (word, start, end) timing within the clip."""
-    from kokoro_onnx import Kokoro  # noqa
-    a, sr = kokoro().create(text, voice=voice, speed=speed, lang=lang)
+def narrate(text, voice, lang, speed, method="prefix"):
+    """Returns audio and per-word (word, start, end) timing within the clip.
+    method="prefix": measure each word's end by synthesizing growing prefixes of the sentence
+    (the voice model gives no timings; this measures them with the same model).
+    method="syllable": fast estimate from syllable counts (fallback)."""
+    k = kokoro()
+    a, sr = k.create(text, voice=voice, speed=speed, lang=lang)
     assert sr == SR
     a, _ = trim(np.asarray(a, dtype=np.float32))
-    words = text.split()
-    dur = len(a) / SR
-    # split words into comma/period-delimited groups and try to match them to detected speech spans
-    groups, cur = [], []
-    for w in words:
-        cur.append(w)
-        if re.search(r"[,;:.!?—–]$", w): groups.append(cur); cur = []
-    if cur: groups.append(cur)
-    spans = speech_spans(a)
-    if len(spans) != len(groups):
-        spans = [(0.0, dur)]; groups = [words]
-    timing = []
-    for g, (s, e) in zip(groups, spans):
-        weights = [syllables(w) + 0.6 for w in g]; tot = sum(weights); t = s
-        for w, wt in zip(g, weights):
-            d = (e - s) * wt / tot; timing.append((w, t, t + d)); t += d
+    words = text.split(); dur = len(a) / SR
+    if method == "prefix" and len(words) > 1:
+        ends = []
+        for i in range(1, len(words)):
+            pa, _ = k.create(" ".join(words[:i]), voice=voice, speed=speed, lang=lang)
+            pa, _ = trim(np.asarray(pa, dtype=np.float32))
+            ends.append(len(pa) / SR)
+        ends.append(dur)
+        # prefixes end with sentence-final lengthening, so shrink a little and keep monotonic
+        ends = [min(e * 0.97, dur) for e in ends[:-1]] + [dur]
+        for i in range(1, len(ends)):
+            ends[i] = max(ends[i], ends[i - 1] + 0.08)
+        scale = dur / ends[-1]; ends = [e * scale for e in ends]
+        # snap each boundary to the quietest 10 ms within +/-100 ms (word gaps are quiet)
+        hop = int(0.01 * SR); env = np.array([np.sqrt(np.mean(a[j:j + hop] ** 2)) for j in range(0, len(a), hop)])
+        for i in range(len(ends) - 1):
+            c = int(ends[i] * 100); lo, hi = max(1, c - 10), min(len(env) - 1, c + 10)
+            if hi > lo: ends[i] = (lo + int(np.argmin(env[lo:hi]))) / 100
+        for i in range(1, len(ends)):
+            ends[i] = max(ends[i], ends[i - 1] + 0.06)
+        ends[-1] = max(ends[-1], dur)
+        starts = [0.0] + ends[:-1]
+        return a, list(zip(words, starts, ends))
+    # syllable estimate
+    weights = [syllables(w) + 0.6 for w in words]; tot = sum(weights); t = 0.0; timing = []
+    for w, wt in zip(words, weights):
+        d = dur * wt / tot; timing.append((w, t, t + d)); t += d
     return a, timing
 
 # ---------- SFX (synthesized) ----------

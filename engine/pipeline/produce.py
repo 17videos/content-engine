@@ -133,6 +133,10 @@ def main():
         print("FACT-CHECK:", check.get("overall"), [v["verdict"] for v in check["verdicts"]])
         if check.get("overall") == "reject": raise SystemExit("Fact-check rejected the premise; pick another idea.")
         script = script_gen.apply_fixes(script, check)
+    fixed = any(v["verdict"] != "correct" for v in script.get("_factcheck", {}).get("verdicts", []))
+    if (fixed or script.get("_revisions")) and not script.get("_metadata_refreshed"):
+        script = script_gen.refresh_metadata(script); script["_metadata_refreshed"] = True
+        print("METADATA refreshed to match final narration")
     problems = script_gen.validate(script)
     vid = datetime.datetime.now().strftime("%Y%m%d-%H%M%S") + "-" + re.sub(r"[^a-z0-9]+", "-", script["title"].lower())[:40].strip("-")
     vid_dir = OUT / brand["id"] / vid; vid_dir.mkdir(parents=True, exist_ok=True)

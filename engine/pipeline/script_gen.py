@@ -145,3 +145,18 @@ def validate(script):
         for sh in s.get("shots", []) or []:
             if sh.get("cam") not in CAMS: sh["cam"] = "medium"
     return problems
+
+
+def refresh_metadata(script):
+    """After fixes/revisions, rewrite description, caption and claims so they match the final narration."""
+    narration = " ".join(s["narration"] for s in script["scenes"])
+    msgs = [{"role": "user", "content": f"""This is the FINAL narration of a YouTube Short (titled "{script['title']}"):
+{narration}
+
+Write metadata that matches it exactly. Do not add facts that are not in the narration. Spell names exactly as in the narration.
+Return JSON: {{"description":"2-3 sentences incl. a source mention","caption":"Instagram caption, 1-2 lines",
+"hashtags":["5-8 relevant hashtags"],"claims":[{{"claim":"each factual claim, quoted from the narration","source":"specific reputable source"}}]}}"""}]
+    m = chat(msgs, temperature=0.4)
+    for k in ("description", "caption", "hashtags", "claims"):
+        if m.get(k): script[k] = m[k]
+    return script
