@@ -50,3 +50,9 @@
 - Owner: create private repo `content-engine`, connect at claude.ai/connect-github, send username → push code
 - Owner reviews videos 01-05 (voice/music/pacing feedback)
 - Then Milestone 4: GitHub Actions schedule + Google Sheet control panel + email notifications
+
+## Update: character redesign (toy-figure style)
+- Code pushed to GitHub (17videos/content-engine).
+- Word-sync added: actions, shots, props, labels and sound effects now start on the spoken word they belong to.
+- New character style (`engine/renderer/toy.js`) based on the look the owner chose: chunky toy figures, big round heads, expressive eyebrows, T-shirts with skin arms, trousers and shoes. These are our own designs, not copies of anyone's characters. It's now the default; the old blocky style is still available with `charStyle: "blocky"`.
+- Waiting on: the Quaternius Universal Animation Library 1 and 2 zips (CC0, free). With them, these characters can use real motion-capture-style animations.

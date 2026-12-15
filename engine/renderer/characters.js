@@ -129,7 +129,7 @@ function addHair(head, style, color) {
   }
   if (style === 'bun') head.add(mesh(new THREE.SphereGeometry(0.08, 16, 12), m, { y: 0.2, z: -0.12 }));
 }
-function addHat(head, type, color) {
+export function addHat(head, type, color) {
   const m = mat(color), top = 0.24;
   const grp = new THREE.Group(); head.add(grp);
   switch (type) {

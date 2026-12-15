@@ -1,11 +1,13 @@
 // Plays a timeline deterministically: window.renderFrame(t) draws the exact frame for time t.
 import * as THREE from 'three';
-import { makeCharacter, pose, lerpPose, applyPose } from './characters.js';
+import { makeCharacter as makeBlock, pose, lerpPose, applyPose } from './characters.js';
+import { makeCharacter as makeToy } from './toy.js';
 import { SETS, PROPS } from './sets.js';
 
 const TL = window.__TIMELINE;
 const W = TL.width || 1080, H = TL.height || 1920;
 const brand = TL.brand || {};
+const makeCharacter = brand.charStyle === 'blocky' ? makeBlock : makeToy;
 
 // ---------- DOM overlays ----------
 document.documentElement.style.setProperty('--hi', brand.highlight || '#FFD84D');
