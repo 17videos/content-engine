@@ -3,7 +3,7 @@
 set -e
 OUT=$1; YAW=${2:-0}; TYPE=${3:-person}; COL=${4:-'{"body":"#f07a2a","hair":"bald"}'}
 D=$(mktemp -d)
-EX="neutral happy laugh excited proud smug shocked scared sad crying angry furious annoyed suspicious eyeroll embarrassed nervous disgusted sleepy determined deadpan worried confused blink"
+EX="${EXLIST:-neutral happy laugh smug shocked sad angry furious annoyed suspicious worried nervous confused deadpan embarrassed determined}"
 node -e '
 const ex=process.argv[1].split(" "), yaw=+process.argv[2], type=process.argv[3], col=JSON.parse(process.argv[4]);
 const sc=ex.map((e,i)=>({start:i,end:i+1,set:{name:"studio"},actors:[{id:"z",type,colors:col,x:0,z:0,action:"idle",expr:e}],shots:[{cam:"close",yaw,zoom:0.85}]}));

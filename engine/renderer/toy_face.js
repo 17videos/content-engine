@@ -110,6 +110,21 @@ const SYN = { delighted: 'excited', mad: 'angry', rage: 'furious', surprised: 's
   grossed: 'disgusted', smirk: 'smug', proud_smile: 'proud', anxious: 'nervous', thinking: 'confused' };
 for (const [k, v] of Object.entries(SYN)) EXPR[k] = EXPR[v];
 export const EXPRESSIONS = Object.keys(EXPR);
+// SIMPLE = the owner's chosen look: plain dot eyes (they only blink), no nose, no extras (tears, blush, sweat),
+// no teeth/tongue; the acting is done by the eyebrows and a small simple mouth.
+export const SIMPLE = true;
+// expressions offered to the script writer in simple mode (the rest still work as synonyms)
+export const SIMPLE_EXPRESSIONS = ['neutral', 'happy', 'laugh', 'smug', 'shocked', 'sad', 'angry', 'furious', 'annoyed', 'suspicious', 'worried', 'nervous', 'confused', 'deadpan', 'embarrassed', 'determined'];
+function simplify(v, close) {
+  for (const S of ['A', 'B']) {
+    const e = (k, val) => { v[I['e' + S + k]] = val; };
+    e('ut', 0); e('l', -1.3); e('lt', 0); e('px', 0); e('py', 0); e('s', 1); e('w', 0); e('pp', 1);
+    e('u', 1.3 + (-1.0 - 1.3) * close);
+  }
+  v[I.blush] = 0; v[I.sweat] = 0; v[I.tear] = 0; v[I.vein] = 0;
+  v[I.mth] = 0; v[I.mtl] = 0; v[I.mtg] = 0; v[I.mwv] = 0;
+  v[I.mup] = Math.min(v[I.mup], 0.012); v[I.mlo] = Math.min(v[I.mlo], 0.032);
+}
 // mapping of the new names onto the six-ish faces the older flat "blocky" style can draw
 export const ALIAS = { laugh: 'happy', excited: 'happy', proud: 'happy', delighted: 'happy', furious: 'angry', annoyed: 'angry', determined: 'angry', disgusted: 'angry',
   suspicious: 'smug', eyeroll: 'smug', deadpan: 'neutral', sleepy: 'blink', embarrassed: 'worried', nervous: 'worried', scared: 'shocked', crying: 'sad' };
@@ -179,7 +194,7 @@ export function face(head, P, skin) {
     const b = m(geo, brow); b.castShadow = false; b.userData.side = s; head.add(b);
     F.brows.push({ s, geo, base, mesh: b });
   }
-  head.add(m(new THREE.SphereGeometry(0.034, 10, 8), mat(skin), 0, -0.03, 0.25));             // nose
+  if (!SIMPLE) head.add(m(new THREE.SphereGeometry(0.034, 10, 8), mat(skin), 0, -0.03, 0.25));             // nose
   for (const s of [1, -1]) { const ear = m(new THREE.SphereGeometry(0.05, 10, 8), mat(skin), s * 0.25, 0.0, 0); ear.scale.set(0.5, 1, 0.8); head.add(ear); }
   if (P.glasses) {
     for (const s of [1, -1]) { const gl = m(new THREE.TorusGeometry(0.055, 0.0062, 6, 24), dark); orient(gl, s * 0.09, 0.015, 0.026); gl.castShadow = false; head.add(gl); }
@@ -359,6 +374,7 @@ export function makeSetExpr(F) {
     // blink (skip when the eyes are already shut / squeezed by the lower lid)
     const b = clamp(fx.blink || 0);
     if (b > 0 && !ex.noBlink && v[I.eAl] < 0.2 && v[I.eBl] < 0.2) both(v, 'u', u => u + (Math.min(u, -1.0) - u) * b);
+    if (SIMPLE) simplify(v, name === 'blink' ? 1 : b);
     apply(F, v, et);
   };
 }
