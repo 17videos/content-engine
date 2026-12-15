@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { makeCharacter as makeBlock, pose, lerpPose, applyPose } from './characters.js';
 import { makeCharacter as makeToy } from './toy.js';
 import { SETS, PROPS } from './sets.js';
+import { ALIAS as EXPR_ALIAS } from './toy_face.js';
 
 const TL = window.__TIMELINE;
 const W = TL.width || 1080, H = TL.height || 1920;
@@ -64,6 +65,29 @@ function buildScene(sc, idx) {
   return { scene, actors, sc, rnd: seeded(idx + 1), props: scene, focus };
 }
 
+// ---------- Faces: deterministic lip flap and blinking ----------
+const hash1 = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+// mouth openness 0..1 and vowel roundness for talking: irregular syllables (~6-8 per second) grouped into words with short pauses
+function lipFlap(t, seed) {
+  const x = t * 6.8 + 0.45 * Math.sin(t * 2.3 + seed * 9) + seed * 17;
+  const i = Math.floor(x), f = x - i;
+  const word = Math.floor(t * 1.15 + seed * 5 + 0.3 * Math.sin(t * 0.7));
+  const pause = hash1(word * 3.1 + seed * 50) < 0.2 && (t * 1.15 + seed * 5 + 0.3 * Math.sin(t * 0.7)) % 1 > 0.72;
+  const amp = pause ? 0 : hash1(i + seed * 91) < 0.12 ? 0.15 : 0.35 + 0.65 * hash1(i * 1.37 + 7 + seed * 13);
+  return { o: amp * (0.15 + 0.85 * Math.pow(Math.sin(Math.PI * f), 0.8)), v: hash1(i * 2.11 + 3 + seed * 29) };
+}
+// blink closure 0..1: irregular intervals (1.8-5 s), fast close / slower open, occasional double blink
+function blinkAt(t, seed) {
+  const curve = (d) => d < 0 ? 0 : d < 0.055 ? d / 0.055 : d < 0.085 ? 1 : d < 0.21 ? 1 - (d - 0.085) / 0.125 : 0;
+  let tb = 0.3 + hash1(seed * 37) * 2.2, b = 0;
+  for (let k = 0; tb < t + 0.01 && k < 400; k++) {
+    b = Math.max(b, curve(t - tb));
+    if (hash1(seed * 11 + k * 5.3) < 0.18) b = Math.max(b, curve(t - tb - 0.26));
+    tb += 1.8 + 3.2 * hash1(seed * 23 + k * 1.7);
+  }
+  return b;
+}
+
 // ---------- Actor state at local time ----------
 function actorState(A, lt, dur) {
   const s = A.spec;
@@ -82,14 +106,24 @@ function actorState(A, lt, dur) {
   const g = segs[cur];
   let p = pose(g.do, lt - g.t0, A.phase * 5);
   if (cur > 0 && lt - g.t0 < 0.18) p = lerpPose(pose(segs[cur - 1].do, lt - segs[cur - 1].t0, A.phase * 5), p, (lt - g.t0) / 0.18);
-  let expr = g.expr || p.expr || s.expr || 'neutral';
-  if (p.expr === 'talk' && g.expr) expr = (Math.floor(lt * 7) % 2) ? 'talk' : g.expr;
-  const blinkT = (lt + A.phase * 3) % 3.3;
-  if (blinkT < 0.12 && ['neutral', 'smug', 'sad', 'worried', 'angry'].includes(expr)) expr = 'blink';
+  // expression: explicit segment/actor expr wins over the action's default face; 'talk' becomes a lip-flap layer
+  const segExpr = (sg, pe) => { const e = sg.expr || (pe && pe !== 'talk' ? pe : null) || s.expr || 'neutral'; return e === 'talk' ? 'neutral' : e; };
+  const expr = segExpr(g, p.expr);
+  const talking = (g.talk ?? s.talk ?? (g.do === 'talk')) || g.expr === 'talk' || (!g.expr && s.expr === 'talk');
+  // when did this expression start (consecutive segments with the same face keep running), and what was before it
+  let i0 = cur, prev = null;
+  while (i0 > 0) { const sp = segs[i0 - 1], pe = segExpr(sp, pose(sp.do, Math.max(0, lt - sp.t0), A.phase * 5).expr); if (pe !== expr) { prev = pe; break; } i0--; }
+  const et = lt - segs[i0].t0;
+  if (A.fseed === undefined) { let h = 7; for (const ch of String(s.id)) h = (h * 31 + ch.charCodeAt(0)) % 9973; A.fseed = h / 9973; }
+  const fx = { t: lt, et, blink: blinkAt(lt, A.fseed), talk: 0, vowel: 0.5 };
+  if (prev && et < 0.16) { fx.from = prev; fx.k = et / 0.16; }
+  if (talking) { const tk = lipFlap(lt, A.fseed); fx.talk = tk.o * Math.min(1, (lt - g.t0) / 0.1); fx.vowel = tk.v; }
+  const look = g.look ?? s.look;
+  if (look !== undefined) { const L = { left: -1, right: 1, up: 0, down: 0, camera: 0 }; fx.look = typeof look === 'number' ? look : (L[look] ?? 0); fx.lookY = look === 'up' ? 1 : look === 'down' ? -1 : 0; }
   let face = g.face ?? s.facing ?? 'camera';
   let yaw = typeof face === 'number' ? face * Math.PI / 180 : (FACING[face] ?? 0);
   if (heading !== null && p.move) yaw = heading;
-  return { x, z, yaw, p, expr };
+  return { x, z, yaw, p, expr, fx };
 }
 
 // ---------- Camera ----------
@@ -145,7 +179,10 @@ window.renderFrame = (t) => {
     const A = S.actors[id], st = actorState(A, lt, dur);
     A.ch.position.set(st.x, st.p.bob - st.p.sitDrop * 0.9, st.z);
     A.ch.rotation.set(-st.p.fall * 1.45, st.yaw, 0);
-    applyPose(A.ch, st.p, st.expr);
+    // face first (with blend/talk/blink layers), then the pose; applyPose repeats the same name, which setExpr treats as a no-op
+    const nm = brand.charStyle === 'blocky' ? (st.fx.talk > 0.4 ? 'talk' : st.fx.blink > 0.6 && ['neutral', 'smug', 'sad', 'worried', 'angry'].includes(EXPR_ALIAS[st.expr] || st.expr) ? 'blink' : (EXPR_ALIAS[st.expr] || st.expr)) : st.expr;
+    A.ch.userData.parts.setExpr(nm, st.fx);
+    applyPose(A.ch, st.p.expr ? { ...st.p, expr: null } : st.p, nm);
     positions[id] = { x: st.x, z: st.z, s: A.ch.scale.x };
   }
   S.scene.traverse(o => { if (o.userData.appear !== undefined) { const at = o.userData.appear * dur; const k = Math.max(0, Math.min(1, (lt - at) / 0.25)); const s = k < 1 ? k * 1.15 : 1; o.visible = lt >= at; o.scale.setScalar((o.userData.baseScale ??= o.scale.x) * (k < 1 ? s : 1)); } });

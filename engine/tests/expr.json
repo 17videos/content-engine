@@ -1,0 +1,17 @@
+{"fps":30,"width":1080,"height":1920,"duration":12,"brand":{"highlight":"#FFD84D","uppercase":true},
+ "scenes":[
+  {"start":0,"end":3,"set":{"name":"studio"},
+   "actors":[{"id":"a1","type":"person","colors":{"body":"#f07a2a","hair":"bald"},"x":-0.9,"z":0,"action":"idle","expr":"neutral"},
+             {"id":"a2","type":"person","colors":{"body":"#f07a2a","hair":"bald"},"x":-0.3,"z":0,"action":"idle","expr":"happy"},
+             {"id":"a3","type":"person","colors":{"body":"#f07a2a","hair":"bald"},"x":0.3,"z":0,"action":"idle","expr":"angry"},
+             {"id":"a4","type":"person","colors":{"body":"#f07a2a","hair":"bald"},"x":0.9,"z":0,"action":"idle","expr":"sad"}],
+   "shots":[{"cam":"wide","yaw":0}]},
+  {"start":3,"end":6,"set":{"name":"studio"},
+   "actors":[{"id":"b","type":"person","colors":{"body":"#f07a2a","hair":"bald"},"x":0,"z":0,"action":"idle","expr":"furious"}],
+   "shots":[{"cam":"close","yaw":0}]},
+  {"start":6,"end":9,"set":{"name":"studio"},
+   "actors":[{"id":"c","type":"woman","colors":{"body":"#8a5cc9","hair":"long","hairColor":"#6b4226"},"x":0,"z":0,"action":"idle","expr":"laugh"}],
+   "shots":[{"cam":"close","yaw":0}]},
+  {"start":9,"end":12,"set":{"name":"studio"},
+   "actors":[{"id":"d","type":"person","colors":{"body":"#f07a2a","hair":"bald"},"x":0,"z":0,"action":"idle","expr":"annoyed"}],
+   "shots":[{"cam":"close","yaw":25}]}]}

@@ -324,7 +324,7 @@ export function pose(action, t, phase = 0) {
       p.Lx = -0.9 + s; p.Rx = -0.9 - s; p.Le = -1.6; p.Re = -1.6; p.Lz = 0.3; p.Rz = -0.3; p.lean = 0.15; p.expr = 'angry'; break;
     }
     case 'nod': p.headX = Math.max(0, Math.sin((t + phase) * 6)) * 0.3; p.expr = 'happy'; break;
-    case 'facepalm': p.Rx = -1.4 * k; p.Re = -2.4 * k; p.Rz = 0.35; p.headX = 0.3; p.expr = 'blink'; break;
+    case 'facepalm': p.Rx = -1.85 * k; p.Re = -1.0 * k; p.Rz = -0.65 * k; p.headX = 0.3; p.expr = 'blink'; break;
     case 'jump': { const j = Math.max(0, Math.sin((t + phase) * 4.5)); p.bob = j * 0.45; p.Lz = 0.3 + j * 2; p.Rz = -p.Lz; p.hipL = -j * 0.3; p.hipR = j * 0.3; p.expr = 'happy'; break; }
     case 'hold': p.Rx = -1.1; p.Re = -0.5; p.Rz = 0.05; break;
   }

@@ -56,3 +56,12 @@
 - Word-sync added: actions, shots, props, labels and sound effects now start on the spoken word they belong to.
 - New character style (`engine/renderer/toy.js`) based on the look the owner chose: chunky toy figures, big round heads, expressive eyebrows, T-shirts with skin arms, trousers and shoes. These are our own designs, not copies of anyone's characters. It's now the default; the old blocky style is still available with `charStyle: "blocky"`.
 - Waiting on: the Quaternius Universal Animation Library 1 and 2 zips (CC0, free). With them, these characters can use real motion-capture-style animations.
+
+## Update: character refinement (4 parallel helpers)
+- Hair (`toy_hair.js`): 12 sculpted, faceted styles with volume (short, messy, long, wavy, bob, bun, ponytail, curly, buzz, quiff, spiky, horseshoe) plus bald; they work with hats.
+- Body (`toy.js` + `toy_body.js`): smooth lofted bodies with no mannequin joints, crew-neck collars, sleeve hems, folds, suits with lapels, chunkier hands and shoes.
+- Fabric (`toy_cloth.js` + `toy_cloth_tex.js`): deterministic procedural cotton, denim, wool, twill, leather, rubber and satin; adds about 25% render time.
+- Faces (`toy_face.js` + `stage.js`): 23 expressions (eyelids, gaze, eye-roll, blush, tears, sweat), natural lip-flap and blinking, 0.16 s expression blends, optional "look".
+- The script writer now reads hair styles and expressions straight from the renderer files.
+- Facepalm pose fixed, with the angles worked out by calculation so the hand reaches the face.
+- Known weak spots: long hair can pass through the shoulders when the head turns; flat white teeth; the weave is subtle in wide shots; about 10k triangles per character.

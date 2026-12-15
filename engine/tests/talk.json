@@ -1,0 +1,3 @@
+{"fps":30,"width":1080,"height":1920,"duration":4,"scenes":[{"start":0,"end":4,"set":{"name":"home"},
+"actors":[{"id":"j","type":"woman","colors":{"body":"#8a5cc9","hair":"long","hairColor":"#6b4226"},"x":0,"z":0,"actions":[{"at":0,"do":"talk","expr":"happy"},{"at":0.5,"do":"talk","expr":"worried"}]}],
+"shots":[{"cam":"close","yaw":15}]}]}

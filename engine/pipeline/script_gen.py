@@ -24,6 +24,22 @@ SETS = _js_keys("sets.js", "SETS")
 PROPS = _js_keys("sets.js", "PROPS")
 ACTIONS = re.search(r"export const ACTIONS = \[(.*?)\]", (ENGINE / "renderer/characters.js").read_text()).group(1).replace("'", "").replace(" ", "").split(",")
 EXPRESSIONS = ["neutral", "happy", "shocked", "sad", "angry", "smug", "worried", "confused"]
+def _js_list(path, name, default):
+    try:
+        src = (ENGINE / "renderer" / path).read_text()
+        mm = re.search(name + r"\s*=\s*\[([^\]]*)\]", src)
+        return re.findall(r"'([a-z_]+)'", mm.group(1)) if mm else default
+    except OSError:
+        return default
+def _expr_names():
+    try:
+        src = (ENGINE / "renderer" / "toy_face.js").read_text()
+        body = src[src.index("export const EXPR = {"):src.index("export const EXPRESSIONS")]
+        return [n for n in re.findall(r"^  ([a-z_]+): X\(", body, re.M) if n not in ("talk", "blink")]
+    except (OSError, ValueError):
+        return EXPRESSIONS
+EXPRESSIONS = _expr_names()
+HAIR_STYLES = _js_list("toy_hair.js", "HAIR_STYLES", ["bald", "short", "long"])
 CAMS = ["wide", "medium", "close", "low", "two", "over"]
 
 
@@ -74,14 +90,14 @@ props: {PROPS}   (train/ship/plane/tank are BIG: place them in the background, z
 cameras: {CAMS}  (yaw -30..30 degrees for variety; "over" = top-down)
 Stage coordinates: x from -2.5 (screen left) to 2.5 (screen right), z from -2 (back) to 1.5 (front). Characters ~0.9 apart minimum.
 Facing: "camera", "left", "right", "tl", "tr", "away".
-Each actor has "actions": a list of {{"do": action, "on": "the EXACT word from this scene's narration when it should start", "expr": optional expression, "to": [x,z] only for walk/run/sneak}}. The first action may omit "on" (it starts with the scene).
+Each actor has "actions": a list of {{"do": action, "on": "the EXACT word from this scene's narration when it should start", "expr": optional expression, "to": [x,z] only for walk/run/sneak}}. The first action may omit "on" (it starts with the scene). FACES CARRY THE COMEDY: give every reaction a specific "expr" (e.g. eyeroll, deadpan, furious, embarrassed, suspicious, laugh), not just happy/sad. Optional "look": "left"/"right"/"up"/"down" makes eyes glance (side-eye at the other person).
 TIMING IS EVERYTHING: the action must happen ON the word that describes it ("...he FELL" -> {{"do":"fall","on":"fell"}}; "...and the crowd CHEERED" -> cheer on "cheered"). Same for props ("appear_on": word), extra camera cuts (shots: {{"cam":"close","on": word}}), the big label ("label_on": word) and the sound effect ("sfx_on": word).
 DIRECTING RULES (very important for quality):
 - SHOW THE SUBJECT: every scene must visibly contain the thing the narration talks about (an animal prop, vehicle prop, sign/board/screen with text, or an "icon" prop with an emoji, e.g. {{"type":"icon","text":"🕊️","x":0.8,"y":1.6,"z":0}}). Never leave a scene with only a character standing around.
 - VARIETY: use at least 4 different sets across the video, and never the same set more than 3 scenes in a row.
 - ACTION: every actor should DO what the line says, on the word that says it. Use 2-3 actions per actor in most scenes (e.g. walk in, then react on the key word).
 - FRAMING: prefer "medium" and "close"; use "wide" at most twice and "over" at most once. Put the main actor near x=0 and the subject prop 0.8-1.2 to one side, and set the shot target to the main actor.
-- DISTINCT CHARACTERS: different people must look different. Give each actor its own "colors" override, e.g. {{"body":"#2e86de"}} or {{"body":"#27ae60","hairColor":"#d4a017"}}, and/or different types. Real people's skin tones: use "skin" in colors ("light","tan","brown","dark") where historically appropriate.
+- DISTINCT CHARACTERS: different people must look different. Give each actor its own "colors" override, e.g. {{"body":"#2e86de"}} or {{"body":"#27ae60","hair":"curly","hairColor":"#d4a017"}}, and/or different types. Hair styles: {HAIR_STYLES}. Real people's skin tones: use "skin" in colors ("light","tan","brown","dark") where historically appropriate.
 - Don't put "cheer", "wave" or "shrug" in a "close" shot (arms get cut off); use "medium" for big gestures.
 - Props may use "appear_on": word to pop in exactly when they're mentioned, great for reveals.
 Keep the same character ids/types across scenes for continuity. Vary cameras (don't repeat the same shot twice in a row). Use the "label" field (max 4 words, big on-screen text) on 2-4 key moments only.
