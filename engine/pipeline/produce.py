@@ -35,9 +35,47 @@ def chunk_captions(timing, emphasis, scene_end, uppercase):
         out.append({"start": round(start, 3), "end": round(end, 3), "words": words})
     return out
 
+def _norm(w):
+    return re.sub(r"[^a-z0-9']", "", w.lower())
+
+def sync_to_words(scene, timing, start, end):
+    """Turn word cues ("on": "jumped") into exact times, so actions, shots, props, labels and
+    sound effects happen on the spoken word instead of at a guessed fraction of the scene."""
+    dur = max(0.01, end - start)
+    words = [(_norm(w), t0) for w, t0, _ in timing]
+    def when(cue, after=0):
+        c = _norm(str(cue).split()[0]) if cue else ""
+        if not c: return None
+        for j in list(range(after, len(words))) + list(range(0, after)):
+            if words[j][0] == c or (len(c) > 3 and words[j][0].startswith(c[:max(4, len(c) - 2)])):
+                return j, words[j][1]
+        return None
+    found = 0
+    def frac(t, lead=0.12):  # start a beat before the word: animators call this anticipation
+        return round(max(0.0, min(0.95, (t - lead - start) / dur)), 3)
+    for a in scene.get("actors", []):
+        idx = 0
+        for act in a.get("actions", []) or []:
+            r = when(act.get("on"), idx)
+            if r: idx, t = r; act["at"] = frac(t); found += 1
+        a["actions"] = sorted(a.get("actions", []) or [], key=lambda x: x.get("at", 0))
+    for p in scene.get("props", []):
+        r = when(p.get("appear_on"))
+        if r: p["appear"] = frac(r[1], 0.05); found += 1
+    for sh in scene.get("shots", []) or []:
+        r = when(sh.get("on"))
+        if r: sh["at"] = frac(r[1], 0.2); found += 1
+    scene["shots"] = sorted(scene.get("shots", []) or [], key=lambda x: x.get("at", 0))
+    cues = {}
+    for k in ("label_on", "sfx_on"):
+        r = when(scene.get(k))
+        cues[k] = (r[1] - 0.05) if r else None
+    return found, cues
+
 def build(brand, script, vid_dir):
     voice_parts, captions, labels, scenes, sfx_events = [], [], [], [], []
     cursor, gap = 0.12, 0.10
+    synced_total = 0
     for i, s in enumerate(script["scenes"]):
         a, timing = audio.narrate(s["narration"], brand["voice"], brand["voice_lang"], brand["voice_speed"])
         start = 0.0 if i == 0 else cursor
@@ -48,8 +86,10 @@ def build(brand, script, vid_dir):
         voice_parts.append((v0, a))
         abs_timing = [(w, v0 + t0, v0 + t1) for w, t0, t1 in timing]
         captions += chunk_captions(abs_timing, s.get("emphasis", []), end, brand["caption"]["uppercase"])
-        if s.get("label"): labels.append({"text": s["label"], "start": round(start + 0.15, 3), "end": round(end, 3), "tilt": -3 if i % 2 else 3})
-        if s.get("sfx") and s["sfx"] != "none": sfx_events.append((start + 0.03, s["sfx"]))
+        n_synced, cues = sync_to_words(s, abs_timing, start, end)
+        synced_total += n_synced
+        if s.get("label"): labels.append({"text": s["label"], "start": round(cues["label_on"] or start + 0.15, 3), "end": round(end, 3), "tilt": -3 if i % 2 else 3})
+        if s.get("sfx") and s["sfx"] != "none": sfx_events.append((cues["sfx_on"] or start + 0.03, s["sfx"]))
         params = {"text": s["set_text"]} if s.get("set_text") else {}
         scenes.append({"start": round(start, 3), "end": round(end, 3), "set": {"name": s["set"], "params": params},
                        "actors": s.get("actors", []), "props": s.get("props", []), "shots": s.get("shots", [])})
@@ -60,6 +100,7 @@ def build(brand, script, vid_dir):
                     "captionFont": brand["caption"]["font"], "captionTop": brand["caption"]["top"]},
           "scenes": scenes, "captions": captions, "labels": labels}
     (vid_dir / "timeline.json").write_text(json.dumps(tl, indent=1))
+    print(f"WORD SYNC: {synced_total} actions/shots/props timed to spoken words")
     # audio tracks
     n = int((duration + 0.5) * audio.SR)
     voice = np.zeros(n); fx = np.zeros(n)

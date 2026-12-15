@@ -74,15 +74,16 @@ props: {PROPS}   (train/ship/plane/tank are BIG: place them in the background, z
 cameras: {CAMS}  (yaw -30..30 degrees for variety; "over" = top-down)
 Stage coordinates: x from -2.5 (screen left) to 2.5 (screen right), z from -2 (back) to 1.5 (front). Characters ~0.9 apart minimum.
 Facing: "camera", "left", "right", "tl", "tr", "away".
-Each actor has "actions": a list of {{"at": 0-1 fraction of the scene, "do": action, "expr": optional expression, "to": [x,z] only for walk/run/sneak}}.
+Each actor has "actions": a list of {{"do": action, "on": "the EXACT word from this scene's narration when it should start", "expr": optional expression, "to": [x,z] only for walk/run/sneak}}. The first action may omit "on" (it starts with the scene).
+TIMING IS EVERYTHING: the action must happen ON the word that describes it ("...he FELL" -> {{"do":"fall","on":"fell"}}; "...and the crowd CHEERED" -> cheer on "cheered"). Same for props ("appear_on": word), extra camera cuts (shots: {{"cam":"close","on": word}}), the big label ("label_on": word) and the sound effect ("sfx_on": word).
 DIRECTING RULES (very important for quality):
 - SHOW THE SUBJECT: every scene must visibly contain the thing the narration talks about (an animal prop, vehicle prop, sign/board/screen with text, or an "icon" prop with an emoji, e.g. {{"type":"icon","text":"🕊️","x":0.8,"y":1.6,"z":0}}). Never leave a scene with only a character standing around.
 - VARIETY: use at least 4 different sets across the video, and never the same set more than 3 scenes in a row.
-- ACTION: every actor should DO something that matches the line (walk in, react, point at the subject, cheer, facepalm...). Use 2 actions per actor in most scenes (e.g. at 0 walk, at 0.5 shocked).
+- ACTION: every actor should DO what the line says, on the word that says it. Use 2-3 actions per actor in most scenes (e.g. walk in, then react on the key word).
 - FRAMING: prefer "medium" and "close"; use "wide" at most twice and "over" at most once. Put the main actor near x=0 and the subject prop 0.8-1.2 to one side, and set the shot target to the main actor.
 - DISTINCT CHARACTERS: different people must look different. Give each actor its own "colors" override, e.g. {{"body":"#2e86de"}} or {{"body":"#27ae60","hairColor":"#d4a017"}}, and/or different types. Real people's skin tones: use "skin" in colors ("light","tan","brown","dark") where historically appropriate.
 - Don't put "cheer", "wave" or "shrug" in a "close" shot (arms get cut off); use "medium" for big gestures.
-- Props may use "appear" (0-1) to pop in at that moment of the scene, great for reveals.
+- Props may use "appear_on": word to pop in exactly when they're mentioned, great for reveals.
 Keep the same character ids/types across scenes for continuity. Vary cameras (don't repeat the same shot twice in a row). Use the "label" field (max 4 words, big on-screen text) on 2-4 key moments only.
 "emphasis": 1-2 words from that scene's narration to highlight in captions.
 "sfx": one of pop, whoosh, ding, boing, thud, tick, cash, none.
@@ -90,10 +91,10 @@ Keep the same character ids/types across scenes for continuity. Vary cameras (do
 Return JSON:
 {{"title":"<60 chars, curiosity-driven, honest",
 "scenes":[{{"narration":"...","emphasis":["..."],"set":"...","set_text":"optional text for station/lab/classroom signs",
-  "actors":[{{"id":"a","type":"...","x":0,"z":0,"facing":"camera","actions":[{{"at":0,"do":"talk","expr":"happy"}}]}}],
-  "props":[{{"type":"sign","x":1.2,"z":-0.5,"text":"..."}}],
-  "shots":[{{"at":0,"cam":"medium","yaw":10,"target":"a"}}],
-  "label":"", "sfx":"pop"}}],
+  "actors":[{{"id":"a","type":"...","x":0,"z":0,"facing":"camera","actions":[{{"do":"walk","to":[0.3,0]}},{{"do":"shocked","on":"word","expr":"shocked"}}]}}],
+  "props":[{{"type":"sign","x":1.2,"z":-0.5,"text":"...","appear_on":"word"}}],
+  "shots":[{{"cam":"medium","yaw":10,"target":"a"}},{{"cam":"close","on":"word","target":"a"}}],
+  "label":"", "label_on":"word", "sfx":"pop", "sfx_on":"word"}}],
 "description":"2-3 sentence YouTube description incl. the key fact (do not name specific publications)",
 "caption":"Instagram caption, 1-2 lines",
 "hashtags":["#..."],
