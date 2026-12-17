@@ -160,44 +160,89 @@ def qc(brand, vid_dir, tl):
     (vid_dir / "qc.json").write_text(json.dumps(res, indent=1))
     return res
 
+def script_stage(brand, script, draft=None, log=print):
+    """Story -> punch-up -> fact-check -> staging -> director -> validate. Resumable: every finished step is
+    recorded in the script (and saved to `draft`), so `--script draft.json` continues where it stopped.
+    `script` is either {"_idea": idea} (fresh) or a saved script/draft."""
+    def save():
+        if draft:
+            Path(draft).parent.mkdir(parents=True, exist_ok=True)
+            Path(draft).write_text(json.dumps(script, indent=1, ensure_ascii=False))
+    idea = script.get("_idea", {})
+    legacy = bool(script.get("scenes")) and any(s.get("actors") for s in script["scenes"]) and not script.get("_staged")
+    if legacy:
+        script["_staged"] = True     # old one-shot scripts: already staged, skip the story steps
+    # 1. story (narration only)
+    if not script.get("scenes"):
+        story = script_gen.write_story(brand, idea)
+        script.update(story)
+        log("STORY:", script["title"], f"({len(script['scenes'])} lines)")
+        plan = script.get("_story_plan", {})
+        log("   protagonist:", plan.get("protagonist"), "| want:", plan.get("want"), "| stakes:", plan.get("stakes"))
+        save(); log("DRAFT SAVED:", draft)
+    # 2. punch-up
+    if not script.get("_story_scores") and not script.get("_staged"):
+        script = script_gen.punch_up(brand, script, log=log); save()
+    # 3. fact-check the final narration
+    if "_factcheck" not in script:
+        check = script_gen.fact_check(script); script["_factcheck"] = check
+        log("FACT-CHECK:", check.get("overall"), [v.get("verdict") for v in check.get("verdicts", [])])
+        if check.get("overall") == "reject":
+            save(); raise SystemExit("Fact-check rejected the premise; pick another idea.")
+        script = script_gen.apply_fixes(script, check)
+        if script.get("_fixes_applied"): log(f"   fixes rewrote {script['_fixes_applied']} lines")
+        save()
+    fixed = any(v.get("verdict") != "correct" for v in script.get("_factcheck", {}).get("verdicts", []))
+    if (fixed or script.get("_revisions") or script.get("_story_revised")) and not script.get("_metadata_refreshed"):
+        script = script_gen.refresh_metadata(script); script["_metadata_refreshed"] = True
+        log("METADATA refreshed to match final narration"); save()
+    # 4. staging: visuals written for the final narration, so every word cue exists
+    if not script.get("_staged"):
+        script = script_gen.stage_scenes(brand, script); save()
+        log("STAGED:", len(script["scenes"]), "scenes; sets:", [s.get("set") for s in script["scenes"]])
+    first = script_gen.validate(script)          # clamp first so the director sees valid building blocks
+    if not script.get("_directed"):
+        try:
+            script = script_gen.direct_review(script); script["_directed"] = True
+            log("DIRECTOR:", len(script.get("_direction_notes", [])), "scenes restaged")
+            for n in script.get("_direction_notes", [])[:12]: log("   -", str(n)[:160])
+        except RuntimeError as e:   # the review is a polish pass: an API outage should not lose the staged script
+            log("DIRECTOR skipped (LLM unavailable):", str(e)[:160])
+    problems = script_gen.validate(script)
+    script["_validate_report"] = {"before_director": first, "after_director": problems}
+    cue_fixes = [p for p in problems if "cue" in p]
+    if cue_fixes: log("CUE FIXES:", cue_fixes)
+    save()
+    script["_vocab_fixes"] = problems
+    return script
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--brand", default="brand_a"); ap.add_argument("--script"); ap.add_argument("--pick", type=int, default=0)
     ap.add_argument("--workers", default="2")
+    ap.add_argument("--script-only", action="store_true", help="stop after the script stage (no render)")
     args = ap.parse_args()
     brand = json.loads((ENGINE / "brands" / f"{args.brand}.json").read_text())
     used_f = OUT / "topics_used.json"; used = json.loads(used_f.read_text()) if used_f.exists() else []
     t0 = time.time()
     if args.script:
         script = json.loads(Path(args.script).read_text()); idea = script.get("_idea", {})
-        if "_factcheck" not in script:
-            check = script_gen.fact_check(script); script["_factcheck"] = check
-            print("FACT-CHECK:", check.get("overall"), [v["verdict"] for v in check["verdicts"]])
-            if check.get("overall") == "reject": raise SystemExit("Fact-check rejected the premise.")
-            script = script_gen.apply_fixes(script, check)
     else:
         drafts = OUT / "drafts"; drafts.mkdir(parents=True, exist_ok=True)
         ideas = script_gen.topic_ideas(brand, [u["topic"] for u in used if u["brand"] == brand["id"]])
         (drafts / f"{brand['id']}_ideas.json").write_text(json.dumps(ideas, indent=1, ensure_ascii=False))
         idea = ideas[args.pick]
         print("IDEA:", idea["topic"])
-        script = script_gen.write_script(brand, idea); script["_idea"] = idea; script["_ideas_considered"] = ideas
+        script = {"_idea": idea, "_ideas_considered": ideas}
+    drafts = OUT / "drafts"
+    if args.script:   # resume a draft in place; never overwrite a finished video's script.json
+        sp = Path(args.script).resolve()
+        draft = sp if sp.parent == drafts.resolve() else drafts / f"{brand['id']}_resumed_{int(time.time())}.json"
+    else:
         draft = drafts / f"{brand['id']}_draft_{int(time.time())}.json"
-        draft.write_text(json.dumps(script, indent=1, ensure_ascii=False))
-        print("DRAFT SAVED:", draft)
-        check = script_gen.fact_check(script); script["_factcheck"] = check
-        print("FACT-CHECK:", check.get("overall"), [v["verdict"] for v in check["verdicts"]])
-        if check.get("overall") == "reject": raise SystemExit("Fact-check rejected the premise; pick another idea.")
-        script = script_gen.apply_fixes(script, check)
-    fixed = any(v["verdict"] != "correct" for v in script.get("_factcheck", {}).get("verdicts", []))
-    if (fixed or script.get("_revisions")) and not script.get("_metadata_refreshed"):
-        script = script_gen.refresh_metadata(script); script["_metadata_refreshed"] = True
-        print("METADATA refreshed to match final narration")
-    script_gen.validate(script)          # clamp first so the director sees valid building blocks
-    if not script.get("_directed"):
-        script = script_gen.direct_review(script); script["_directed"] = True
-        print("DIRECTOR:", len(script.get("_direction_notes", [])), "scenes restaged")
-        for n in script.get("_direction_notes", [])[:12]: print("   -", str(n)[:160])
-    problems = script_gen.validate(script)
+    script = script_stage(brand, script, draft)
+    problems = script.pop("_vocab_fixes", [])
+    if args.script_only:
+        print("SCRIPT ONLY: saved", draft); return
     vid = datetime.datetime.now().strftime("%Y%m%d-%H%M%S") + "-" + re.sub(r"[^a-z0-9]+", "-", script["title"].lower())[:40].strip("-")
     vid_dir = OUT / brand["id"] / vid; vid_dir.mkdir(parents=True, exist_ok=True)
     (vid_dir / "script.json").write_text(json.dumps(script, indent=1, ensure_ascii=False))
