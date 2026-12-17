@@ -72,3 +72,18 @@
 - The toy characters now have knees and ankles. `renderer/mocap.js` plays clips deterministically with 0.22 s blends between actions, and walk/run speed is matched to how fast the character actually moves.
 - New actions: sit_talk, stand_up, sprint, crouch, fold_arms, shake_head, phone, eat, throw, carry, push, pickup, punch, drive, kneel, swim, roll, knockback, flinch, hit, interact, open, plant, water, chop, climb, zombie, get_up. idle, talk, walk, run, sit, dance, fall, nod, sneak and jump now use the library too. Gestures the library lacks (point, wave, shrug, facepalm, cheer, think, shocked, sad, bow, angry, hold) keep the hand-made arm poses on top of the library's idle legs and hips.
 - The script writer reads the new action list automatically.
+
+## Update: first test video + owner feedback (physics/staging pass)
+- Test video 06 (Moon Hoax) passed QC. Owner feedback: choppy animation, actions that didn't match the narration, characters clipping through furniture and the floor, props sinking into the floor.
+- What caused it and how each was fixed:
+  - Snapping posture (seated → standing in 0.22 s): characters now know whether they are seated, standing or on the ground. Seated characters gesture while staying seated, and they stand up properly (Sitting_Exit clip) before walking.
+  - Frozen gestures: point, wave, shrug and the others last about 2 s, then blend back to what the character was doing. Blends between actions are now 0.35 s and eased.
+  - Feet below the floor: foot planting.
+  - Props in the floor: props are grounded on the floor. Handheld items (phone, note, cup…) go into a character's hand. Symbols (lightbulb, brain, icon) float. Planets go into the sky.
+  - Furniture inside characters: sitters get a chair automatically. Props are pushed off character spots. Walks route around furniture.
+  - Odd action choices: the script prompt has an "act it out literally" guide, and a new LLM director review checks every scene before rendering.
+- New automated physics check (`render.mjs --physics`). It samples every scene and reports any character or prop below the floor, any prop inside a character, and any characters overlapping. Its result is a QC gate, so a video that fails it isn't passed.
+- `references/LINKS.md`: a folder where the owner adds style-reference Shorts. First reference: an aerial "how a road evolves" engineering format.
+- Test video 07 (fake mourners, `review/07-fake-mourners.mp4`): QC PASS 11/11, physics clean, 37.6 s.
+- After 07's first render: side profiles and backs to camera are now turned into three-quarter facing, so faces stay visible. Props are placed by searching for the nearest clear spot, which stops a prop between two people from bouncing back and forth.
+- Still to improve: richer, warmer sets; a visible cup or food for eat/drink; the gold-crate prop looks flat; story punchlines.

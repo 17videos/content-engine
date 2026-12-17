@@ -209,6 +209,12 @@ def validate(script):
                 # "hold" with nothing in the hand is just an odd pose
                 if act.get("do") == "hold" and a.get("id") not in held:
                     act["do"] = "talk"; problems.append(f"scene {i}: hold without a prop -> talk")
+            # full side profiles / backs to camera hide the faces that carry the comedy:
+            # turn people only three-quarters toward each other (walks still face where they go)
+            f0 = a.get("facing")
+            a["facing"] = {"right": "tr", "left": "tl", "away": "camera"}.get(f0, f0) if isinstance(f0, str) else f0
+            if isinstance(f0, (int, float)): a["facing"] = max(-40, min(40, f0))
+            if a["facing"] != f0: problems.append(f"scene {i}: {a.get('id')} facing {f0} -> {a['facing']}")
         # people need room: at least 0.75 apart side to side (or clearly in front/behind)
         actors.sort(key=lambda a: a["x"])
         for k in range(1, len(actors)):

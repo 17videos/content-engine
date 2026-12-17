@@ -99,20 +99,24 @@ function buildScene(sc, idx) {
   // keep floor props out of the characters: every spot a character stands, walks to or sits is kept clear
   const spots = [];
   for (const a of sc.actors || []) {
-    const r = 0.3 * PRESETS_SCALE(a) * (a.scale || 1) / 0.95;
+    const r = 0.4 * PRESETS_SCALE(a) * (a.scale || 1) / 0.95;
     spots.push({ x: a.x || 0, z: a.z || 0, r, id: a.id });
     for (const x of a.actions || []) if (x.to) spots.push({ x: x.to[0], z: x.to[1], r, id: a.id });
   }
-  for (let pass = 0; pass < 4; pass++) for (const obj of placed) {
-    const bb = new THREE.Box3().setFromObject(obj);
-    for (const sp of spots) {
-      if (obj.userData.seatFor === sp.id) continue;
-      const ox = Math.min(bb.max.x + sp.r - sp.x, sp.x - (bb.min.x - sp.r)), oz = Math.min(bb.max.z + sp.r - sp.z, sp.z - (bb.min.z - sp.r));
-      if (ox <= 0 || oz <= 0) continue;                       // no overlap
-      if (oz < ox) obj.position.z += (sp.z > (bb.min.z + bb.max.z) / 2 ? -1 : 1) * (oz + 0.02);
-      else obj.position.x += (sp.x > (bb.min.x + bb.max.x) / 2 ? -1 : 1) * (ox + 0.02);
-      obj.updateMatrixWorld(true); bb.setFromObject(obj);
-    }
+  // search nearby positions (closest first; ties prefer behind the actors, then beside) for one clear of every
+  // spot and of props already settled, so a prop between two people isn't pushed back and forth
+  const OFFS = [];
+  for (let dx = -3; dx <= 3; dx += 0.1) for (let dz = -2.5; dz <= 1.2; dz += 0.1) OFFS.push([dx, dz, Math.hypot(dx, dz) + (dz > 0 ? 0.15 : 0)]);
+  OFFS.sort((a, b) => a[2] - b[2]);
+  const settled = [];
+  for (const obj of placed) {
+    const bb = new THREE.Box3().setFromObject(obj), base = obj.position.clone();
+    const clear = (dx, dz) => spots.every(sp => obj.userData.seatFor === sp.id ||
+        bb.max.x + dx + sp.r <= sp.x || bb.min.x + dx - sp.r >= sp.x || bb.max.z + dz + sp.r <= sp.z || bb.min.z + dz - sp.r >= sp.z) &&
+      settled.every(o => bb.max.x + dx <= o.min.x || bb.min.x + dx >= o.max.x || bb.max.z + dz <= o.min.z || bb.min.z + dz >= o.max.z);
+    const off = OFFS.find(([dx, dz]) => clear(dx, dz));
+    if (off && (off[0] || off[1])) { obj.position.set(base.x + off[0], base.y, base.z + off[1]); obj.updateMatrixWorld(true); }
+    settled.push(new THREE.Box3().setFromObject(obj));
   }
   // walk around furniture instead of through it: if a straight walk crosses a prop, add a detour corner
   const boxes2d = placed.map(o => { const b = new THREE.Box3().setFromObject(o); return { x0: b.min.x, x1: b.max.x, z0: b.min.z, z1: b.max.z, o }; });
