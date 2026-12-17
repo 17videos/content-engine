@@ -145,6 +145,10 @@ def qc(brand, vid_dir, tl):
     check("loudness about -14 LUFS", -16.5 <= I <= -11.5, f"{I} LUFS")
     bd = run(["ffmpeg", "-hide_banner", "-i", f, "-vf", "blackdetect=d=0.3:pix_th=0.08", "-an", "-f", "null", "-"]).stderr
     check("no black/missing segments", "black_start" not in bd, "black frames found" if "black_start" in bd else "")
+    pf = vid_dir / "physics.json"
+    if pf.exists():
+        phys = json.loads(pf.read_text())
+        check("physics: nothing through the floor or through a character", not phys, "; ".join(sorted({f"{i['kind']} (scene {i['scene'] + 1})" for i in phys}))[:300])
     caps = tl["captions"]
     short = [c for c in caps if c["end"] - c["start"] < 0.22]
     check("caption timing (each caption >= 0.22s)", not short, f"{len(short)} too short")
@@ -188,6 +192,11 @@ def main():
     if (fixed or script.get("_revisions")) and not script.get("_metadata_refreshed"):
         script = script_gen.refresh_metadata(script); script["_metadata_refreshed"] = True
         print("METADATA refreshed to match final narration")
+    script_gen.validate(script)          # clamp first so the director sees valid building blocks
+    if not script.get("_directed"):
+        script = script_gen.direct_review(script); script["_directed"] = True
+        print("DIRECTOR:", len(script.get("_direction_notes", [])), "scenes restaged")
+        for n in script.get("_direction_notes", [])[:12]: print("   -", str(n)[:160])
     problems = script_gen.validate(script)
     vid = datetime.datetime.now().strftime("%Y%m%d-%H%M%S") + "-" + re.sub(r"[^a-z0-9]+", "-", script["title"].lower())[:40].strip("-")
     vid_dir = OUT / brand["id"] / vid; vid_dir.mkdir(parents=True, exist_ok=True)
@@ -195,6 +204,10 @@ def main():
     print("SCRIPT:", script["title"], f"({len(script['scenes'])} scenes)", "vocab fixes:", problems)
     tl = build(brand, script, vid_dir)
     print(f"TIMELINE: {tl['duration']}s, {len(tl['captions'])} captions")
+    # physics check before spending minutes on the render: props/characters through each other or the floor
+    run(["node", ENGINE / "render.mjs", vid_dir / "timeline.json", vid_dir / "physics.json", "--physics"], cwd=ENGINE)
+    phys = json.loads((vid_dir / "physics.json").read_text())
+    print("PHYSICS:", "clean" if not phys else f"{len(phys)} issues {sorted(set(i['kind'] for i in phys))}")
     run(["node", ENGINE / "render.mjs", vid_dir / "timeline.json", vid_dir / "video_silent.mp4", "--workers", args.workers], cwd=ENGINE)
     mix_and_mux(brand, vid_dir)
     run(["ffmpeg", "-loglevel", "error", "-y", "-ss", "1.2", "-i", vid_dir / "final.mp4", "-frames:v", "1", "-q:v", "2", vid_dir / "thumbnail.jpg"])

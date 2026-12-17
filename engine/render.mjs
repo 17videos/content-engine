@@ -1,5 +1,6 @@
 // Usage:
 //   node render.mjs <timeline.json> <out.mp4>                 render full silent video
+//   node render.mjs <timeline.json> <out.json> --physics      check every scene for clipping (props/characters through each other or the floor)
 //   node render.mjs <timeline.json> <outdir> --stills 1.0,3.5 save PNG stills at given times (for checks)
 // Options: --workers N (parallel browser pages, default 2)
 import http from 'node:http';
@@ -43,7 +44,12 @@ const wrap = await (async () => (await openPage()).page)();
 const shoot = async (page, t) => { await page.evaluate(t => window.renderFrame(t), t); return page.locator('#wrap').screenshot({ type: 'jpeg', quality: 92 }); };
 
 const stills = opt('--stills');
-if (stills) {
+if (rest.includes('--physics')) {
+  const issues = await wrap.evaluate(() => window.physicsCheck(8));
+  fs.writeFileSync(out, JSON.stringify(issues, null, 1));
+  const kinds = {}; for (const i of issues) kinds[i.kind] = (kinds[i.kind] || 0) + 1;
+  console.log('physics issues:', issues.length, JSON.stringify(kinds));
+} else if (stills) {
   fs.mkdirSync(out, { recursive: true });
   for (const t of stills.split(',').map(Number)) {
     fs.writeFileSync(path.join(out, `still_${t.toFixed(2)}.jpg`), await shoot(wrap, t));

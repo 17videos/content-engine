@@ -1,10 +1,11 @@
 // Plays a timeline deterministically: window.renderFrame(t) draws the exact frame for time t.
 import * as THREE from 'three';
-import { makeCharacter as makeBlock, pose, lerpPose, applyPose } from './characters.js';
+import { makeCharacter as makeBlock, pose, lerpPose, applyPose, PRESETS } from './characters.js';
+const PRESETS_SCALE = (a) => (PRESETS[a.type]?.scale || 1) * 0.95;
 import { makeCharacter as makeToy } from './toy.js';
 import { SETS, PROPS } from './sets.js';
 import { ALIAS as EXPR_ALIAS } from './toy_face.js';
-import { actionPose, applyRig, blend as blendRig, MOVING, TALKING } from './mocap.js';
+import { segmentPose, applyRig, blend as blendRig, MOVING, TALKING, SITTING, clipPose, postureAfter } from './mocap.js';
 
 const TL = window.__TIMELINE;
 const W = TL.width || 1080, H = TL.height || 1920;
@@ -54,7 +55,26 @@ function buildScene(sc, idx) {
     const ch = makeCharacter(a); scene.add(ch);
     actors[a.id] = { spec: a, ch, phase: (a.id.length * 0.37) % 1 };
   }
-  for (const p of sc.props || []) {
+  // ---- staging rules ("physics"): chairs under sitters, small things in hands, symbols float, everything else on the floor, nothing inside a character
+  const props = (sc.props || []).map(p => ({ ...p }));
+  const sitters = (sc.actors || []).filter(a => (a.actions || [{ do: a.action }]).some(x => SITTING.has(x.do) && x.do !== 'drive'));
+  const seatAt = (a) => { const sc0 = (a.scale || 1) * (PRESETS_SCALE(a)), yaw = typeof a.facing === 'number' ? a.facing * Math.PI / 180 : (FACING[a.facing] ?? 0);
+    const r = clipPose('Sitting_Idle_Loop', 0).root, lx = r[0] * sc0, lz = r[2] * sc0;
+    return { x: (a.x || 0) + lx * Math.cos(yaw) + lz * Math.sin(yaw), z: (a.z || 0) - lx * Math.sin(yaw) + lz * Math.cos(yaw), yaw, s: sc0 }; };
+  for (const a of sitters) {
+    const st = seatAt(a);
+    for (let i = props.length - 1; i >= 0; i--) if (['chair', 'bench'].includes(props[i].type) && Math.hypot((props[i].x || 0) - st.x, (props[i].z || 0) - st.z) < 0.9) props.splice(i, 1);
+    props.push({ type: 'chair', x: st.x, z: st.z, rot: st.yaw * 180 / Math.PI, _seat: st.s, _for: a.id });
+  }
+  const HANDHELD = new Set(['note', 'phone', 'cup', 'book', 'flask', 'trophy']);
+  const SYMBOL = new Set(['icon', 'lightbulb', 'brain']);
+  const taken = new Set(props.filter(p => p.held_by).map(p => p.held_by));
+  for (const p of props) if (HANDHELD.has(p.type) && !p.held_by && p.y === undefined) {
+    let best = null, bd = 1e9; for (const a of sc.actors || []) { if (taken.has(a.id)) continue; const d = Math.hypot((a.x || 0) - (p.x || 0), (a.z || 0) - (p.z || 0)); if (d < bd) { bd = d; best = a; } }
+    if (best) { p.held_by = best.id; taken.add(best.id); }
+  }
+  const placed = [], checked = [];
+  for (const p of props) {
     const make = PROPS[p.type]; if (!make) continue;
     const obj = make(p);
     if (p.scale) obj.scale.setScalar(p.scale);
@@ -62,11 +82,71 @@ function buildScene(sc, idx) {
     if (p.held_by && actors[p.held_by]) {
       const hand = actors[p.held_by].ch.userData.parts.arms[1].hand;
       obj.position.set(0, -0.08, 0.06); obj.rotation.x = -0.2; hand.add(obj);
-    } else { obj.position.set(p.x || 0, p.y || 0, p.z || 0); scene.add(obj); }
+    } else {
+      obj.position.set(p.x || 0, p.y || 0, p.z || 0);
+      if (p._seat) { obj.scale.set(p._seat, 0.37 * p._seat / 0.49, p._seat); obj.userData.seatFor = p._for; }
+      scene.add(obj); obj.updateMatrixWorld(true);
+      if (p.type === 'planet' && sc.set?.name !== 'space' && p.y === undefined) { obj.position.set(p.x || 0, 2.6, Math.min(p.z || 0, -4.5)); }
+      else if (SYMBOL.has(p.type) && p.y === undefined) { obj.position.y = 1.75; obj.userData.anim ??= 'bob'; obj.userData.symbol = true; }
+      else if (!['fly', 'launch'].includes(obj.userData.anim)) {
+        if (p.y === undefined) { const bb = new THREE.Box3().setFromObject(obj); if (isFinite(bb.min.y)) obj.position.y -= bb.min.y; }   // rest on the floor
+        checked.push(obj); if (!p._nopush) placed.push(obj);
+      }
+    }
     obj.userData.appear = p.appear;  // fraction of scene when it pops in
     if (!p.held_by && p.focus !== false && !['desk', 'chair', 'bench', 'bed', 'door', 'train', 'board'].includes(p.type)) focus.push({ x: p.x || 0, z: p.z || 0, w: ['tank', 'car', 'racecar', 'horse', 'cow', 'ship', 'plane', 'missile'].includes(p.type) ? 0.9 : 0.35 });
   }
-  return { scene, actors, sc, rnd: seeded(idx + 1), props: scene, focus };
+  // keep floor props out of the characters: every spot a character stands, walks to or sits is kept clear
+  const spots = [];
+  for (const a of sc.actors || []) {
+    const r = 0.3 * PRESETS_SCALE(a) * (a.scale || 1) / 0.95;
+    spots.push({ x: a.x || 0, z: a.z || 0, r, id: a.id });
+    for (const x of a.actions || []) if (x.to) spots.push({ x: x.to[0], z: x.to[1], r, id: a.id });
+  }
+  for (let pass = 0; pass < 4; pass++) for (const obj of placed) {
+    const bb = new THREE.Box3().setFromObject(obj);
+    for (const sp of spots) {
+      if (obj.userData.seatFor === sp.id) continue;
+      const ox = Math.min(bb.max.x + sp.r - sp.x, sp.x - (bb.min.x - sp.r)), oz = Math.min(bb.max.z + sp.r - sp.z, sp.z - (bb.min.z - sp.r));
+      if (ox <= 0 || oz <= 0) continue;                       // no overlap
+      if (oz < ox) obj.position.z += (sp.z > (bb.min.z + bb.max.z) / 2 ? -1 : 1) * (oz + 0.02);
+      else obj.position.x += (sp.x > (bb.min.x + bb.max.x) / 2 ? -1 : 1) * (ox + 0.02);
+      obj.updateMatrixWorld(true); bb.setFromObject(obj);
+    }
+  }
+  // walk around furniture instead of through it: if a straight walk crosses a prop, add a detour corner
+  const boxes2d = placed.map(o => { const b = new THREE.Box3().setFromObject(o); return { x0: b.min.x, x1: b.max.x, z0: b.min.z, z1: b.max.z, o }; });
+  const hits = (ax, az, bx, bz, r, skip) => boxes2d.some(b => {
+    if (b.o.userData.seatFor === skip) return false;
+    const x0 = b.x0 - r, x1 = b.x1 + r, z0 = b.z0 - r, z1 = b.z1 + r; let t0 = 0, t1 = 1;
+    for (const [p, d, lo, hi] of [[ax, bx - ax, x0, x1], [az, bz - az, z0, z1]]) {
+      if (Math.abs(d) < 1e-9) { if (p < lo || p > hi) return false; continue; }
+      let u = (lo - p) / d, v = (hi - p) / d; if (u > v) [u, v] = [v, u]; t0 = Math.max(t0, u); t1 = Math.min(t1, v); if (t0 > t1) return false;
+    }
+    return true; });
+  for (const id in actors) {
+    const a = actors[id].spec; if (!a.actions) continue;
+    const r = 0.28 * PRESETS_SCALE(a) / 0.95; let px = a.x || 0, pz = a.z || 0;
+    const acts = a.actions.map(x => ({ ...x })), out = [];
+    for (let k = 0; k < acts.length; k++) {
+      const x = acts[k]; out.push(x); if (!x.to) continue;
+      const [bx, bz] = x.to;
+      if (hits(px, pz, bx, bz, r, id)) {
+        let best = null;
+        for (const b of boxes2d) for (const [cx, cz] of [[b.x0 - r - 0.05, b.z0 - r - 0.05], [b.x0 - r - 0.05, b.z1 + r + 0.05], [b.x1 + r + 0.05, b.z0 - r - 0.05], [b.x1 + r + 0.05, b.z1 + r + 0.05]]) {
+          if (hits(px, pz, cx, cz, r * 0.9, id) || hits(cx, cz, bx, bz, r * 0.9, id)) continue;
+          const L = Math.hypot(cx - px, cz - pz) + Math.hypot(bx - cx, bz - cz); if (!best || L < best.L) best = { cx, cz, L, l1: Math.hypot(cx - px, cz - pz) };
+        }
+        if (best) {
+          const at0 = x.at || 0, at1 = k + 1 < acts.length ? (acts[k + 1].at ?? 1) : 1, mid = at0 + (at1 - at0) * best.l1 / best.L;
+          out.pop(); out.push({ ...x, to: [best.cx, best.cz] }, { ...x, at: +mid.toFixed(4), to: [bx, bz], on: undefined, cont: true });
+        }
+      }
+      px = bx; pz = bz;
+    }
+    a.actions = out;
+  }
+  return { scene, actors, sc, rnd: seeded(idx + 1), props: scene, focus, placed, checked };
 }
 
 // ---------- Faces: deterministic lip flap and blinking ----------
@@ -112,14 +192,17 @@ function actorState(A, lt, dur) {
   if (cur > 0 && lt - g.t0 < 0.18) p = lerpPose(pose(segs[cur - 1].do, lt - segs[cur - 1].t0, A.phase * 5), p, (lt - g.t0) / 0.18);
   let rig = null;
   if (MOCAP) {
-    const rate = (sg, i) => {
-      if (!sg.to || !NAT_SPEED[sg.do]) return 1;
+    segs.forEach((sg, i) => {
+      sg.rate = 1;
+      if (!sg.to || !NAT_SPEED[sg.do]) return;
       let px = s.x || 0, pz = s.z || 0; for (let j = 0; j < i; j++) if (segs[j].to) { px = segs[j].to[0]; pz = segs[j].to[1]; }
       const v = Math.hypot(sg.to[0] - px, sg.to[1] - pz) / Math.max(0.3, sg.t1 - sg.t0) * 1.35;   // eased: peak speed ~1.35x average
-      return Math.max(0.45, Math.min(1.4, v / NAT_SPEED[sg.do]));
-    };
-    rig = actionPose(g.do, lt - g.t0, A.phase * 5, rate(g, cur));
-    if (cur > 0 && lt - g.t0 < 0.22) { const sp = segs[cur - 1]; rig = blendRig(actionPose(sp.do, lt - sp.t0, A.phase * 5, rate(sp, cur - 1)), rig, easeInOut((lt - g.t0) / 0.22)); }
+      sg.rate = Math.max(0.45, Math.min(1.4, v / NAT_SPEED[sg.do]));
+    });
+    segs.forEach((sg, i) => { if (sg.cont && i > 0) sg.ct0 = segs[i - 1].ct0 ?? segs[i - 1].t0; });
+    rig = segmentPose(segs, cur, lt, A.phase * 5);
+    const BL = 0.35;
+    if (cur > 0 && !g.cont && lt - g.t0 < BL) rig = blendRig(segmentPose(segs, cur - 1, lt, A.phase * 5), rig, easeInOut((lt - g.t0) / BL));
     if (MOVING.has(g.do)) p.move = 1;
   }
   // expression: explicit segment/actor expr wins over the action's default face; 'talk' becomes a lip-flap layer
@@ -139,7 +222,7 @@ function actorState(A, lt, dur) {
   let face = g.face ?? s.facing ?? 'camera';
   let yaw = typeof face === 'number' ? face * Math.PI / 180 : (FACING[face] ?? 0);
   if (heading !== null && p.move) yaw = heading;
-  return { x, z, yaw, p, expr, fx, rig };
+  return { x, z, yaw, p, expr, fx, rig, act: g.do, seated: MOCAP && cur > 0 && postureAfter(segs, cur - 1) !== 'stand' };
 }
 
 // ---------- Camera ----------
@@ -204,7 +287,15 @@ window.renderFrame = (t) => {
     // face first (with blend/talk/blink layers), then the pose; applyPose repeats the same name, which setExpr treats as a no-op
     const nm = brand.charStyle === 'blocky' ? (st.fx.talk > 0.4 ? 'talk' : st.fx.blink > 0.6 && ['neutral', 'smug', 'sad', 'worried', 'angry'].includes(EXPR_ALIAS[st.expr] || st.expr) ? 'blink' : (EXPR_ALIAS[st.expr] || st.expr)) : st.expr;
     A.ch.userData.parts.setExpr(nm, st.fx);
-    if (st.rig) applyRig(A.ch, st.rig); else applyPose(A.ch, st.p.expr ? { ...st.p, expr: null } : st.p, nm);
+    if (st.rig) {
+      applyRig(A.ch, st.rig);
+      // foot planting: our legs are proportioned differently from the source animations, so put the lowest shoe on the floor
+      // (standing/walking: both ways; everything else: only lift out of the floor, never pull down)
+      A.ch.updateMatrixWorld(true);
+      const fb = new THREE.Box3(); for (const an of A.ch.userData.parts.ankles) fb.expandByObject(an);
+      const g = st.act, air = ['jump', 'fall', 'knockback', 'roll', 'climb', 'swim', 'get_up'].includes(g) || SITTING.has(g) || st.seated;
+      if (!air || fb.min.y < 0) A.ch.position.y -= fb.min.y;
+    } else applyPose(A.ch, st.p.expr ? { ...st.p, expr: null } : st.p, nm);
     positions[id] = { x: st.x, z: st.z, s: A.ch.scale.x };
   }
   S.scene.traverse(o => { if (o.userData.appear !== undefined) { const at = o.userData.appear * dur; const k = Math.max(0, Math.min(1, (lt - at) / 0.25)); const s = k < 1 ? k * 1.15 : 1; o.visible = lt >= at; o.scale.setScalar((o.userData.baseScale ??= o.scale.x) * (k < 1 ? s : 1)); } });
@@ -238,3 +329,39 @@ window.renderFrame = (t) => {
   const fl = sc.flash ? Math.max(0, 1 - lt / 0.15) : 0; flashEl.style.opacity = fl * 0.7;
 };
 window.__ready = document.fonts.ready.then(() => true);
+
+// ---------- Physics check: samples every scene and reports clipping (used by quality control) ----------
+window.physicsCheck = (perScene = 8) => {
+  const issues = [], box = () => new THREE.Box3();
+  const vol = (b) => b.isEmpty() ? 0 : (b.max.x - b.min.x) * (b.max.y - b.min.y) * (b.max.z - b.min.z);
+  // body = legs + torso + head (arms excluded: hands are allowed to touch things)
+  const bodyBox = (ch) => { const b = box(), P = ch.userData.parts; ch.updateMatrixWorld(true);
+    for (const part of [P.upper, ...P.legs]) part.traverse(o => { if (!o.isMesh) return; if (P.arms.some(a => { let q = o; while (q) { if (q === a.sh) return true; q = q.parent; } return false; })) return; b.expandByObject(o); });
+    return b; };
+  TL.scenes.forEach((sc, si) => {
+    for (let k = 0; k < perScene; k++) {
+      const t = sc.start + (sc.end - sc.start) * (k + 0.5) / perScene;
+      window.renderFrame(t);
+      const S = built.get(currentIdx), ids = Object.keys(S.actors), boxes = {};
+      for (const id of ids) {
+        const ch = S.actors[id].ch, b = bodyBox(ch); boxes[id] = b;
+        const feet = box().setFromObject(ch);
+        if (feet.min.y < -0.06) issues.push({ t: +t.toFixed(2), scene: si, kind: 'character below floor', who: id, depth: +(-feet.min.y).toFixed(2) });
+      }
+      for (const o of S.checked) {
+        const pb = box().setFromObject(o);
+        if (pb.min.y < -0.03) issues.push({ t: +t.toFixed(2), scene: si, kind: 'prop below floor', who: o.name || 'prop' });
+        for (const id of ids) {
+          if (o.userData.seatFor === id) continue;
+          const b = boxes[id].clone().expandByScalar(-0.06), ib = b.intersect(pb.clone());
+          if (vol(ib) > 0.004) issues.push({ t: +t.toFixed(2), scene: si, kind: 'prop inside character', who: id, vol: +vol(ib).toFixed(3) });
+        }
+      }
+      for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
+        const ib = boxes[ids[i]].clone().expandByScalar(-0.05).intersect(boxes[ids[j]].clone().expandByScalar(-0.05));
+        if (vol(ib) > 0.01) issues.push({ t: +t.toFixed(2), scene: si, kind: 'characters overlapping', who: ids[i] + '+' + ids[j] });
+      }
+    }
+  });
+  return issues;
+};

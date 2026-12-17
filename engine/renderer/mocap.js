@@ -74,6 +74,60 @@ export function actionPose(action, t, phase = 0, rate = 1) {
     prev = frame(c, d, 'once'); tt -= d;
   }
 }
+export const clipPose = (clip, t, mode = 'loop') => frame(clip, t, mode);
+export const clipDur = dur;
+// legs, hips and root from `base`, everything above the waist from `top`
+export const combineUpper = (base, top) => ({ ...base, upper: top.upper, head: top.head, sh: top.sh, el: top.el });
+// ---- posture-aware sequencing ----
+const SIT = new Set(['sit', 'sit_talk', 'drive']);
+const UPPER_OK = new Set(['idle', 'talk', 'fold_arms', 'shake_head', 'nod', 'phone', 'eat', 'point', 'wave', 'shrug', 'facepalm', 'think', 'shocked', 'cheer', 'sad', 'angry', 'hold', 'bow', 'flinch', 'hit', 'throw']);
+// short gestures: play, then hand back to whatever the character was doing (no frozen poses)
+const GESTURE = { shocked: 1.9, cheer: 2.0, point: 1.7, wave: 2.0, shrug: 1.6, facepalm: 2.0, bow: 1.7 };
+// held states made by hand: keep a little of the idle motion underneath so they never look frozen
+const HELD = new Set(['sad', 'think', 'angry', 'hold']);
+const BASE_OK = new Set(['idle', 'talk', 'fold_arms', 'phone', 'eat', 'sad', 'think', 'angry', 'hold', 'sit', 'sit_talk', 'drive', 'crouch', 'nod', 'shake_head']);
+export const SITTING = SIT;
+export function postureAfter(segs, i) {           // 'stand' | 'sit' | 'ground' after segment i
+  let p = 'stand';
+  for (let j = 0; j <= i; j++) { const d = segs[j].do; p = SIT.has(d) ? 'sit' : d === 'fall' ? 'ground' : (p === 'sit' && UPPER_OK.has(d)) ? 'sit' : 'stand'; }
+  return p;
+}
+const ss = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+// full rig pose for segment i at scene time lt. segs: [{do, t0, t1, rate}]
+export function segmentPose(segs, i, lt, phase) {
+  const g = segs[i], t = lt - g.t0, rate = g.rate || 1;
+  const pin = i > 0 ? postureAfter(segs, i - 1) : 'stand';
+  // what the character was doing before (for gestures to return to)
+  let b = -1; for (let j = i - 1; j >= 0; j--) if (BASE_OK.has(segs[j].do)) { b = j; break; } else if (!GESTURE[segs[j].do]) break;
+  const baseAct = b >= 0 ? segs[b].do : 'idle', bt = b >= 0 ? lt - segs[b].t0 : lt;
+  const seatLoop = (act, tt) => clipPose(act === 'talk' || act === 'sit_talk' ? 'Sitting_Talking_Loop' : act === 'drive' ? 'Driving_Loop' : 'Sitting_Idle_Loop', tt + phase);
+  if (i === 0 && SIT.has(g.do)) return seatLoop(g.do, t);        // scene opens with them already seated
+  if (pin === 'sit') {
+    if (SIT.has(g.do)) return seatLoop(g.do, t);
+    if (UPPER_OK.has(g.do)) {
+      const seat = seatLoop(g.do === 'talk' ? 'talk' : baseAct, t);
+      let top = actionPose(g.do, t, phase, rate);
+      if (GESTURE[g.do]) { const w = ss(t / 0.3) * (1 - ss((t - GESTURE[g.do]) / 0.45)); top = blend(seat, top, w); }
+      return combineUpper(seat, top);
+    }
+    const dx = dur('Sitting_Exit');
+    if (t < dx) return clipPose('Sitting_Exit', t, 'once');
+    return blend(clipPose('Sitting_Exit', dx, 'once'), actionPose(g.do, t - dx, phase, rate), ss((t - dx) / 0.25));
+  }
+  if (pin === 'ground' && g.do !== 'fall') {
+    const dl = dur('LayToIdle');
+    if (t < dl) return clipPose('LayToIdle', t, 'once');
+    return blend(clipPose('LayToIdle', dl, 'once'), actionPose(g.do, t - dl, phase, rate), ss((t - dl) / 0.25));
+  }
+  if (GESTURE[g.do]) {
+    const base = actionPose(SIT.has(baseAct) ? 'idle' : baseAct, bt, phase);
+    const w = ss(t / 0.3) * (1 - ss((t - GESTURE[g.do]) / 0.45));
+    const gp = actionPose(g.do, t, phase, rate);
+    return w <= 0 ? base : blend(base, { ...gp, fall: undefined }, w);
+  }
+  if (HELD.has(g.do)) return blend(actionPose('idle', t, phase), actionPose(g.do, t, phase, rate), 0.88 * ss(t / 0.35));
+  return actionPose(g.do, lt - (g.ct0 ?? g.t0), phase, rate);
+}
 export function applyRig(ch, P) {
   const R = ch.userData.parts;
   R.upper.quaternion.copy(P.upper); R.head.quaternion.copy(P.head);

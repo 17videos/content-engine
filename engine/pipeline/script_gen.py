@@ -42,6 +42,7 @@ def _expr_names():
     except (OSError, ValueError):
         return EXPRESSIONS
 EXPRESSIONS = _expr_names()
+MOVING = {"walk", "walk_formal", "run", "sprint", "sneak", "carry", "zombie", "swim"}
 HAIR_STYLES = _js_list("toy_hair.js", "HAIR_STYLES", ["bald", "short", "long"])
 CAMS = ["wide", "medium", "close", "low", "two", "over"]
 
@@ -93,12 +94,22 @@ props: {PROPS}   (train/ship/plane/tank are BIG: place them in the background, z
 cameras: {CAMS}  (yaw -30..30 degrees for variety; "over" = top-down)
 Stage coordinates: x from -2.5 (screen left) to 2.5 (screen right), z from -2 (back) to 1.5 (front). Characters ~0.9 apart minimum.
 Facing: "camera", "left", "right", "tl", "tr", "away".
-Each actor has "actions": a list of {{"do": action, "on": "the EXACT word from this scene's narration when it should start", "expr": optional expression, "to": [x,z] only for walk/run/sprint/sneak/carry/zombie}}. The first action may omit "on" (it starts with the scene). FACES CARRY THE COMEDY: give every reaction a specific "expr" (e.g. annoyed, deadpan, furious, suspicious, smug, laugh), not just happy/sad. Prefer natural body language: fold_arms (annoyed/waiting), shake_head (no), nod (yes), phone, eat, throw, sit_talk (sitting conversation; add a "chair" prop at the same x, z-0.25), fall/knockback (accidents).
+Each actor has "actions": a list of {{"do": action, "on": "the EXACT word from this scene's narration when it should start", "expr": optional expression, "to": [x,z] only for walk/run/sprint/sneak/carry/zombie}}. The first action may omit "on" (it starts with the scene). FACES CARRY THE COMEDY: give every reaction a specific "expr" (e.g. annoyed, deadpan, furious, suspicious, smug, laugh), not just happy/sad. Prefer natural body language: fold_arms (annoyed/waiting), shake_head (no), nod (yes), phone, eat, throw, sit_talk (sitting conversation), fall/knockback (accidents).
 TIMING IS EVERYTHING: the action must happen ON the word that describes it ("...he FELL" -> {{"do":"fall","on":"fell"}}; "...and the crowd CHEERED" -> cheer on "cheered"). Same for props ("appear_on": word), extra camera cuts (shots: {{"cam":"close","on": word}}), the big label ("label_on": word) and the sound effect ("sfx_on": word).
 DIRECTING RULES (very important for quality):
 - SHOW THE SUBJECT: every scene must visibly contain the thing the narration talks about (an animal prop, vehicle prop, sign/board/screen with text, or an "icon" prop with an emoji, e.g. {{"type":"icon","text":"🕊️","x":0.8,"y":1.6,"z":0}}). Never leave a scene with only a character standing around.
 - VARIETY: use at least 4 different sets across the video, and never the same set more than 3 scenes in a row.
 - ACTION: every actor should DO what the line says, on the word that says it. Use 2-3 actions per actor in most scenes (e.g. walk in, then react on the key word).
+- ACT IT OUT LITERALLY. A viewer with the sound off should understand the line from the picture. Pick the action whose MEANING matches the line:
+  arriving/leaving -> walk or run with "to"; escaping/chasing -> sprint; talking/explaining/announcing -> talk; on a call -> phone;
+  agreeing -> nod; refusing/denying/"no" -> shake_head; waiting/unimpressed/skeptical -> fold_arms; confused/wondering -> think;
+  "didn't know"/"no idea" -> shrug; mistake/embarrassment -> facepalm; surprise/reveal -> shocked; success/celebration -> cheer;
+  greeting -> wave; showing/blaming -> point; accident/collapse/defeat -> fall or knockback; apology/confession -> bow;
+  getting/grabbing -> pickup; giving up/rage -> throw; meeting/office/interview -> sit_talk at a desk; eating/drinking -> eat; work -> kneel or interact.
+  NEVER use dance, cheer, wave or jump unless the line is literally about dancing, celebrating, greeting or jumping.
+- INTERACTION: when the line involves more than one person (readers, crowds, rivals, a reporter and a scientist) show two characters reacting to each other (facing "tr"/"tl").
+- A gesture (shocked, point, shrug, facepalm, wave, cheer, bow) lasts about 2 seconds, then the character returns to what they were doing; follow it with talk/idle/fold_arms as needed.
+- Sitting: an actor with sit/sit_talk gets a chair automatically, do NOT add one. Don't put a desk where a character stands.
 - FRAMING: prefer "medium" and "close"; use "wide" at most twice and "over" at most once. Put the main actor near x=0 and the subject prop 0.8-1.2 to one side, and set the shot target to the main actor.
 - DISTINCT CHARACTERS: different people must look different. Give each actor its own "colors" override, e.g. {{"body":"#2e86de"}} or {{"body":"#27ae60","hair":"curly","hairColor":"#d4a017"}}, and/or different types. Hair styles: {HAIR_STYLES}. Real people's skin tones: use "skin" in colors ("light","tan","brown","dark") where historically appropriate.
 - Don't put "cheer", "wave" or "shrug" in a "close" shot (arms get cut off); use "medium" for big gestures.
@@ -119,6 +130,30 @@ Return JSON:
 "hashtags":["#..."],
 "claims":[{{"claim":"each factual claim in the narration","source":"specific reputable source"}}]}}"""}]
     return chat(msgs, temperature=0.85)
+
+
+def direct_review(script):
+    """A second pass by a 'director': does what we SEE match what we HEAR, in every scene? Fixes actions, props, faces."""
+    scenes = [{k: sc.get(k) for k in ("narration", "set", "actors", "props", "shots", "label", "label_on")} for sc in script["scenes"]]
+    msgs = [{"role": "user", "content": f"""You are the animation director of a YouTube Short. Check each scene: with the sound OFF, would a viewer understand the narration from what the characters DO, their faces, and the props?
+Allowed actions: {ACTIONS}
+Allowed expressions: {EXPRESSIONS}
+Allowed props: {PROPS}
+Fix every scene where the action, face or props don't match the narration's meaning (e.g. dancing on a line about sales figures, waving on a line about creatures, an idle character on a dramatic line).
+Rules: keep "on" words exactly as they appear in that scene's narration; gestures (shocked, point, shrug, facepalm, wave, cheer, bow) only on the word they illustrate; walk/run/sprint need "to":[x,z];
+never use dance/cheer/wave/jump unless the line is literally about that; keep characters at least 0.8 apart in x; show the subject with a prop (icon with an emoji is fine, it floats in the air);
+do not add chairs (sitting actors get one automatically). Keep narration, set and character ids/types unchanged.
+Scenes:
+{json.dumps(scenes, ensure_ascii=False)}
+Return JSON: {{"notes":["one line per scene you changed, saying why"],"scenes":[the same number of scenes, each with "actors","props","shots","label","label_on"]}}"""}]
+    r = chat(msgs, temperature=0.3)
+    new = r.get("scenes") or []
+    if len(new) == len(script["scenes"]):
+        for sc, nw in zip(script["scenes"], new):
+            for k in ("actors", "props", "shots", "label", "label_on"):
+                if nw.get(k) is not None: sc[k] = nw[k]
+    script["_direction_notes"] = r.get("notes", [])
+    return script
 
 
 def fact_check(script):
@@ -162,6 +197,27 @@ def validate(script):
                 if act.get("do") not in ACTIONS: problems.append(f"scene {i}: action {act.get('do')}"); act["do"] = "idle"
                 if act.get("expr") and act["expr"] not in EXPRESSIONS: act.pop("expr")
         s["props"] = [p for p in s.get("props", []) if p.get("type") in PROPS]
+        actors = s.get("actors", [])
+        held = {p.get("held_by") for p in s["props"] if p.get("held_by")}
+        for a in actors:
+            acts = a.get("actions") or []
+            for act in acts:
+                # moving on the spot looks broken: give every walk/run a destination
+                if act.get("do") in MOVING and not act.get("to"):
+                    d = {"right": 1, "left": -1}.get(a.get("facing"), 1 if a["x"] < 0 else -1)
+                    act["to"] = [max(-2.2, min(2.2, a["x"] + 1.1 * d)), a["z"]]; problems.append(f"scene {i}: gave {act['do']} a destination")
+                # "hold" with nothing in the hand is just an odd pose
+                if act.get("do") == "hold" and a.get("id") not in held:
+                    act["do"] = "talk"; problems.append(f"scene {i}: hold without a prop -> talk")
+        # people need room: at least 0.75 apart side to side (or clearly in front/behind)
+        actors.sort(key=lambda a: a["x"])
+        for k in range(1, len(actors)):
+            a, b = actors[k - 1], actors[k]
+            if abs(b["z"] - a["z"]) < 0.6 and b["x"] - a["x"] < 0.75:
+                b["x"] = round(a["x"] + 0.75, 2); problems.append(f"scene {i}: spread actors apart")
+        if actors and actors[-1]["x"] > 2.5:
+            shift = actors[-1]["x"] - 2.5
+            for a in actors: a["x"] = round(a["x"] - shift, 2)
         # huge props must sit behind the actors (a 10 m train on top of people hides them)
         if s.get("set") == "platform": s["props"] = [p for p in s["props"] if p["type"] != "train"]
         for p in s["props"]:

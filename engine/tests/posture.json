@@ -1,0 +1,6 @@
+{"fps":30,"width":1080,"height":1920,"duration":8,"brand":{},
+ "scenes":[{"start":0,"end":8,"set":{"name":"office"},
+  "props":[{"type":"desk","x":-0.5,"z":0.3}],
+  "actors":[{"id":"s","type":"salaryman","x":-0.5,"z":0,"facing":"camera","actions":[{"at":0,"do":"sit_talk","expr":"smug"},{"at":0.2,"do":"fold_arms","expr":"annoyed"},{"at":0.4,"do":"shrug","expr":"confused"},{"at":0.65,"do":"walk","to":[-1.6,0.4],"expr":"neutral"}]},
+            {"id":"w","type":"woman","colors":{"body":"#4f9d69","hair":"bob"},"x":0.7,"z":0,"facing":"tl","actions":[{"at":0,"do":"talk","expr":"happy"},{"at":0.3,"do":"shocked","expr":"shocked"},{"at":0.6,"do":"talk","expr":"worried"}]}],
+  "shots":[{"cam":"two","yaw":15}]}]}
