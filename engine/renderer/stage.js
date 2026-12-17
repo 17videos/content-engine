@@ -175,7 +175,9 @@ function buildScene(sc, idx) {
     const ch = actors[a.id]?.ch, P = ch?.userData.parts, fb = new THREE.Box3();
     if (P?.legs) { ch.updateMatrixWorld(true); for (const l of P.legs) fb.expandByObject(l); P.upper.children.forEach(o => { if (o.isMesh) fb.expandByObject(o); }); fb.expandByObject(P.head); }
     const own = fb.isEmpty() ? 0 : Math.max(fb.max.x - fb.min.x, fb.max.z - fb.min.z) / 2 + 0.1;
-    const r = Math.max(0.4 * PRESETS_SCALE(a) * (a.scale || 1) / 0.95, own);
+    // sitters stick their knees out in front of the chair: keep a bigger zone clear around them
+    const sits = (a.actions || []).some(x => SITTING.has(x.do));
+    const r = Math.max(0.4 * PRESETS_SCALE(a) * (a.scale || 1) / 0.95, own) + (sits ? 0.3 : 0);
     spots.push({ x: a.x || 0, z: a.z || 0, r, id: a.id });
     for (const x of a.actions || []) if (x.to) spots.push({ x: x.to[0], z: x.to[1], r, id: a.id });
   }
