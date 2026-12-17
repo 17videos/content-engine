@@ -636,6 +636,9 @@ def validate(script):
     problems = []
     cast = {c.get("id"): c for c in (script.get("cast") or []) if isinstance(c, dict) and c.get("id")}
     n_icons = 0
+    # period stories: no modern work gear (the worker preset wears a yellow hard hat)
+    text = " ".join([str(script.get("title", ""))] + [str(s.get("narration", "")) for s in script["scenes"]])
+    period = bool(re.search(r"(?i)victorian|georgian|edwardian|regency|tudor|medieval|ancient|roman|viking|\b1[0-8]\d\d\b|\b\d+(st|nd|rd|th)[- ]century", text))
     for i, s in enumerate(script["scenes"]):
         if s.get("set") not in SETS:
             near = difflib.get_close_matches(str(s.get("set")), SETS, n=1, cutoff=0.6)
@@ -652,6 +655,8 @@ def validate(script):
                 if isinstance(c.get("colors"), dict):
                     a["colors"] = {**(a.get("colors") if isinstance(a.get("colors"), dict) else {}), **c["colors"]}
             if a.get("type") not in CHARACTERS: problems.append(f"scene {i}: type {a.get('type')}"); a["type"] = "person"
+            if period and a["type"] == "worker" and not (a.get("colors") or {}).get("hat"):
+                a["colors"] = {**(a.get("colors") if isinstance(a.get("colors"), dict) else {}), "hat": "cap", "hatColor": "#4a3b2c", "body": (a.get("colors") or {}).get("body", "#5b4a3a")}
             if isinstance(a.get("colors"), dict) and a["colors"].get("hat") and a["colors"]["hat"] not in HATS:
                 problems.append(f"scene {i}: hat {a['colors']['hat']} removed"); a["colors"].pop("hat")
             a["x"] = max(-2.5, min(2.5, _f(a.get("x")))); a["z"] = max(-2, min(1.5, _f(a.get("z"))))

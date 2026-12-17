@@ -24,7 +24,7 @@ def chunk_captions(timing, emphasis, scene_end, uppercase):
     for c in chunks:
         short = min(c[-1][2] - c[0][1], merged[-1][-1][2] - merged[-1][0][1]) if merged else 1
         # under 0.3 s: merge if it fits; under 0.22 s (unreadable): merge even if the line gets a bit long
-        if merged and short < 0.3 and len(" ".join(x[0] for x in merged[-1] + c)) <= (28 if short < 0.22 else 20):
+        if merged and short < 0.3 and len(" ".join(x[0] for x in merged[-1] + c)) <= 20:
             merged[-1] = merged[-1] + c
         else:
             merged.append(c)
@@ -34,6 +34,12 @@ def chunk_captions(timing, emphasis, scene_end, uppercase):
         start = c[0][1]; end = chunks[j + 1][0][1] if j + 1 < len(chunks) else min(scene_end, c[-1][2] + 0.25)
         words = [{"w": re.sub(r"[,;:—]+$", "", w).replace('"', ''), "hi": re.sub(r"[^\w']", "", w).lower() in emph} for w, _, _ in c]
         out.append({"start": round(start, 3), "end": round(end, 3), "words": words})
+    # a caption still too short to read borrows time from the next one (both stay >= 0.22 s)
+    for j in range(len(out) - 1):
+        a, b = out[j], out[j + 1]
+        need = 0.24 - (a["end"] - a["start"])
+        if need > 0 and b["end"] - b["start"] - need >= 0.24:
+            a["end"] = b["start"] = round(a["end"] + need, 3)
     return out
 
 def _norm(w):
