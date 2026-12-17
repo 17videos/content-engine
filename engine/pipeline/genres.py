@@ -5,7 +5,7 @@ or be a text message shown in a phone chat overlay. The shape after writing is t
 script["scenes"] = [{"narration": text, "speaker": id|None, "chat": {...}|None}, ...] so staging, validation,
 rendering and QC are shared.
 """
-import json
+import json, re
 from script_gen import ask, _word_budget, CHARACTERS, HATS, HAIR_STYLES
 
 # ---------------------------------------------------------------- craft notes per genre
@@ -119,8 +119,17 @@ Return JSON:
 "hashtags":["#..."]}}"""}]
     r = ask(msgs, temperature=0.95)
     lines = [l for l in (r.get("lines") or []) if isinstance(l, dict) and str(l.get("text", "")).strip()]
+    if len(lines) < 9:   # too short to be a 30+ s video: ask once more with the count spelled out
+        msgs.append({"role": "assistant", "content": json.dumps(r, ensure_ascii=False)})
+        msgs.append({"role": "user", "content": f"That is only {len(lines)} lines. Rewrite it as 10-13 lines (max 14 words each), same premise and JSON format."})
+        r2 = ask(msgs, temperature=0.9)
+        l2 = [l for l in (r2.get("lines") or []) if isinstance(l, dict) and str(l.get("text", "")).strip()]
+        if len(l2) > len(lines): r, lines = {**r, **{k: v for k, v in r2.items() if v}}, l2
     if len(lines) < 5:
         raise RuntimeError(f"write_skit returned {len(lines)} lines")
+    chat_ok = "text" in fmt.lower() or "chat" in fmt.lower()
+    if not chat_ok:
+        for l in lines: l["chat"] = False
     script = {k: r.get(k) for k in ("title", "description", "caption", "hashtags")}
     script["claims"] = []
     script["phone_owner"] = r.get("phone_owner")
@@ -147,7 +156,9 @@ def _lines_to_scenes(lines, script):
     out = []
     for l in lines:
         sp = l.get("speaker") if l.get("speaker") in ids else None
-        sc = {"narration": str(l["text"]).strip(), "speaker": sp}
+        text = re.sub(r"\s*[\(\[][^\)\]]*[\)\]]\s*", " ", str(l["text"])).strip()   # "(eating cereal)" is a stage direction, not a line
+        text = re.sub(r"\s+", " ", text) or str(l["text"]).strip()
+        sc = {"narration": text, "speaker": sp}
         if l.get("chat") and sp:
             name = next((c.get("name", sp) for c in script["cast"] if c["id"] == sp), sp)
             sc["chat"] = {"side": "right" if sp == owner else "left", "name": name}
@@ -174,7 +185,8 @@ SCRIPT (speaker: line):
 
 1. Score {list(keys)} from 1-10 with a one-line reason each. Be honest and harsh.
 2. Rewrite the script to fix the weakest points: sharper hook, funnier/stranger specifics, a stronger final line. Keep the premise,
-   the format, the cast and roughly the same length (9-14 lines). Keep "speaker" ids and chat flags meaningful.
+   the format, the cast and roughly the same length (9-14 lines). Keep each line's "speaker" (the cast id who says it, or "narrator")
+   and "chat" flag: a dialogue line stays with its character, a text message stays a text message. No stage directions in brackets.
 Return JSON: {{"scores":{{"{keys[0]}":{{"score":7,"why":"..."}}}},"lines":[{{"speaker":"narrator","text":"...","chat":false}}],"title":"(improved if needed)"}}"""}]
     r = ask(msgs, temperature=0.7)
     sc = {k: float((r.get("scores") or {}).get(k, {}).get("score", 0) if isinstance((r.get("scores") or {}).get(k), dict) else (r.get("scores") or {}).get(k, 0) or 0) for k in keys}
@@ -191,9 +203,11 @@ def punch(brand, script, rounds=2, log=print):
         if scores and min(scores.values()) >= 8 or rnd == rounds:
             break
         new_lines = [l for l in (r.get("lines") or []) if isinstance(l, dict) and str(l.get("text", "")).strip()]
-        if len(new_lines) < 5: break
-        cur = json.loads(json.dumps(cur))
-        cur["scenes"] = _lines_to_scenes(new_lines, cur)
+        nxt = json.loads(json.dumps(cur)); nxt["scenes"] = _lines_to_scenes(new_lines, nxt) if new_lines else []
+        shape = lambda s: (sum(1 for x in s["scenes"] if x.get("speaker")), sum(1 for x in s["scenes"] if x.get("chat")))
+        if len(new_lines) < max(8, len(cur["scenes"]) - 2) or shape(nxt)[0] < shape(cur)[0] * 0.7 or shape(nxt)[1] < shape(cur)[1] * 0.7:
+            log(f"   punch-up round {rnd}: rewrite dropped lines/speakers/messages, keeping the previous version"); break
+        cur = nxt
         if r.get("title"): cur["title"] = r["title"]
     best_scores, best = max(versions, key=lambda v: (min(v[0].values() or [0]), sum(v[0].values())))
     best["_story_scores"] = {"final": best_scores, "rounds": [v[0] for v in versions]}
