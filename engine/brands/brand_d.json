@@ -44,14 +44,15 @@
   {
    "id": "neighbour",
    "name": "Mrs Hale",
-   "type": "old_man",
+   "type": "woman",
    "personality": "too-friendly neighbour who knows things she shouldn't",
    "voice": "bf_isabella",
    "colors": {
     "body": "#6b5a7a",
     "hair": "bun",
     "hairColor": "#cfcfcf",
-    "beard": "none"
+    "skin": "light",
+    "pants": "#3a3340"
    }
   }
  ],

@@ -134,7 +134,7 @@ function buildScene(sc, idx) {
   for (const p of props) {
     if (p._on) continue;   // built with its surface
     const held = !!(p.held_by && actors[p.held_by]);
-    const obj = build(p, held); if (!obj) continue;
+    let obj = build(p, held); if (!obj) continue;
     obj.name ||= p.type;
     if (p.scale) obj.scale.setScalar(p.scale);
     if (held) {
@@ -148,6 +148,11 @@ function buildScene(sc, idx) {
       else if (SYMBOL.has(p.type) && p.y === undefined) { obj.position.y = 1.75; obj.userData.anim ??= 'bob'; obj.userData.symbol = true; }
       else if (!['fly', 'launch'].includes(obj.userData.anim)) {
         if (p.y === undefined) { const bb = new THREE.Box3().setFromObject(obj); if (isFinite(bb.min.y)) obj.position.y -= bb.min.y; }   // rest on the floor
+        if (Math.abs(obj.position.y - (p.y || 0)) > 0.01) {
+          // wrap it in a pivot at floor level, so the pop-in scale grows it from the floor (not from underground)
+          const w = new THREE.Group(); w.name = obj.name; w.position.set(obj.position.x, p.y || 0, obj.position.z); w.userData = obj.userData; obj.userData = {};
+          scene.remove(obj); obj.position.set(0, obj.position.y - (p.y || 0), 0); w.rotation.y = obj.rotation.y; obj.rotation.y = 0; w.add(obj); scene.add(w); w.updateMatrixWorld(true); obj = w;
+        }
         checked.push(obj); if (!p._nopush) placed.push(obj);
       }
       // items standing on this surface: children of it (so they move with it), spread along its top, front half
@@ -619,6 +624,7 @@ window.physicsCheck = (perScene = 8) => {
         if (feet.min.y < -0.06) issues.push({ t: +t.toFixed(2), scene: si, kind: 'character below floor', who: id, depth: +(-feet.min.y).toFixed(2) });
       }
       for (const o of S.checked) {
+        if (!o.visible) continue;   // not popped in yet (scaled to 0 at its origin)
         const pb = box().setFromObject(o);
         if (pb.min.y < -0.03) issues.push({ t: +t.toFixed(2), scene: si, kind: 'prop below floor', who: o.name || 'prop' });
         for (const id of ids) {

@@ -250,6 +250,8 @@ def script_stage(brand, script, draft=None, log=print):
             for n in script.get("_direction_notes", [])[:12]: log("   -", str(n)[:160])
         except RuntimeError as e:   # the review is a polish pass: an API outage should not lose the staged script
             log("DIRECTOR skipped (LLM unavailable):", str(e)[:160])
+    if fiction and any(s.get("chat") for s in script["scenes"]):
+        script = genres.stage_chat(brand, script)
     problems = script_gen.validate(script)
     script["_validate_report"] = {"before_director": first, "after_director": problems}
     cue_fixes = [p for p in problems if "cue" in p]

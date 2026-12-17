@@ -242,3 +242,30 @@ Return JSON: {{"overall":"pass|fix|reject","issues":[{{"line":3,"problem":"...",
     script["_factcheck"] = {"overall": r.get("overall", "pass"), "kind": "content", "issues": r.get("issues", [])}
     script["_fix_log"] = log
     return script
+
+
+# ---------------------------------------------------------------- 4. text-message staging (deterministic)
+REACTIONS = {"shocked", "facepalm", "think", "shrug", "angry", "fold_arms", "shake_head", "nod", "point", "sad", "cheer", "flinch", "fall", "knockback"}
+
+def stage_chat(brand, script):
+    """A texting video reads best when each person stays in THEIR place (owner at home, the other in their own room),
+    holding a phone and reacting, while the bubbles appear on screen. The model tends to jump to a new random set on
+    every message, so chat scenes are staged here by rule, keeping the model's facial expression and reaction gesture."""
+    owner = script.get("phone_owner")
+    places = brand.get("chat_sets", {"owner": "home", "other": "kitchen"})
+    cast = {c["id"]: c for c in script.get("cast", [])}
+    for s in script["scenes"]:
+        if not s.get("chat") or not s.get("speaker"): continue
+        sp = s["speaker"]
+        old = next((a for a in s.get("actors", []) if a.get("id") == sp), {})
+        acts = [a for a in old.get("actions", []) if a.get("do") in REACTIONS]
+        expr = next((a.get("expr") for a in old.get("actions", []) if a.get("expr")), "neutral")
+        actions = [{"do": "idle", "expr": expr}] + [{**a, "expr": a.get("expr", expr)} for a in acts[:1]]
+        c = cast.get(sp, {})
+        s["set"] = places["owner"] if sp == owner else places["other"]
+        s["actors"] = [{"id": sp, "type": c.get("type", old.get("type", "person")), "colors": c.get("colors", old.get("colors", {})),
+                        "x": 0, "z": 0.3, "facing": "camera", "actions": actions}]
+        s["props"] = [{"type": "phone", "held_by": sp}]
+        s["shots"] = [{"cam": "medium", "target": sp}]
+        s.pop("label", None)
+    return script
