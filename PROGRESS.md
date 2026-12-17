@@ -87,3 +87,12 @@
 - Test video 07 (fake mourners, `review/07-fake-mourners.mp4`): QC PASS 11/11, physics clean, 37.6 s.
 - After 07's first render: side profiles and backs to camera are now turned into three-quarter facing, so faces stay visible. Props are placed by searching for the nearest clear spot, which stops a prop between two people from bouncing back and forth.
 - Still to improve: richer, warmer sets; a visible cup or food for eat/drink; the gold-crate prop looks flat; story punchlines.
+
+## Update: story, sets and props pass (video 08)
+- Owner feedback on 07: story/jokes/sets bland; props nonsensical (money on the floor = "rich").
+- Sets: 10 sets redressed (wallpaper, frames, shelves, lamps) + 7 period sets (parlour, tavern, graveyard, courtroom, market, newsroom, mansion hall).
+- Props: ~40 new; small items are held in a hand or placed on a table, never the floor; food/drink reaches the mouth.
+- Story stage: research_facts -> write_story (named protagonist, stakes, escalation, payoff) -> punch_up (scored, max 2 rounds, keep best) -> fact-check -> stage_scenes -> validate -> director.
+- Staging fixes found in 08's first render (29 physics issues -> 0): personal space between characters, falls stay above floor and in frame, tall props kept clear, no duplicate held hats, period workers wear caps, short captions borrow time.
+- Video 08 (Arthur the funeral mute): 54 s, physics clean, QC PASS 11/11. Awaiting owner review.
+- Open: punch-up scoring is noisy; middle lines are setup with no jokes; "five shillings"/"by contract"/Chadwick wording need fact-checking before any publish; scroll prop still reads "ROYAL DECREE".
