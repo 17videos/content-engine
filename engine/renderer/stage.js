@@ -283,7 +283,7 @@ function applyGrade(scene, set, grade) {
     if (set.bgTex) scene.background = nightSky();
     else scene.background = dark(set.bg);
     if (scene.fog) scene.fog.color = set.bgTex ? C('#1c1d44') : dark(set.fog ? set.fog[0] : set.bg);
-    exposure = set.spot ? 1.0 : 0.85;   // bright sets (pale walls/floors) need a lower exposure to read as night
+    exposure = set.spot ? 1.0 : set.bgTex ? 0.85 : 0.68;   // bright indoor sets (pale walls/floors, no sky) need less exposure to read as night
   } else if (grade === 'warm' || grade === 'cool') {
     const w = grade === 'warm';
     for (const l of lights) {
@@ -581,9 +581,10 @@ window.renderFrame = (t) => {
   if (cap) {
     if (capEl.dataset.k !== String(cap.start)) { capEl.innerHTML = cap.words.map(w => `<span class="${w.hi ? 'hi' : ''}">${w.w}</span>`).join(' '); capEl.dataset.k = String(cap.start); }
     if (CAP_STYLE === 'serif') {   // elegant: soft fade + small rise, no bounce
-      const k = easeInOut((t - cap.start) / 0.25);
-      capEl.style.transform = `translate(-50%,-50%) translateY(${(14 * (1 - k)).toFixed(1)}px)`;
-      capEl.style.opacity = (k * clamp01((cap.end - t) / 0.15)).toFixed(3);
+      // quick fade (short captions spent most of their time half-transparent with a slow one)
+      const k = easeInOut(clamp01((t - cap.start) / 0.1));
+      capEl.style.transform = `translate(-50%,-50%) translateY(${(10 * (1 - k)).toFixed(1)}px)`;
+      capEl.style.opacity = (k * clamp01((cap.end - t) / 0.06)).toFixed(3);
     } else if (CAP_STYLE === 'bold') {   // hard pop: lands slightly big, settles fast
       const k = clamp01((t - cap.start) / 0.1);
       capEl.style.transform = `translate(-50%,-50%) scale(${(1.14 - 0.14 * k).toFixed(4)})`;
