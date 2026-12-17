@@ -1,6 +1,8 @@
 // Procedural sets and props. Each set is a small low-poly diorama facing the camera (+z).
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { EXTRA_PROPS } from './props_extra.js';
+import { EXTRA_SETS } from './sets_extra.js';
 
 const cache = new Map();
 let _seed = 12345; const rand = () => { _seed = (_seed * 16807) % 2147483647; return _seed / 2147483647; };
@@ -134,6 +136,7 @@ export const PROPS = {
   note: (p = {}) => { const pn = panel(p.text || '', 0.22, 0.3, { bg: '#fffdf2', fg: '#333', font: '700 90px "Baloo 2", sans-serif', w: 512 }); pn.material.side = THREE.DoubleSide; return pn; },
   icon: (p = {}) => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.font = '200px "Noto Color Emoji"'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(p.text || '❓', 128, 140); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t })); s.scale.setScalar(p.size || 0.7); s.position.y = 0; s.userData.billboard = true; return s; },
 };
+Object.assign(PROPS, EXTRA_PROPS);
 export const PROP_NAMES = Object.keys(PROPS);
 
 // ---------- Sets ----------
@@ -247,4 +250,5 @@ export const SETS = {
     return { g, bg: '#eaf4f4', fog: ['#eaf4f4', 12, 28] };
   },
 };
+Object.assign(SETS, EXTRA_SETS);
 export const SET_NAMES = Object.keys(SETS);

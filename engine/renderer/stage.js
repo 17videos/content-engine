@@ -4,6 +4,7 @@ import { makeCharacter as makeBlock, pose, lerpPose, applyPose, PRESETS } from '
 const PRESETS_SCALE = (a) => (PRESETS[a.type]?.scale || 1) * 0.95;
 import { makeCharacter as makeToy } from './toy.js';
 import { SETS, PROPS } from './sets.js';
+import { HANDHELD, ON_SURFACE, SURFACES, FREESTANDING, USE_ACTS, handFor, attachHeld, updateHeld } from './props_extra.js';
 import { ALIAS as EXPR_ALIAS } from './toy_face.js';
 import { segmentPose, applyRig, blend as blendRig, MOVING, TALKING, SITTING, clipPose, postureAfter } from './mocap.js';
 
@@ -66,23 +67,45 @@ function buildScene(sc, idx) {
     for (let i = props.length - 1; i >= 0; i--) if (['chair', 'bench'].includes(props[i].type) && Math.hypot((props[i].x || 0) - st.x, (props[i].z || 0) - st.z) < 0.9) props.splice(i, 1);
     props.push({ type: 'chair', x: st.x, z: st.z, rot: st.yaw * 180 / Math.PI, _seat: st.s, _for: a.id });
   }
-  const HANDHELD = new Set(['note', 'phone', 'cup', 'book', 'flask', 'trophy']);
+  // small things go in a hand; with no free hand, onto a surface (an existing desk/table nearby, or a small table we bring);
+  // never alone on the floor. Big things rest on the floor and are kept clear of the characters below.
   const SYMBOL = new Set(['icon', 'lightbulb', 'brain']);
-  const taken = new Set(props.filter(p => p.held_by).map(p => p.held_by));
-  for (const p of props) if (HANDHELD.has(p.type) && !p.held_by && p.y === undefined) {
-    let best = null, bd = 1e9; for (const a of sc.actors || []) { if (taken.has(a.id)) continue; const d = Math.hypot((a.x || 0) - (p.x || 0), (a.z || 0) - (p.z || 0)); if (d < bd) { bd = d; best = a; } }
-    if (best) { p.held_by = best.id; taken.add(best.id); }
+  const acts = (a) => (a.actions && a.actions.length) ? a.actions : [{ do: a.action || 'idle' }];
+  const handsUsed = {};   // actor id -> Set of hand indices already holding something
+  const useHand = (id, hi) => (handsUsed[id] ||= new Set()).add(hi);
+  for (const p of props) if (p.held_by && !actors[p.held_by]) delete p.held_by;
+  for (const p of props) if (p.held_by) { const a = actors[p.held_by].spec; let hi = handFor(p.type, acts(a)); if (handsUsed[a.id]?.has(hi)) hi = 1 - hi; p._hand = hi; useHand(a.id, hi); }
+  const surfaceProps = props.filter(p => SURFACES.has(p.type) && p.y === undefined);
+  const nearSurface = (p, r) => { let best = null, bd = r; for (const s of surfaceProps) { const d = Math.hypot((s.x || 0) - (p.x || 0), (s.z || 0) - (p.z || 0)); if (d < bd) { bd = d; best = s; } } return best; };
+  const free = (a) => !handsUsed[a.id] || handsUsed[a.id].size === 0;
+  for (const p of props) if (HANDHELD.has(p.type) && !p.held_by && p.held_by !== false && p.y === undefined) {
+    const cand = (sc.actors || []).filter(free), dist = (a) => Math.hypot((a.x || 0) - (p.x || 0), (a.z || 0) - (p.z || 0));
+    const users = cand.filter(a => acts(a).some(x => USE_ACTS.has(x.do)));
+    // an item put right by a desk/table (and nobody is using objects) is meant to be on it
+    const surf = nearSurface(p, 0.9);
+    let best = null;
+    if (users.length) best = users.sort((a, b) => dist(a) - dist(b))[0];
+    else if (!(surf && cand.every(a => dist(a) > Math.hypot((surf.x || 0) - (p.x || 0), (surf.z || 0) - (p.z || 0))))) best = cand.sort((a, b) => dist(a) - dist(b))[0];
+    if (best) { p.held_by = best.id; p._hand = handFor(p.type, acts(best)); useHand(best.id, p._hand); }
+  }
+  // everything small and unheld needs a surface: the nearest desk/table within 1.5 m, else a small table of its own
+  for (const p of [...props]) if ((HANDHELD.has(p.type) || ON_SURFACE.has(p.type)) && !FREESTANDING.has(p.type) && !p.held_by && p.y === undefined) {
+    let s = nearSurface(p, 1.5);
+    if (!s) { s = { type: 'table', x: p.x || 0, z: p.z || 0, _auto: true }; props.push(s); surfaceProps.push(s); }
+    (s._items ||= []).push(p); p._on = s;
   }
   const placed = [], checked = [];
+  const build = (p, held) => { const make = (held && p.type === 'money') ? PROPS.cash : PROPS[p.type]; return make ? make(held ? { ...p, _held: true } : p) : null; };
   for (const p of props) {
-    const make = PROPS[p.type]; if (!make) continue;
-    const obj = make(p);
+    if (p._on) continue;   // built with its surface
+    const held = !!(p.held_by && actors[p.held_by]);
+    const obj = build(p, held); if (!obj) continue;
+    obj.name ||= p.type;
     if (p.scale) obj.scale.setScalar(p.scale);
-    if (p.rot) obj.rotation.y = p.rot * Math.PI / 180;
-    if (p.held_by && actors[p.held_by]) {
-      const hand = actors[p.held_by].ch.userData.parts.arms[1].hand;
-      obj.position.set(0, -0.08, 0.06); obj.rotation.x = -0.2; hand.add(obj);
+    if (held) {
+      attachHeld(actors[p.held_by].ch, obj, p.type, p._hand ?? 1);
     } else {
+      if (p.rot) obj.rotation.y = p.rot * Math.PI / 180;
       obj.position.set(p.x || 0, p.y || 0, p.z || 0);
       if (p._seat) { obj.scale.set(p._seat, 0.37 * p._seat / 0.49, p._seat); obj.userData.seatFor = p._for; }
       scene.add(obj); obj.updateMatrixWorld(true);
@@ -92,21 +115,44 @@ function buildScene(sc, idx) {
         if (p.y === undefined) { const bb = new THREE.Box3().setFromObject(obj); if (isFinite(bb.min.y)) obj.position.y -= bb.min.y; }   // rest on the floor
         checked.push(obj); if (!p._nopush) placed.push(obj);
       }
+      // items standing on this surface: children of it (so they move with it), spread along its top, front half
+      if (p._items) {
+        obj.updateMatrixWorld(true);
+        const bb = new THREE.Box3().setFromObject(obj), n = p._items.length, cx = (bb.min.x + bb.max.x) / 2, cz = (bb.min.z + bb.max.z) / 2;
+        const span = Math.max(0, (bb.max.x - bb.min.x) - 0.3), order = [...p._items].sort((a, b) => (a.x || 0) - (b.x || 0));
+        order.forEach((it, k) => {
+          const io = build(it, false); if (!io) return;
+          if (it.scale) io.scale.setScalar(it.scale);
+          io.rotation.y = (it.rot || 0) * Math.PI / 180;
+          const ib = new THREE.Box3().setFromObject(io);
+          const x = n === 1 ? Math.max(bb.min.x + 0.12, Math.min(bb.max.x - 0.12, p._auto ? cx : (it.x ?? cx))) : cx - span / 2 + span * k / (n - 1);
+          // highest point of the surface under the item (a desk top, not a computer already standing there)
+          io.position.set(x, bb.max.y - ib.min.y, Math.min(bb.max.z - 0.1, cz + (bb.max.z - cz) * 0.25));
+          scene.add(io); obj.attach(io);
+          io.userData.appear = it.appear;
+          if (it.focus !== false) { const wp = io.getWorldPosition(new THREE.Vector3()); focus.push({ x: wp.x, z: wp.z, w: 0.3 }); }
+        });
+      }
     }
     obj.userData.appear = p.appear;  // fraction of scene when it pops in
-    if (!p.held_by && p.focus !== false && !['desk', 'chair', 'bench', 'bed', 'door', 'train', 'board'].includes(p.type)) focus.push({ x: p.x || 0, z: p.z || 0, w: ['tank', 'car', 'racecar', 'horse', 'cow', 'ship', 'plane', 'missile'].includes(p.type) ? 0.9 : 0.35 });
+    if (!p.held_by && p.focus !== false && !['desk', 'chair', 'bench', 'bed', 'door', 'train', 'board'].includes(p.type) && !(p._auto)) focus.push({ x: p.x || 0, z: p.z || 0, w: ['tank', 'car', 'racecar', 'horse', 'cow', 'ship', 'plane', 'missile'].includes(p.type) ? 0.9 : 0.35 });
+    if (p._auto) focus.push({ x: p.x || 0, z: p.z || 0, w: 0.4 });
   }
   // keep floor props out of the characters: every spot a character stands, walks to or sits is kept clear
   const spots = [];
   for (const a of sc.actors || []) {
-    const r = 0.4 * PRESETS_SCALE(a) * (a.scale || 1) / 0.95;
+    // footprint: at least the character's own legs+skirt width (a bride's dress is wider than trousers), plus a margin for clip sway
+    const ch = actors[a.id]?.ch, P = ch?.userData.parts, fb = new THREE.Box3();
+    if (P?.legs) { ch.updateMatrixWorld(true); for (const l of P.legs) fb.expandByObject(l); P.upper.children.forEach(o => { if (o.isMesh) fb.expandByObject(o); }); fb.expandByObject(P.head); }
+    const own = fb.isEmpty() ? 0 : Math.max(fb.max.x - fb.min.x, fb.max.z - fb.min.z) / 2 + 0.1;
+    const r = Math.max(0.4 * PRESETS_SCALE(a) * (a.scale || 1) / 0.95, own);
     spots.push({ x: a.x || 0, z: a.z || 0, r, id: a.id });
     for (const x of a.actions || []) if (x.to) spots.push({ x: x.to[0], z: x.to[1], r, id: a.id });
   }
   // search nearby positions (closest first; ties prefer behind the actors, then beside) for one clear of every
   // spot and of props already settled, so a prop between two people isn't pushed back and forth
   const OFFS = [];
-  for (let dx = -3; dx <= 3; dx += 0.1) for (let dz = -2.5; dz <= 1.2; dz += 0.1) OFFS.push([dx, dz, Math.hypot(dx, dz) + (dz > 0 ? 0.15 : 0)]);
+  for (let dx = -3; dx <= 3; dx += 0.1) for (let dz = -2.5; dz <= 1.2; dz += 0.1) OFFS.push([dx, dz, Math.hypot(dx, dz) + (dz > 0 ? 0.5 : 0)]);   // moving a prop toward the camera costs extra: it would hide the actors
   OFFS.sort((a, b) => a[2] - b[2]);
   const settled = [];
   for (const obj of placed) {
@@ -300,6 +346,7 @@ window.renderFrame = (t) => {
       const g = st.act, air = ['jump', 'fall', 'knockback', 'roll', 'climb', 'swim', 'get_up'].includes(g) || SITTING.has(g) || st.seated;
       if (!air || fb.min.y < 0) A.ch.position.y -= fb.min.y;
     } else applyPose(A.ch, st.p.expr ? { ...st.p, expr: null } : st.p, nm);
+    updateHeld(A.ch, A.spec, lt, dur);   // carried items: arm bend + keep them upright
     positions[id] = { x: st.x, z: st.z, s: A.ch.scale.x };
   }
   S.scene.traverse(o => { if (o.userData.appear !== undefined) { const at = o.userData.appear * dur; const k = Math.max(0, Math.min(1, (lt - at) / 0.25)); const s = k < 1 ? k * 1.15 : 1; o.visible = lt >= at; o.scale.setScalar((o.userData.baseScale ??= o.scale.x) * (k < 1 ? s : 1)); } });
@@ -358,7 +405,7 @@ window.physicsCheck = (perScene = 8) => {
         for (const id of ids) {
           if (o.userData.seatFor === id) continue;
           const b = boxes[id].clone().expandByScalar(-0.06), ib = b.intersect(pb.clone());
-          if (vol(ib) > 0.004) issues.push({ t: +t.toFixed(2), scene: si, kind: 'prop inside character', who: id, vol: +vol(ib).toFixed(3) });
+          if (vol(ib) > 0.004) issues.push({ t: +t.toFixed(2), scene: si, kind: 'prop inside character', who: id, prop: o.name, vol: +vol(ib).toFixed(3) });
         }
       }
       for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {

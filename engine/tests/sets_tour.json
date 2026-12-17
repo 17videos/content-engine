@@ -1,0 +1,644 @@
+{
+ "fps": 30,
+ "width": 1080,
+ "height": 1920,
+ "duration": 51,
+ "brand": {},
+ "scenes": [
+  {
+   "start": 0,
+   "end": 3,
+   "set": {
+    "name": "office",
+    "params": {}
+   },
+   "actors": [
+    {
+     "id": "a",
+     "type": "person",
+     "x": -0.6,
+     "z": 0,
+     "facing": "tr",
+     "action": "talk",
+     "expr": "happy"
+    },
+    {
+     "id": "b",
+     "type": "woman",
+     "x": 0.6,
+     "z": 0,
+     "facing": "tl",
+     "action": "idle",
+     "expr": "neutral"
+    }
+   ],
+   "shots": [
+    {
+     "cam": "medium"
+    },
+    {
+     "cam": "wide",
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "start": 3,
+   "end": 6,
+   "set": {
+    "name": "home",
+    "params": {}
+   },
+   "actors": [
+    {
+     "id": "a",
+     "type": "woman",
+     "x": -0.6,
+     "z": 0,
+     "facing": "tr",
+     "action": "talk",
+     "expr": "happy"
+    },
+    {
+     "id": "b",
+     "type": "old_man",
+     "x": 0.6,
+     "z": 0,
+     "facing": "tl",
+     "action": "idle",
+     "expr": "neutral"
+    }
+   ],
+   "shots": [
+    {
+     "cam": "medium"
+    },
+    {
+     "cam": "wide",
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "start": 6,
+   "end": 9,
+   "set": {
+    "name": "kitchen",
+    "params": {}
+   },
+   "actors": [
+    {
+     "id": "a",
+     "type": "person",
+     "x": -0.6,
+     "z": 0,
+     "facing": "tr",
+     "action": "talk",
+     "expr": "happy"
+    },
+    {
+     "id": "b",
+     "type": "old_man",
+     "x": 0.6,
+     "z": 0,
+     "facing": "tl",
+     "action": "idle",
+     "expr": "neutral"
+    }
+   ],
+   "shots": [
+    {
+     "cam": "medium"
+    },
+    {
+     "cam": "wide",
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "start": 9,
+   "end": 12,
+   "set": {
+    "name": "street",
+    "params": {}
+   },
+   "actors": [
+    {
+     "id": "a",
+     "type": "woman",
+     "x": -0.6,
+     "z": 0,
+     "facing": "tr",
+     "action": "talk",
+     "expr": "happy"
+    },
+    {
+     "id": "b",
+     "type": "woman",
+     "x": 0.6,
+     "z": 0,
+     "facing": "tl",
+     "action": "idle",
+     "expr": "neutral"
+    }
+   ],
+   "shots": [
+    {
+     "cam": "medium"
+    },
+    {
+     "cam": "wide",
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "start": 12,
+   "end": 15,
+   "set": {
+    "name": "park",
+    "params": {}
+   },
+   "actors": [
+    {
+     "id": "a",
+     "type": "person",
+     "x": -0.6,
+     "z": 0,
+     "facing": "tr",
+     "action": "talk",
+     "expr": "happy"
+    },
+    {
+     "id": "b",
+     "type": "old_man",
+     "x": 0.6,
+     "z": 0,
+     "facing": "tl",
+     "action": "idle",
+     "expr": "neutral"
+    }
+   ],
+   "shots": [
+    {
+     "cam": "medium"
+    },
+    {
+     "cam": "wide",
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "start": 15,
+   "end": 18,
+   "set": {
+    "name": "classroom",
+    "params": {
+     "text": "HISTORY 101"
+    }
+   },
+   "actors": [
+    {
+     "id": "a",
+     "type": "woman",
+     "x": -0.6,
+     "z": 0,
+     "facing": "tr",
+     "action": "talk",
+     "expr": "happy"
+    },
+    {
+     "id": "b",
+     "type": "old_man",
+     "x": 0.6,
+     "z": 0,
+     "facing": "tl",
+     "action": "idle",
+     "expr": "neutral"
+    }
+   ],
+   "shots": [
+    {
+     "cam": "medium"
+    },
+    {
+     "cam": "wide",
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "start": 18,
+   "end": 21,
+   "set": {
+    "name": "lab",
+    "params": {
+     "text": "E = mc²"
+    }
+   },
+   "actors": [
+    {
+     "id": "a",
+     "type": "person",
+     "x": -0.6,
+     "z": 0,
+     "facing": "tr",
+     "action": "talk",
+     "expr": "happy"
+    },
+    {
+     "id": "b",
+     "type": "woman",
+     "x": 0.6,
+     "z": 0,
+     "facing": "tl",
+     "action": "idle",
+     "expr": "neutral"
+    }
+   ],
+   "shots": [
+    {
+     "cam": "medium"
+    },
+    {
+     "cam": "wide",
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "start": 21,
+   "end": 24,
+   "set": {
+    "name": "hospital",
+    "params": {}
+   },
+   "actors": [
+    {
+     "id": "a",
+     "type": "woman",
+     "x": -0.6,
+     "z": 0,
+     "facing": "tr",
+     "action": "talk",
+     "expr": "happy"
+    },
+    {
+     "id": "b",
+     "type": "old_man",
+     "x": 0.6,
+     "z": 0,
+     "facing": "tl",
+     "action": "idle",
+     "expr": "neutral"
+    }
+   ],
+   "shots": [
+    {
+     "cam": "medium"
+    },
+    {
+     "cam": "wide",
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "start": 24,
+   "end": 27,
+   "set": {
+    "name": "ballroom",
+    "params": {}
+   },
+   "actors": [
+    {
+     "id": "a",
+     "type": "person",
+     "x": -0.6,
+     "z": 0,
+     "facing": "tr",
+     "action": "talk",
+     "expr": "happy"
+    },
+    {
+     "id": "b",
+     "type": "old_man",
+     "x": 0.6,
+     "z": 0,
+     "facing": "tl",
+     "action": "idle",
+     "expr": "neutral"
+    }
+   ],
+   "shots": [
+    {
+     "cam": "medium"
+    },
+    {
+     "cam": "wide",
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "start": 27,
+   "end": 30,
+   "set": {
+    "name": "studio",
+    "params": {}
+   },
+   "actors": [
+    {
+     "id": "a",
+     "type": "woman",
+     "x": -0.6,
+     "z": 0,
+     "facing": "tr",
+     "action": "talk",
+     "expr": "happy"
+    },
+    {
+     "id": "b",
+     "type": "woman",
+     "x": 0.6,
+     "z": 0,
+     "facing": "tl",
+     "action": "idle",
+     "expr": "neutral"
+    }
+   ],
+   "shots": [
+    {
+     "cam": "medium"
+    },
+    {
+     "cam": "wide",
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "start": 30,
+   "end": 33,
+   "set": {
+    "name": "parlour",
+    "params": {}
+   },
+   "actors": [
+    {
+     "id": "a",
+     "type": "person",
+     "x": -0.6,
+     "z": 0,
+     "facing": "tr",
+     "action": "talk",
+     "expr": "happy"
+    },
+    {
+     "id": "b",
+     "type": "old_man",
+     "x": 0.6,
+     "z": 0,
+     "facing": "tl",
+     "action": "idle",
+     "expr": "neutral"
+    }
+   ],
+   "shots": [
+    {
+     "cam": "medium"
+    },
+    {
+     "cam": "wide",
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "start": 33,
+   "end": 36,
+   "set": {
+    "name": "tavern",
+    "params": {}
+   },
+   "actors": [
+    {
+     "id": "a",
+     "type": "woman",
+     "x": -0.6,
+     "z": 0,
+     "facing": "tr",
+     "action": "talk",
+     "expr": "happy"
+    },
+    {
+     "id": "b",
+     "type": "old_man",
+     "x": 0.6,
+     "z": 0,
+     "facing": "tl",
+     "action": "idle",
+     "expr": "neutral"
+    }
+   ],
+   "shots": [
+    {
+     "cam": "medium"
+    },
+    {
+     "cam": "wide",
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "start": 36,
+   "end": 39,
+   "set": {
+    "name": "graveyard",
+    "params": {}
+   },
+   "actors": [
+    {
+     "id": "a",
+     "type": "person",
+     "x": -0.6,
+     "z": 0,
+     "facing": "tr",
+     "action": "talk",
+     "expr": "happy"
+    },
+    {
+     "id": "b",
+     "type": "woman",
+     "x": 0.6,
+     "z": 0,
+     "facing": "tl",
+     "action": "idle",
+     "expr": "neutral"
+    }
+   ],
+   "shots": [
+    {
+     "cam": "medium"
+    },
+    {
+     "cam": "wide",
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "start": 39,
+   "end": 42,
+   "set": {
+    "name": "courtroom",
+    "params": {}
+   },
+   "actors": [
+    {
+     "id": "a",
+     "type": "woman",
+     "x": -0.6,
+     "z": 0,
+     "facing": "tr",
+     "action": "talk",
+     "expr": "happy"
+    },
+    {
+     "id": "b",
+     "type": "old_man",
+     "x": 0.6,
+     "z": 0,
+     "facing": "tl",
+     "action": "idle",
+     "expr": "neutral"
+    }
+   ],
+   "shots": [
+    {
+     "cam": "medium"
+    },
+    {
+     "cam": "wide",
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "start": 42,
+   "end": 45,
+   "set": {
+    "name": "market",
+    "params": {}
+   },
+   "actors": [
+    {
+     "id": "a",
+     "type": "person",
+     "x": -0.6,
+     "z": 0,
+     "facing": "tr",
+     "action": "talk",
+     "expr": "happy"
+    },
+    {
+     "id": "b",
+     "type": "old_man",
+     "x": 0.6,
+     "z": 0,
+     "facing": "tl",
+     "action": "idle",
+     "expr": "neutral"
+    }
+   ],
+   "shots": [
+    {
+     "cam": "medium"
+    },
+    {
+     "cam": "wide",
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "start": 45,
+   "end": 48,
+   "set": {
+    "name": "newsroom",
+    "params": {
+     "text": "THE DAILY HERALD"
+    }
+   },
+   "actors": [
+    {
+     "id": "a",
+     "type": "woman",
+     "x": -0.6,
+     "z": 0,
+     "facing": "tr",
+     "action": "talk",
+     "expr": "happy"
+    },
+    {
+     "id": "b",
+     "type": "woman",
+     "x": 0.6,
+     "z": 0,
+     "facing": "tl",
+     "action": "idle",
+     "expr": "neutral"
+    }
+   ],
+   "shots": [
+    {
+     "cam": "medium"
+    },
+    {
+     "cam": "wide",
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "start": 48,
+   "end": 51,
+   "set": {
+    "name": "mansion_hall",
+    "params": {}
+   },
+   "actors": [
+    {
+     "id": "a",
+     "type": "person",
+     "x": -0.6,
+     "z": 0,
+     "facing": "tr",
+     "action": "talk",
+     "expr": "happy"
+    },
+    {
+     "id": "b",
+     "type": "old_man",
+     "x": 0.6,
+     "z": 0,
+     "facing": "tl",
+     "action": "idle",
+     "expr": "neutral"
+    }
+   ],
+   "shots": [
+    {
+     "cam": "medium"
+    },
+    {
+     "cam": "wide",
+     "at": 0.5
+    }
+   ]
+  }
+ ]
+}
