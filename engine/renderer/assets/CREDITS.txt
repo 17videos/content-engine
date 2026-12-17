@@ -1,0 +1,3 @@
+mocap.json: animation data baked from "Universal Animation Library" and "Universal Animation Library 2" (Standard)
+by Quaternius (quaternius.com), licensed CC0 1.0 Universal (public domain). Retargeted to our own characters
+with tools/bake_mocap.mjs. No Quaternius character models are used.

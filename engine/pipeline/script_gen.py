@@ -22,7 +22,7 @@ def _js_keys(file, obj):
 CHARACTERS = _js_keys("characters.js", "PRESETS")
 SETS = _js_keys("sets.js", "SETS")
 PROPS = _js_keys("sets.js", "PROPS")
-ACTIONS = re.search(r"export const ACTIONS = \[(.*?)\]", (ENGINE / "renderer/characters.js").read_text()).group(1).replace("'", "").replace(" ", "").split(",")
+ACTIONS = re.findall(r"'([a-z_]+)'", re.search(r"export const ACTIONS = \[(.*?)\];", (ENGINE / "renderer/characters.js").read_text(), re.S).group(1))
 EXPRESSIONS = ["neutral", "happy", "shocked", "sad", "angry", "smug", "worried", "confused"]
 def _js_list(path, name, default):
     try:
@@ -93,7 +93,7 @@ props: {PROPS}   (train/ship/plane/tank are BIG: place them in the background, z
 cameras: {CAMS}  (yaw -30..30 degrees for variety; "over" = top-down)
 Stage coordinates: x from -2.5 (screen left) to 2.5 (screen right), z from -2 (back) to 1.5 (front). Characters ~0.9 apart minimum.
 Facing: "camera", "left", "right", "tl", "tr", "away".
-Each actor has "actions": a list of {{"do": action, "on": "the EXACT word from this scene's narration when it should start", "expr": optional expression, "to": [x,z] only for walk/run/sneak}}. The first action may omit "on" (it starts with the scene). FACES CARRY THE COMEDY: give every reaction a specific "expr" (e.g. annoyed, deadpan, furious, suspicious, smug, laugh), not just happy/sad.
+Each actor has "actions": a list of {{"do": action, "on": "the EXACT word from this scene's narration when it should start", "expr": optional expression, "to": [x,z] only for walk/run/sprint/sneak/carry/zombie}}. The first action may omit "on" (it starts with the scene). FACES CARRY THE COMEDY: give every reaction a specific "expr" (e.g. annoyed, deadpan, furious, suspicious, smug, laugh), not just happy/sad. Prefer natural body language: fold_arms (annoyed/waiting), shake_head (no), nod (yes), phone, eat, throw, sit_talk (sitting conversation; add a "chair" prop at the same x, z-0.25), fall/knockback (accidents).
 TIMING IS EVERYTHING: the action must happen ON the word that describes it ("...he FELL" -> {{"do":"fall","on":"fell"}}; "...and the crowd CHEERED" -> cheer on "cheered"). Same for props ("appear_on": word), extra camera cuts (shots: {{"cam":"close","on": word}}), the big label ("label_on": word) and the sound effect ("sfx_on": word).
 DIRECTING RULES (very important for quality):
 - SHOW THE SUBJECT: every scene must visibly contain the thing the narration talks about (an animal prop, vehicle prop, sign/board/screen with text, or an "icon" prop with an emoji, e.g. {{"type":"icon","text":"🕊️","x":0.8,"y":1.6,"z":0}}). Never leave a scene with only a character standing around.

@@ -71,18 +71,28 @@ export function makeCharacter(spec = {}) {
     const knee = Math.max(0, 1 - Math.abs(y + 0.36) / 0.07) * Math.max(0, -Math.cos(th));
     return 0.035 * ank * Math.sin(y * 80 + Math.sin(th * 2 + ph) * 1.5) + 0.03 * knee * Math.sin(y * 110) + 0.012 * Math.sin(th * 3 + ph) * ank;
   };
+  // each leg = hip group (thigh) -> knee group (shin) -> ankle group (shoe). Thigh and shin end in domes of the same
+  // radius at the knee pivot, so bent knees stay smooth (same trick as the elbows).
+  const KNEE = -0.38, ANKLE = -0.33;
+  const shift = (g, dy) => { g.translate(0, dy, 0); return g; };
+  parts.knees = []; parts.ankles = [];
   for (const s of [1, -1]) {
     const hip = new THREE.Group(); hip.position.set(s * 0.12, 0.8, 0);
+    const knee = new THREE.Group(); knee.position.y = KNEE; hip.add(knee);
+    const ankle = new THREE.Group(); ankle.position.y = ANKLE; knee.add(ankle);
     let tr;
     if (P.shorts) {
       tr = m(tube([C(-0.27, 0.1), C(-0.12, 0.104), C(-0.02, 0.106)], { top: 0.1, seg: 18 }), pants);
       hip.add(tr); hip.add(m(tube([C(-0.27, 0.078), C(-0.285, 0.104)], { sub: 1, seg: 18 }), pants));
-      hip.add(m(tube([C(-0.71, 0.05), C(-0.45, 0.058), C(-0.22, 0.066)], { seg: 14 }), skinM));
+      hip.add(m(tube([C(-0.38, 0.062), C(-0.3, 0.064), C(-0.22, 0.066)], { bot: 0.062, seg: 14 }), skinM));
+      knee.add(m(shift(tube([C(-0.71, 0.05), C(-0.55, 0.056), C(-0.38, 0.062)], { top: 0.062, seg: 14 }), -KNEE), skinM));
     } else {
-      const k = smooth([C(-0.706, 0.099), C(-0.6, 0.093), C(-0.36, 0.096), C(-0.12, 0.103), C(-0.02, 0.105)], 3);
-      const rings = [C(-0.685, 0.08), ...k, ...dome(-0.02, 0.105, 0.105, 0.1, 1, 4).slice(1)];
-      tr = m(loft(rings, { seg: 16, wob: legWob }), pants);
+      tr = m(tube([C(KNEE, 0.096), C(-0.24, 0.1), C(-0.12, 0.103), C(-0.02, 0.105)], { bot: 0.096, top: 0.1, seg: 16, wob: legWob }), pants);
       hip.add(tr);
+      const k = smooth([C(-0.706, 0.099), C(-0.6, 0.093), C(-0.48, 0.094), C(KNEE, 0.096)], 3);
+      const rings = [C(-0.685, 0.08), ...k, ...dome(KNEE, 0.096, 0.096, 0.096, 1, 3).slice(1)];
+      const shin = m(shift(loft(rings, { seg: 16, wob: legWob }), -KNEE), pants);
+      knee.add(shin); trouserMeshes.push(shin);
     }
     trouserMeshes.push(tr);
     // shoe: lofted from heel to toe (rings along +z), slightly upturned toe, darker sole
@@ -92,8 +102,8 @@ export function makeCharacter(spec = {}) {
     const sg = loft(upperR, { seg: 14 }); sg.rotateX(Math.PI / 2);
     const solR = upperR.map(r => ({ y: r.y, w: r.w * 1.05 + 0.003, d: Math.min(r.d, 0.014), z: r.z + r.d - 0.008, n: 3 }));
     const so = loft(solR.filter((r, i) => i % 2 === 0 || i === solR.length - 1), { seg: 12 }); so.rotateX(Math.PI / 2);
-    const shoe = new THREE.Group(); shoe.position.set(0, -0.746, 0.035); shoe.add(m(sg, shoes)); shoe.add(m(so, sole)); hip.add(shoe);
-    root.add(hip); parts.legs.push(hip);
+    const shoe = new THREE.Group(); shoe.position.set(0, -0.746 - KNEE - ANKLE, 0.035); shoe.add(m(sg, shoes)); shoe.add(m(so, sole)); ankle.add(shoe);
+    root.add(hip); parts.legs.push(hip); parts.knees.push(knee); parts.ankles.push(ankle);
   }
 
   // ---------- upper body pivots at the hips

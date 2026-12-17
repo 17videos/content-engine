@@ -65,3 +65,10 @@
 - The script writer now reads hair styles and expressions straight from the renderer files.
 - Facepalm pose fixed, with the angles worked out by calculation so the hand reaches the face.
 - Known weak spots: long hair can pass through the shoulders when the head turns; flat white teeth; the weave is subtle in wide shots; about 10k triangles per character.
+
+## Update: animation library connected
+- The owner supplied Quaternius Universal Animation Library 1+2 (Standard). Licence checked: CC0 (public domain).
+- `tools/bake_mocap.mjs` retargets 42 clips onto our own toy characters by joint direction plus elbow/knee hinge, with a standing calibration, so we use the movement only and none of their models. Output: `renderer/assets/mocap.json` (0.56 MB). The original zips are not in the repo.
+- The toy characters now have knees and ankles. `renderer/mocap.js` plays clips deterministically with 0.22 s blends between actions, and walk/run speed is matched to how fast the character actually moves.
+- New actions: sit_talk, stand_up, sprint, crouch, fold_arms, shake_head, phone, eat, throw, carry, push, pickup, punch, drive, kneel, swim, roll, knockback, flinch, hit, interact, open, plant, water, chop, climb, zombie, get_up. idle, talk, walk, run, sit, dance, fall, nod, sneak and jump now use the library too. Gestures the library lacks (point, wave, shrug, facepalm, cheer, think, shocked, sad, bow, angry, hold) keep the hand-made arm poses on top of the library's idle legs and hips.
+- The script writer reads the new action list automatically.

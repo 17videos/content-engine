@@ -256,7 +256,9 @@ const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const easeOutBack = (x) => { const c1 = 1.70158, c3 = c1 + 1; x = clamp(x); return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
 const easeInOut = (x) => { x = clamp(x); return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
 
-export const ACTIONS = ['idle', 'talk', 'walk', 'run', 'shocked', 'cheer', 'sad', 'point', 'wave', 'think', 'shrug', 'bow', 'fall', 'sit', 'dance', 'angry', 'nod', 'facepalm', 'jump', 'sneak', 'hold'];
+export const ACTIONS = ['idle', 'talk', 'walk', 'run', 'shocked', 'cheer', 'sad', 'point', 'wave', 'think', 'shrug', 'bow', 'fall', 'sit', 'dance', 'angry', 'nod', 'facepalm', 'jump', 'sneak', 'hold',
+  // animation-library actions (toy characters; the blocky style shows them as idle)
+  'sit_talk', 'stand_up', 'sprint', 'crouch', 'fold_arms', 'shake_head', 'phone', 'eat', 'throw', 'carry', 'push', 'pickup', 'punch', 'drive', 'kneel', 'swim', 'roll', 'knockback', 'flinch', 'hit', 'interact', 'open', 'plant', 'water', 'chop', 'climb', 'zombie', 'get_up'];
 
 // Returns a pose for action at local time t (seconds since the action started).
 export function pose(action, t, phase = 0) {

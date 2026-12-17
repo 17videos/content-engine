@@ -4,11 +4,15 @@ import { makeCharacter as makeBlock, pose, lerpPose, applyPose } from './charact
 import { makeCharacter as makeToy } from './toy.js';
 import { SETS, PROPS } from './sets.js';
 import { ALIAS as EXPR_ALIAS } from './toy_face.js';
+import { actionPose, applyRig, blend as blendRig, MOVING, TALKING } from './mocap.js';
 
 const TL = window.__TIMELINE;
 const W = TL.width || 1080, H = TL.height || 1920;
 const brand = TL.brand || {};
 const makeCharacter = brand.charStyle === 'blocky' ? makeBlock : makeToy;
+const MOCAP = brand.charStyle !== 'blocky';
+// natural ground speed of each moving clip (m/s at toy scale), used to match feet to the actual movement
+const NAT_SPEED = { walk: 0.95, walk_formal: 0.9, run: 2.2, sprint: 3.4, sneak: 0.6, carry: 0.8, zombie: 0.5, swim: 0.8 };
 
 // ---------- DOM overlays ----------
 document.documentElement.style.setProperty('--hi', brand.highlight || '#FFD84D');
@@ -106,10 +110,22 @@ function actorState(A, lt, dur) {
   const g = segs[cur];
   let p = pose(g.do, lt - g.t0, A.phase * 5);
   if (cur > 0 && lt - g.t0 < 0.18) p = lerpPose(pose(segs[cur - 1].do, lt - segs[cur - 1].t0, A.phase * 5), p, (lt - g.t0) / 0.18);
+  let rig = null;
+  if (MOCAP) {
+    const rate = (sg, i) => {
+      if (!sg.to || !NAT_SPEED[sg.do]) return 1;
+      let px = s.x || 0, pz = s.z || 0; for (let j = 0; j < i; j++) if (segs[j].to) { px = segs[j].to[0]; pz = segs[j].to[1]; }
+      const v = Math.hypot(sg.to[0] - px, sg.to[1] - pz) / Math.max(0.3, sg.t1 - sg.t0) * 1.35;   // eased: peak speed ~1.35x average
+      return Math.max(0.45, Math.min(1.4, v / NAT_SPEED[sg.do]));
+    };
+    rig = actionPose(g.do, lt - g.t0, A.phase * 5, rate(g, cur));
+    if (cur > 0 && lt - g.t0 < 0.22) { const sp = segs[cur - 1]; rig = blendRig(actionPose(sp.do, lt - sp.t0, A.phase * 5, rate(sp, cur - 1)), rig, easeInOut((lt - g.t0) / 0.22)); }
+    if (MOVING.has(g.do)) p.move = 1;
+  }
   // expression: explicit segment/actor expr wins over the action's default face; 'talk' becomes a lip-flap layer
   const segExpr = (sg, pe) => { const e = sg.expr || (pe && pe !== 'talk' ? pe : null) || s.expr || 'neutral'; return e === 'talk' ? 'neutral' : e; };
   const expr = segExpr(g, p.expr);
-  const talking = (g.talk ?? s.talk ?? (g.do === 'talk')) || g.expr === 'talk' || (!g.expr && s.expr === 'talk');
+  const talking = (g.talk ?? s.talk ?? TALKING.has(g.do)) || g.expr === 'talk' || (!g.expr && s.expr === 'talk');
   // when did this expression start (consecutive segments with the same face keep running), and what was before it
   let i0 = cur, prev = null;
   while (i0 > 0) { const sp = segs[i0 - 1], pe = segExpr(sp, pose(sp.do, Math.max(0, lt - sp.t0), A.phase * 5).expr); if (pe !== expr) { prev = pe; break; } i0--; }
@@ -123,7 +139,7 @@ function actorState(A, lt, dur) {
   let face = g.face ?? s.facing ?? 'camera';
   let yaw = typeof face === 'number' ? face * Math.PI / 180 : (FACING[face] ?? 0);
   if (heading !== null && p.move) yaw = heading;
-  return { x, z, yaw, p, expr, fx };
+  return { x, z, yaw, p, expr, fx, rig };
 }
 
 // ---------- Camera ----------
@@ -177,12 +193,18 @@ window.renderFrame = (t) => {
   const positions = {};
   for (const id in S.actors) {
     const A = S.actors[id], st = actorState(A, lt, dur);
-    A.ch.position.set(st.x, st.p.bob - st.p.sitDrop * 0.9, st.z);
-    A.ch.rotation.set(-st.p.fall * 1.45, st.yaw, 0);
+    if (st.rig) {
+      const sc = A.ch.scale.x, [rx, ry, rz] = st.rig.root, c = Math.cos(st.yaw), sn = Math.sin(st.yaw);
+      A.ch.position.set(st.x + (rx * c + rz * sn) * sc, ry * sc, st.z + (-rx * sn + rz * c) * sc);
+      A.ch.rotation.set(-(st.rig.fall || 0) * 1.45, st.yaw, 0);
+    } else {
+      A.ch.position.set(st.x, st.p.bob - st.p.sitDrop * 0.9, st.z);
+      A.ch.rotation.set(-st.p.fall * 1.45, st.yaw, 0);
+    }
     // face first (with blend/talk/blink layers), then the pose; applyPose repeats the same name, which setExpr treats as a no-op
     const nm = brand.charStyle === 'blocky' ? (st.fx.talk > 0.4 ? 'talk' : st.fx.blink > 0.6 && ['neutral', 'smug', 'sad', 'worried', 'angry'].includes(EXPR_ALIAS[st.expr] || st.expr) ? 'blink' : (EXPR_ALIAS[st.expr] || st.expr)) : st.expr;
     A.ch.userData.parts.setExpr(nm, st.fx);
-    applyPose(A.ch, st.p.expr ? { ...st.p, expr: null } : st.p, nm);
+    if (st.rig) applyRig(A.ch, st.rig); else applyPose(A.ch, st.p.expr ? { ...st.p, expr: null } : st.p, nm);
     positions[id] = { x: st.x, z: st.z, s: A.ch.scale.x };
   }
   S.scene.traverse(o => { if (o.userData.appear !== undefined) { const at = o.userData.appear * dur; const k = Math.max(0, Math.min(1, (lt - at) / 0.25)); const s = k < 1 ? k * 1.15 : 1; o.visible = lt >= at; o.scale.setScalar((o.userData.baseScale ??= o.scale.x) * (k < 1 ? s : 1)); } });
