@@ -113,7 +113,29 @@ def sfx(name):
     return np.zeros(1)
 
 # ---------- Music (synthesized playful marimba + bass + shaker loop) ----------
+def music_dark(seconds, bpm=72, key=-3, seed=1):
+    """Uneasy ambient bed for fiction: a slow minor drone, a detuned pad and sparse music-box plucks."""
+    rng = np.random.default_rng(seed)
+    n = int(seconds * SR); t = np.arange(n) / SR
+    base = 110 * 2 ** (key / 12)
+    swell = 0.6 + 0.4 * np.sin(2 * np.pi * t / 9.0)
+    out = 0.35 * swell * (np.sin(2 * np.pi * base * t) + 0.5 * np.sin(2 * np.pi * base * 1.5 * t + 0.3))
+    for det in (0.997, 1.0, 1.004):   # minor-third pad, slightly detuned: unsettling beating
+        out += 0.12 * swell * np.sin(2 * np.pi * base * 2 * 2 ** (3 / 12) * det * t)
+    beat = 60 / bpm; scale = [0, 3, 7, 10, 12, 14, 15]
+    b = 0
+    while b * beat < seconds:
+        if rng.random() < 0.45:
+            f = base * 4 * 2 ** (scale[rng.integers(len(scale))] / 12); s = int(b * beat * SR); m = min(n - s, int(1.6 * SR))
+            if m > 0:
+                tt = np.arange(m) / SR
+                out[s:s + m] += 0.22 * (np.sin(2 * np.pi * f * tt) + 0.3 * np.sin(2 * np.pi * f * 3 * tt)) * np.exp(-tt * 3.2)
+        b += 1
+    fade = int(1.5 * SR); out[-fade:] *= np.linspace(1, 0, fade); out[:SR] *= np.linspace(0, 1, SR)
+    return out / (np.abs(out).max() + 1e-9) * 0.9
+
 def music(seconds, bpm=104, key=0, style="playful", seed=1):
+    if style == "dark": return music_dark(seconds, bpm, key, seed)
     rng = np.random.default_rng(seed)
     n = int(seconds * SR) + SR; out = np.zeros(n)
     beat = 60 / bpm

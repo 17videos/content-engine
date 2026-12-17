@@ -1,14 +1,43 @@
 {
-  "id": "brand_a",
-  "working_name": "Brand A (name TBD)",
-  "niche": "Strange-but-true world & history oddities: surprising customs, inventions, wartime tricks and little-known stories, each explained as a tiny animated cartoon story.",
-  "audience": "Curious 16-40 year olds who enjoy 'wait, that's real?' facts",
-  "voice": "af_heart",
-  "voice_lang": "en-us",
-  "voice_speed": 1.12,
-  "target_seconds": [35, 55],
-  "caption": {"highlight": "#FFD84D", "uppercase": true, "font": "\"Baloo 2\"", "top": 62},
-  "music": {"style": "playful", "bpm": 104, "key": 0, "volume_db": -24},
-  "tone": "Playful, punchy and a little cheeky. Short sentences. Talk to the viewer like a funny friend explaining something wild. No clickbait lies.",
-  "hashtags_base": ["#shorts", "#facts", "#history", "#didyouknow"]
+ "id": "brand_a",
+ "working_name": "Wait, What?",
+ "niche": "Strange-but-true world & history oddities: surprising customs, inventions, wartime tricks and little-known stories, each explained as a tiny animated cartoon story.",
+ "audience": "Curious 16-40 year olds who enjoy 'wait, that's real?' facts",
+ "voice": "af_heart",
+ "voice_lang": "en-us",
+ "voice_speed": 1.12,
+ "target_seconds": [
+  35,
+  55
+ ],
+ "caption": {
+  "highlight": "#FFD84D",
+  "uppercase": true,
+  "font": "\"Baloo 2\"",
+  "top": 62
+ },
+ "music": {
+  "style": "playful",
+  "bpm": 104,
+  "key": 0,
+  "volume_db": -24
+ },
+ "tone": "Playful, punchy and a little cheeky. Short sentences. Talk to the viewer like a funny friend explaining something wild. No clickbait lies.",
+ "hashtags_base": [
+  "#shorts",
+  "#facts",
+  "#history",
+  "#didyouknow"
+ ],
+ "name": "Wait, What?",
+ "genre": "facts",
+ "platforms": [
+  "youtube",
+  "instagram",
+  "tiktok"
+ ],
+ "look": {
+  "grade": "normal",
+  "captionStyle": "bouncy"
+ }
 }

@@ -1,0 +1,98 @@
+{
+ "voice_lang": "en-us",
+ "platforms": [
+  "youtube",
+  "instagram",
+  "tiktok"
+ ],
+ "target_seconds": [
+  30,
+  50
+ ],
+ "id": "brand_b",
+ "name": "Red Flag Department",
+ "working_name": "Red Flag Department",
+ "genre": "comedy",
+ "niche": "Relationship and dating humour: couple arguments, texting disasters, red flags vs green flags, what was said vs what was meant, situationships, savage-but-fair roasts of dating behaviour.",
+ "audience": "18-34 year olds who are dating, in relationships or 'it's complicated'; people who tag their partner in videos",
+ "tone": "Cheeky, sarcastic, brutally honest, quick. Roast BEHAVIOUR, never a group. Both sides get roasted equally. Punchy dialogue, real texting language.",
+ "guardrails": "Roast behaviours, not genders or groups: no 'all women/all men are...'. Jess and Dan are equally guilty across videos. Cheating/breakups can be the joke but never the goal; no abuse, stalking, phone-snooping or control framed as romantic or funny-good. No real people. Adults only. Always fictional skits.",
+ "formats": [
+  "couple argument skit (two-character dialogue)",
+  "text-message conversation with a twist reply",
+  "red flag or green flag countdown judged by the Inspector",
+  "what was said vs what was meant",
+  "POV dating situation"
+ ],
+ "voice": "af_nicole",
+ "voice_speed": 1.12,
+ "cast": [
+  {
+   "id": "jess",
+   "name": "Jess",
+   "type": "woman",
+   "personality": "sharp, dramatic, overthinks every text, secretly petty",
+   "voice": "af_bella",
+   "colors": {
+    "body": "#d94f70",
+    "hair": "ponytail",
+    "hairColor": "#3a2416",
+    "skin": "tan",
+    "pants": "#2b2b3a"
+   }
+  },
+  {
+   "id": "dan",
+   "name": "Dan",
+   "type": "person",
+   "personality": "chill, oblivious, replies 'k', thinks he is winning every argument",
+   "voice": "am_michael",
+   "colors": {
+    "body": "#3d6fb5",
+    "hair": "quiff",
+    "hairColor": "#5a3a1e",
+    "skin": "light",
+    "pants": "#3a3a44"
+   }
+  },
+  {
+   "id": "inspector",
+   "name": "The Red Flag Inspector",
+   "type": "detective",
+   "personality": "deadpan official who rates dating behaviour with a clipboard, unimpressed by everyone",
+   "voice": "bf_emma",
+   "colors": {
+    "body": "#a11d2b",
+    "hat": "fedora",
+    "hatColor": "#5a0f16",
+    "shirt": "#ffffff",
+    "tie": "#111111",
+    "skin": "brown"
+   }
+  }
+ ],
+ "caption": {
+  "highlight": "#FF4D6D",
+  "uppercase": true,
+  "font": "\"Baloo 2\"",
+  "top": 64
+ },
+ "music": {
+  "style": "playful",
+  "bpm": 112,
+  "key": 3,
+  "volume_db": -25
+ },
+ "look": {
+  "grade": "warm",
+  "vignette": 0.15,
+  "captionStyle": "bold"
+ },
+ "hashtags_base": [
+  "#shorts",
+  "#relationships",
+  "#dating",
+  "#couplegoals",
+  "#redflag"
+ ]
+}

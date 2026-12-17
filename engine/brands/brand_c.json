@@ -1,0 +1,94 @@
+{
+ "voice_lang": "en-us",
+ "platforms": [
+  "youtube",
+  "instagram",
+  "tiktok"
+ ],
+ "target_seconds": [
+  30,
+  50
+ ],
+ "id": "brand_c",
+ "name": "Tiny Disasters",
+ "working_name": "Tiny Disasters",
+ "genre": "comedy",
+ "niche": "Relatable and absurd everyday comedy: small daily problems blown wildly out of proportion, POV situations, expectation vs reality, modern-life annoyances, fictional mini-sketches with an unexpected last line.",
+ "audience": "16-35 year olds, students and young workers; anyone who has ever pretended to be busy",
+ "tone": "Deadpan narrator, escalating absurdity, specific and relatable. Dry, a little dark where it fits, never mean.",
+ "guardrails": "Punch up or at the situation, never at groups or real people. Dark humour about everyday misery is fine; no self-harm, illness or tragedy jokes. Fictional skits.",
+ "formats": [
+  "POV skit",
+  "expectation vs reality",
+  "'me trying to...' escalation sketch",
+  "the over-reaction (tiny problem, epic response)",
+  "short story with an unexpected last line"
+ ],
+ "voice": "bm_george",
+ "voice_speed": 1.08,
+ "cast": [
+  {
+   "id": "kevin",
+   "name": "Kevin",
+   "type": "person",
+   "personality": "well-meaning everyman, over-commits to tiny problems, everything goes slightly wrong",
+   "voice": "am_echo",
+   "colors": {
+    "body": "#f2b33d",
+    "hair": "messy",
+    "hairColor": "#4a2e1a",
+    "skin": "light",
+    "pants": "#3b4a6b"
+   }
+  },
+  {
+   "id": "mo",
+   "name": "Mo",
+   "type": "person",
+   "personality": "Kevin's flatmate, calm, judges silently, always eating",
+   "voice": "am_liam",
+   "colors": {
+    "body": "#2aa198",
+    "hair": "buzz",
+    "hairColor": "#111111",
+    "skin": "dark",
+    "pants": "#444444"
+   }
+  },
+  {
+   "id": "boss",
+   "name": "Linda",
+   "type": "boss",
+   "personality": "Kevin's boss, terrifyingly cheerful, schedules meetings about meetings",
+   "voice": "bf_alice",
+   "colors": {
+    "hair": "bob",
+    "hairColor": "#b8b8b8",
+    "body": "#6b3fa0"
+   }
+  }
+ ],
+ "caption": {
+  "highlight": "#29D3C4",
+  "uppercase": true,
+  "font": "\"Baloo 2\"",
+  "top": 62
+ },
+ "music": {
+  "style": "playful",
+  "bpm": 120,
+  "key": 5,
+  "volume_db": -25
+ },
+ "look": {
+  "grade": "normal",
+  "captionStyle": "bouncy"
+ },
+ "hashtags_base": [
+  "#shorts",
+  "#relatable",
+  "#comedy",
+  "#funny",
+  "#pov"
+ ]
+}

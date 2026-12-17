@@ -514,7 +514,7 @@ CAST (use these ids, types and colors in EVERY scene the character appears in; c
 {json.dumps(cast, ensure_ascii=False)}
 NARRATION LINES:
 {json.dumps(dict(enumerate(lines)), ensure_ascii=False)}
-
+{_speaker_notes(script)}
 {_visual_rules()}
 Keep the same character ids/types/colors across scenes for continuity; extra unnamed people (crowd, servants, a clerk) may be added with new ids and their own look.
 Vary cameras (don't repeat the same shot twice in a row).
@@ -532,13 +532,24 @@ Return JSON:
         by_text = {_norm_line(s.get("narration", "")): s for s in staged}
         staged = [by_text.get(_norm_line(l)) or (staged[i] if i < len(staged) else {}) for i, l in enumerate(lines)]
     out = []
-    for line, st in zip(lines, staged):
+    for orig, line, st in zip(script["scenes"], lines, staged):
         sc = dict(st or {}); sc["narration"] = line          # narration is authoritative
+        for k in ("speaker", "chat", "chat_title", "mood"):    # writer's fields survive staging
+            if orig.get(k) is not None: sc[k] = orig[k]
         sc.setdefault("actors", []); sc.setdefault("props", []); sc.setdefault("shots", [])
         out.append(sc)
     script["scenes"] = out
     script["_staged"] = True
     return script
+
+def _speaker_notes(script):
+    """Dialogue and text-message lines need the speaker on screen."""
+    rows = []
+    for i, s in enumerate(script["scenes"]):
+        if s.get("chat"): rows.append(f"{i}: TEXT MESSAGE from {s.get('speaker')} (a phone chat overlay covers the top half of the frame: stage the phone owner "
+                                      f"{script.get('phone_owner')} holding a phone (prop phone held_by them) and reacting with a clear facial expression; keep the camera medium/close and actors low in frame)")
+        elif s.get("speaker"): rows.append(f"{i}: spoken by {s['speaker']} (they must be in the scene, facing the person they talk to, shot target = them; others react)")
+    return ("WHO SPEAKS (lip-sync is automatic; don't add a talk action just for speaking):\n" + "\n".join(rows)) if rows else ""
 
 def _norm_line(s):
     return re.sub(r"[^a-z0-9 ]", "", str(s).lower()).strip()

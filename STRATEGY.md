@@ -1,7 +1,17 @@
-# Content Strategy v2: a diversified network (proposal, awaiting owner approval)
+# Content Strategy v2: a diversified network (APPROVED by owner, 17 Dec 2026)
 
-Status: PROPOSAL. Nothing in this document is built yet, except the "Wait, What?" brand
-(currently `brand_a`, the history/facts pipeline from videos 01–08).
+Status: APPROVED (4 brands + TikTok as a third platform). Brand configs: engine/brands/brand_a (Wait, What?),
+brand_b (Red Flag Department), brand_c (Tiny Disasters), brand_d (Last Line).
+
+## TikTok (added at owner's request)
+- **Role:** every brand also posts to TikTok, mainly for reach and test data. It's the same vertical video, so there's
+  no extra production cost.
+- **Creator Rewards (TikTok's per-view payouts):** probably NOT available to Australian accounts (sources conflict;
+  check in-app). It needs 10k followers and 100k views in 30 days, plus videos longer than 1 minute. It's unclear
+  whether fully AI-made videos qualify.
+- **Making it count:** income comes from brand deals. 60–75 s cuts can be made later if payouts become available.
+- **Posting:** TikTok's posting API probably keeps unreviewed apps to private posts (not verified), so TikTok posting
+  starts semi-manual: you approve, then upload in the app.
 
 ## 1. What changes
 

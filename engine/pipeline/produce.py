@@ -3,7 +3,7 @@ Usage: python produce.py --brand brand_a [--script existing_script.json] [--pick
 import argparse, json, re, subprocess, time, datetime
 from pathlib import Path
 import numpy as np
-import audio, script_gen
+import audio, script_gen, genres
 
 ENGINE = Path(__file__).resolve().parent.parent
 OUT = ENGINE / "output"
@@ -79,12 +79,22 @@ def sync_to_words(scene, timing, start, end):
         cues[k] = (r[1] - 0.05) if r else None
     return found, cues
 
+def _chat_title(script):
+    """The contact name at the top of the phone: whoever is texting the phone owner."""
+    other = next((s.get("speaker") for s in script["scenes"] if s.get("chat") and s.get("speaker") != script.get("phone_owner")), None)
+    return next((c.get("name", other) for c in script.get("cast", []) if c["id"] == other), other or "Messages")
+
 def build(brand, script, vid_dir):
     voice_parts, captions, labels, scenes, sfx_events = [], [], [], [], []
+    talk, chat, thread = [], [], []          # dialogue lip-sync windows; phone messages (a thread continues over consecutive chat scenes)
+    voices = {c["id"]: c.get("voice") for c in script.get("cast", []) if c.get("voice")}
     cursor, gap = 0.12, 0.10
     synced_total = 0
     for i, s in enumerate(script["scenes"]):
-        a, timing = audio.narrate(s["narration"], brand["voice"], brand["voice_lang"], brand["voice_speed"])
+        sp = s.get("speaker")
+        v = voices.get(sp) or brand["voice"]
+        lang = "en-gb" if v.startswith("b") else brand["voice_lang"]
+        a, timing = audio.narrate(s["narration"], v, lang, brand["voice_speed"])
         start = 0.0 if i == 0 else cursor
         v0 = cursor if i else 0.12
         dur_v = len(a) / audio.SR
@@ -97,15 +107,24 @@ def build(brand, script, vid_dir):
         synced_total += n_synced
         if s.get("label"): labels.append({"text": s["label"], "start": round(cues["label_on"] or start + 0.15, 3), "end": round(end, 3), "tilt": -3 if i % 2 else 3})
         if s.get("sfx") and s["sfx"] != "none": sfx_events.append((cues["sfx_on"] or start + 0.03, s["sfx"]))
+        if sp and timing:
+            talk.append({"id": sp, "start": round(abs_timing[0][1], 3), "end": round(abs_timing[-1][2], 3)})
+        if s.get("chat"):
+            thread.append({"start": round(max(start, v0 - 0.05), 3), "side": s["chat"].get("side", "left"), "name": s["chat"].get("name", sp), "text": s["narration"]})
+            chat += [{**m, "scene": i} for m in thread[-8:]]
+        else:
+            thread = []
         params = {"text": s["set_text"]} if s.get("set_text") else {}
         scenes.append({"start": round(start, 3), "end": round(end, 3), "set": {"name": s["set"], "params": params},
-                       "actors": s.get("actors", []), "props": s.get("props", []), "shots": s.get("shots", [])})
+                       "actors": s.get("actors", []), "props": s.get("props", []), "shots": s.get("shots", []),
+                       **({"chat_title": s.get("chat_title") or script.get("chat_title") or _chat_title(script)} if s.get("chat") else {}),
+                       **({"mood": s["mood"]} if s.get("mood") else {})})
         cursor = end
     duration = round(cursor, 3)
     tl = {"fps": 30, "width": 1080, "height": 1920, "duration": duration,
           "brand": {"highlight": brand["caption"]["highlight"], "uppercase": brand["caption"]["uppercase"],
-                    "captionFont": brand["caption"]["font"], "captionTop": brand["caption"]["top"]},
-          "scenes": scenes, "captions": captions, "labels": labels}
+                    "captionFont": brand["caption"]["font"], "captionTop": brand["caption"]["top"], "look": brand.get("look", {})},
+          "scenes": scenes, "captions": captions, "labels": labels, "talk": talk, "chat": chat}
     (vid_dir / "timeline.json").write_text(json.dumps(tl, indent=1))
     print(f"WORD SYNC: {synced_total} actions/shots/props timed to spoken words")
     # audio tracks
@@ -179,7 +198,13 @@ def script_stage(brand, script, draft=None, log=print):
     legacy = bool(script.get("scenes")) and any(s.get("actors") for s in script["scenes"]) and not script.get("_staged")
     if legacy:
         script["_staged"] = True     # old one-shot scripts: already staged, skip the story steps
+    fiction = brand.get("genre", "facts") != "facts"
     # 1. story (narration only)
+    if not script.get("scenes") and fiction:
+        script.update(genres.write_skit(brand, idea))
+        log("STORY:", script["title"], f"({len(script['scenes'])} lines)")
+        for s in script["scenes"]: log("   ", genres._fmt_line(s))
+        save(); log("DRAFT SAVED:", draft)
     if not script.get("scenes"):
         story = script_gen.write_story(brand, idea)
         script.update(story)
@@ -189,7 +214,16 @@ def script_stage(brand, script, draft=None, log=print):
         save(); log("DRAFT SAVED:", draft)
     # 2. punch-up
     if not script.get("_story_scores") and not script.get("_staged"):
-        script = script_gen.punch_up(brand, script, log=log); save()
+        script = (genres.punch if fiction else script_gen.punch_up)(brand, script, log=log); save()
+        if fiction:
+            for s in script["scenes"]: log("   ", genres._fmt_line(s))
+    # 3b. comedy/fiction: content-safety check instead of a fact-check
+    if fiction and "_factcheck" not in script:
+        script = genres.content_check(brand, script)
+        log("CONTENT CHECK:", script["_factcheck"]["overall"], [f"{x['line']}: {x['after']}" for x in script.get("_fix_log", [])])
+        if script["_factcheck"]["overall"] == "reject":
+            save(); raise SystemExit("Content check rejected the premise; pick another idea.")
+        save()
     # 3. fact-check the final narration
     if "_factcheck" not in script:
         check = script_gen.fact_check(script); script["_factcheck"] = check
@@ -200,7 +234,7 @@ def script_stage(brand, script, draft=None, log=print):
         if script.get("_fixes_applied"): log(f"   fixes rewrote {script['_fixes_applied']} lines")
         save()
     fixed = any(v.get("verdict") != "correct" for v in script.get("_factcheck", {}).get("verdicts", []))
-    if (fixed or script.get("_revisions") or script.get("_story_revised")) and not script.get("_metadata_refreshed"):
+    if not fiction and (fixed or script.get("_revisions") or script.get("_story_revised")) and not script.get("_metadata_refreshed"):
         script = script_gen.refresh_metadata(script); script["_metadata_refreshed"] = True
         log("METADATA refreshed to match final narration"); save()
     # 4. staging: visuals written for the final narration, so every word cue exists
@@ -226,6 +260,7 @@ def script_stage(brand, script, draft=None, log=print):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--brand", default="brand_a"); ap.add_argument("--script"); ap.add_argument("--pick", type=int, default=0)
     ap.add_argument("--workers", default="2")
+    ap.add_argument("--format", help="prefer an idea whose format contains this text (e.g. 'text-message')")
     ap.add_argument("--script-only", action="store_true", help="stop after the script stage (no render)")
     args = ap.parse_args()
     brand = json.loads((ENGINE / "brands" / f"{args.brand}.json").read_text())
@@ -235,9 +270,11 @@ def main():
         script = json.loads(Path(args.script).read_text()); idea = script.get("_idea", {})
     else:
         drafts = OUT / "drafts"; drafts.mkdir(parents=True, exist_ok=True)
-        ideas = script_gen.topic_ideas(brand, [u["topic"] for u in used if u["brand"] == brand["id"]])
+        avoid = [u["topic"] for u in used if u["brand"] == brand["id"]]
+        ideas = (genres.genre_ideas if brand.get("genre", "facts") != "facts" else script_gen.topic_ideas)(brand, avoid)
         (drafts / f"{brand['id']}_ideas.json").write_text(json.dumps(ideas, indent=1, ensure_ascii=False))
-        idea = ideas[args.pick]
+        pool = [i for i in ideas if args.format and args.format.lower() in str(i.get("format", "")).lower()] or ideas
+        idea = pool[min(args.pick, len(pool) - 1)]
         print("IDEA:", idea["topic"])
         script = {"_idea": idea, "_ideas_considered": ideas}
     drafts = OUT / "drafts"

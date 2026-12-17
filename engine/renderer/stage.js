@@ -22,6 +22,16 @@ document.documentElement.style.setProperty('--capfont', brand.captionFont || '"B
 document.documentElement.style.setProperty('--captop', (brand.captionTop ?? 62) + '%');
 const capEl = document.getElementById('cap'), labelEl = document.getElementById('label'), flashEl = document.getElementById('flash');
 if (brand.uppercase) capEl.style.textTransform = 'uppercase';
+// brand look: colour grade, vignette, fog, caption style (all optional; per-scene `mood` overrides the grade)
+const LOOK = brand.look || {};
+const CAP_STYLES = new Set(['bouncy', 'serif', 'bold']);
+const capStyleOf = (sc) => CAP_STYLES.has(sc.captionStyle) ? sc.captionStyle : CAP_STYLES.has(LOOK.captionStyle) ? LOOK.captionStyle : 'bouncy';
+const tintEl = document.getElementById('tint'), vigEl = document.getElementById('vig'), chatEl = document.getElementById('chat');
+const GRADES = new Set(['normal', 'night', 'warm', 'cool']);
+const gradeOf = (sc) => GRADES.has(sc.mood) ? sc.mood : GRADES.has(LOOK.grade) ? LOOK.grade : 'normal';
+// screen-space tint (soft-light) per grade, on top of the lighting change
+const TINT = { night: 'rgba(40,46,150,0.55)', warm: 'rgba(255,150,70,0.35)', cool: 'rgba(70,130,255,0.3)' };
+const clamp01 = (x) => Math.max(0, Math.min(1, x));
 
 // ---------- Three.js ----------
 const canvas = document.getElementById('c');
@@ -44,12 +54,13 @@ function buildScene(sc, idx) {
   scene.add(set.g);
   scene.background = set.bgTex || new THREE.Color(set.bg);
   if (set.fog) scene.fog = new THREE.Fog(...set.fog);
-  scene.add(new THREE.HemisphereLight('#eaf2ff', '#a08c74', set.spot ? 0.5 : 0.95));
+  const hemi = new THREE.HemisphereLight('#eaf2ff', '#a08c74', set.spot ? 0.5 : 0.95); scene.add(hemi);
   const sun = new THREE.DirectionalLight('#fff1dc', set.spot ? 0.6 : 2.6);
   sun.position.set(4, 9, 6); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 30 });
   sun.shadow.bias = -0.0005; sun.shadow.radius = 4; scene.add(sun);
   if (set.spot) { const sp = new THREE.SpotLight('#fff1d0', 60, 20, 0.45, 0.5); sp.position.set(0, 9, 2); sp.castShadow = true; scene.add(sp); scene.add(sp.target); }
+  const grade = gradeOf(sc), exposure = applyGrade(scene, set, grade);
 
   const actors = {}, focus = [];
   // personal space: no two characters start or end a walk closer than MIN (gestures like crouch/pickup step forward)
@@ -218,7 +229,66 @@ function buildScene(sc, idx) {
   }
   // characters who fall/get knocked over in this scene: frame them wider so a body on the floor stays in shot
   const falls = new Set((sc.actors || []).filter(a => (a.actions || []).some(x => ['fall', 'knockback', 'roll'].includes(x.do))).map(a => a.id));
-  return { scene, actors, sc, rnd: seeded(idx + 1), props: scene, focus, placed, checked, falls };
+  return { scene, actors, sc, rnd: seeded(idx + 1), props: scene, focus, placed, checked, falls, grade, exposure };
+}
+
+// ---------- Brand look: colour grade + fog (works on any set: re-lights whatever lights the set brought) ----------
+let nightSkyTex = null;
+function nightSky() {
+  if (nightSkyTex) return nightSkyTex;
+  const c = document.createElement('canvas'); c.width = 512; c.height = 1024; const g = c.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 0, 1024);
+  gr.addColorStop(0, '#060818'); gr.addColorStop(0.5, '#141a3c'); gr.addColorStop(0.78, '#2c2a5a'); gr.addColorStop(1, '#4a3a6a');
+  g.fillStyle = gr; g.fillRect(0, 0, 512, 1024);
+  const r = seeded(77);
+  for (let i = 0; i < 260; i++) { const x = r() * 512, y = r() * 700, a = 0.25 + r() * 0.75, s = r() < 0.08 ? 2.2 : 1.1; g.fillStyle = `rgba(235,238,255,${a * (1 - y / 800)})`; g.beginPath(); g.arc(x, y, s, 0, 6.283); g.fill(); }
+  const mg = g.createRadialGradient(380, 190, 10, 380, 190, 120); mg.addColorStop(0, 'rgba(220,225,255,0.45)'); mg.addColorStop(1, 'rgba(220,225,255,0)');
+  g.fillStyle = mg; g.fillRect(240, 50, 280, 280); g.fillStyle = '#eef0ff'; g.beginPath(); g.arc(380, 190, 34, 0, 6.283); g.fill();
+  g.fillStyle = 'rgba(180,185,215,0.5)'; for (const [x, y, s] of [[370, 180, 8], [392, 200, 6], [372, 206, 4]]) { g.beginPath(); g.arc(x, y, s, 0, 6.283); g.fill(); }
+  nightSkyTex = new THREE.CanvasTexture(c); nightSkyTex.colorSpace = THREE.SRGBColorSpace; return nightSkyTex;
+}
+// returns the tone-mapping exposure for the scene
+function applyGrade(scene, set, grade) {
+  const lights = []; scene.traverse(o => { if (o.isLight) lights.push(o); });
+  const C = (c) => new THREE.Color(c);
+  let exposure = 1.05;
+  if (grade === 'night') {
+    for (const l of lights) {
+      if (l.isHemisphereLight) { l.color.set('#8a96d8'); l.groundColor.set('#2a2440'); l.intensity *= set.spot ? 0.5 : 0.32; }
+      else if (l.isDirectionalLight) { l.color.set('#a8b6ff'); l.intensity *= set.spot ? 0.3 : 0.18; }
+      else if (l.isAmbientLight) { l.color.lerp(C('#5a62b0'), 0.7); l.intensity *= 0.45; }
+      else if (l.isSpotLight) { l.color.lerp(C('#c4ccff'), 0.5); l.intensity *= 0.55; }
+      else if (l.isPointLight) l.intensity *= 1.6;   // practical lamps carry the night
+    }
+    // moonlit rim from behind both sides + a soft cool key from the camera side, so faces stay readable
+    for (const [c, i, x, y, z] of [['#a596ff', 2.2, -6, 5, -6], ['#86b0ff', 1.6, 6, 4, -6]]) {
+      const d = new THREE.DirectionalLight(c, i); d.position.set(x, y, z); d.castShadow = false; scene.add(d);
+    }
+    // the key is a soft-edged pool from the camera side: it lights the characters (around x=0) more than the back wall
+    const key = new THREE.SpotLight('#d0d6ff', 1.1, 0, 0.42, 0.9, 0); key.position.set(0.8, 3.2, 8); key.target.position.set(0, 1.0, 0);
+    key.castShadow = false; scene.add(key, key.target);
+    const dark = (c) => C(c).lerp(C('#0a0c24'), 0.78);
+    if (set.bgTex) scene.background = nightSky();
+    else scene.background = dark(set.bg);
+    if (scene.fog) scene.fog.color = set.bgTex ? C('#1c1d44') : dark(set.fog ? set.fog[0] : set.bg);
+    exposure = set.spot ? 1.0 : 0.85;   // bright sets (pale walls/floors) need a lower exposure to read as night
+  } else if (grade === 'warm' || grade === 'cool') {
+    const w = grade === 'warm';
+    for (const l of lights) {
+      if (l.isHemisphereLight) { l.color.set(w ? '#ffe2bf' : '#d6e4ff'); l.groundColor.set(w ? '#a8785a' : '#7a8698'); }
+      else if (l.isDirectionalLight) l.color.set(w ? '#ffc890' : '#d4e2ff');
+      else if (l.isAmbientLight || l.isSpotLight) l.color.lerp(C(w ? '#ffc890' : '#c8d8ff'), 0.4);
+    }
+    if (!set.bgTex && scene.background?.isColor) scene.background.lerp(C(w ? '#ffb070' : '#8fb0ff'), 0.2);
+    if (scene.fog) scene.fog.color.lerp(C(w ? '#ffb070' : '#8fb0ff'), 0.2);
+  }
+  // brand fog 0..1: pull the fog in (characters at the front stay clear, the background melts away)
+  const f = clamp01(+LOOK.fog || 0);
+  if (f > 0) {
+    if (!scene.fog) scene.fog = new THREE.Fog(scene.background?.isColor ? scene.background.clone() : C(set.bg || '#888'), 14, 30);
+    scene.fog.near += (5 - scene.fog.near) * f; scene.fog.far += (16 - scene.fog.far) * f;
+  }
+  return exposure;
 }
 
 // ---------- Faces: deterministic lip flap and blinking ----------
@@ -245,7 +315,9 @@ function blinkAt(t, seed) {
 }
 
 // ---------- Actor state at local time ----------
-function actorState(A, lt, dur) {
+// tw: this actor's dialogue windows in scene-local time ([{start,end}]) when the scene has `talk` windows and the actor is
+// in one of them; null otherwise (then TALKING actions / expr 'talk' drive the mouth, as before)
+function actorState(A, lt, dur, tw = null) {
   const s = A.spec;
   const seq = (s.actions && s.actions.length) ? s.actions : [{ at: 0, do: s.action || 'idle', expr: s.expr, to: s.to }];
   const segs = seq.map((x, i) => ({ ...x, t0: (x.at || 0) * dur, t1: i + 1 < seq.length ? (seq[i + 1].at || 0) * dur : dur }));
@@ -288,7 +360,11 @@ function actorState(A, lt, dur) {
   if (A.fseed === undefined) { let h = 7; for (const ch of String(s.id)) h = (h * 31 + ch.charCodeAt(0)) % 9973; A.fseed = h / 9973; }
   const fx = { t: lt, et, blink: blinkAt(lt, A.fseed), talk: 0, vowel: 0.5 };
   if (prev && et < 0.16) { fx.from = prev; fx.k = et / 0.16; }
-  if (talking) { const tk = lipFlap(lt, A.fseed); fx.talk = tk.o * Math.min(1, (lt - g.t0) / 0.1); fx.vowel = tk.v; }
+  if (tw) {
+    // per-speaker lip-sync: mouth moves only inside this actor's dialogue windows, whatever the body is doing
+    let k = 0; for (const w of tw) if (lt >= w.start && lt < w.end) k = Math.max(k, Math.min(1, (lt - w.start) / 0.08, (w.end - lt) / 0.08));
+    if (k > 0) { const tk = lipFlap(lt, A.fseed); fx.talk = tk.o * k; fx.vowel = tk.v; }
+  } else if (talking) { const tk = lipFlap(lt, A.fseed); fx.talk = tk.o * Math.min(1, (lt - g.t0) / 0.1); fx.vowel = tk.v; }
   const look = g.look ?? s.look;
   if (look !== undefined) { const L = { left: -1, right: 1, up: 0, down: 0, camera: 0 }; fx.look = typeof look === 'number' ? look : (L[look] ?? 0); fx.lookY = look === 'up' ? 1 : look === 'down' ? -1 : 0; }
   let face = g.face ?? s.facing ?? 'camera';
@@ -332,6 +408,75 @@ function placeCamera(S, shot, lt, positions) {
   camera.updateProjectionMatrix();
 }
 
+// ---------- Text-message chat panel (DOM overlay, a pure function of t) ----------
+const CHAT = { typing: 0.6, pop: 0.22, gap: 12, groupGap: 26, pad: 28, fade: 0.3 };
+const esc = (x) => String(x ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const easeOutBack = (x) => { x = clamp01(x); const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+let chatIdx = -2, chat = null;
+function buildChat(idx) {
+  chatIdx = idx; chat = null; chatEl.innerHTML = ''; chatEl.style.opacity = 0;
+  const sc = TL.scenes[idx];
+  const msgs = (TL.chat || []).filter(m => m && m.scene === idx && m.text != null).map(m => ({ ...m, side: m.side === 'right' ? 'right' : 'left' })).sort((a, b) => a.start - b.start);
+  if (!msgs.length) return;
+  chatEl.classList.toggle('dark', gradeOf(sc) === 'night');
+  const title = sc.chat_title || (msgs.find(m => m.side === 'left') || {}).name || '';
+  const initial = [...String(title).trim()][0] || '?';
+  chatEl.innerHTML = `<div class="hd"><div class="bk">&#8249;</div><div class="av">${esc(initial.toUpperCase())}</div><div class="nm">${esc(title)}</div></div><div class="bd"><div class="col"></div></div>`;
+  const col = chatEl.querySelector('.col'), body = chatEl.querySelector('.bd');
+  // group chat (several different senders on the left): show the sender's name above their bubbles
+  const group = new Set(msgs.filter(m => m.side === 'left').map(m => m.name).filter(Boolean)).size > 1;
+  const items = msgs.map((m, i) => {
+    const prev = msgs[i - 1], next = msgs[i + 1], sd = m.side === 'right' ? 'r' : 'l';
+    const el = document.createElement('div'); el.className = 'it ' + sd;
+    const who = group && sd === 'l' && (!prev || prev.side !== m.side || prev.name !== m.name) ? `<div class="who">${esc(m.name)}</div>` : '';
+    const tail = !next || next.side !== m.side || (group && next.name !== m.name);
+    el.innerHTML = `${who}<div class="b${tail ? ' tail' : ''}">${esc(m.text)}</div>`;
+    // "typing..." bubble ~0.6 s before the message, on the sender's side (skipped if the previous message leaves no room)
+    const ts = Math.max(m.start - CHAT.typing, prev ? prev.start + 0.15 : -1e9);
+    let typ = null;
+    if (m.start - ts >= 0.25) { typ = document.createElement('div'); typ.className = 'it ' + sd; typ.innerHTML = `<div class="b tail"><div class="dots"><i></i><i></i><i></i></div></div>`; col.appendChild(typ); }
+    col.appendChild(el);
+    const sameSide = prev && prev.side === m.side;
+    return { el, typ, ts: typ ? ts : m.start, start: m.start, gap: i === 0 ? 0 : sameSide ? CHAT.gap : CHAT.groupGap };
+  });
+  for (const it of items) { it.h = it.el.offsetHeight; it.th = it.typ ? it.typ.offsetHeight : 0; it.el.style.opacity = 0; if (it.typ) it.typ.style.opacity = 0; }
+  const tIn = Math.max(sc.start, items[0].ts - 0.25);
+  // the 3D picture is framed for the phone from the scene start if the panel comes in early, else it eases down with it
+  chat = { col, items, areaH: body.clientHeight, tIn, tOut: sc.end, shiftIn: tIn - sc.start < 1.0 ? sc.start - 1 : tIn };
+}
+// draws the panel at time t; returns its visibility 0..1
+const chatShiftAt = (t) => chat ? easeInOut((t - chat.shiftIn) / CHAT.fade) : 0;
+function drawChat(t) {
+  if (!chat) return 0;
+  const vis = clamp01((t - chat.tIn) / CHAT.fade) * clamp01((chat.tOut - t) / CHAT.fade);
+  chatEl.style.opacity = vis;
+  chatEl.style.transform = `translateY(${(-40 * (1 - easeInOut(vis))).toFixed(1)}px) scale(${(0.96 + 0.04 * easeInOut(vis)).toFixed(4)})`;
+  if (vis <= 0) return 0;
+  let y = CHAT.pad;
+  for (const it of chat.items) {
+    if (t < it.ts) { it.el.style.opacity = 0; if (it.typ) it.typ.style.opacity = 0; continue; }
+    y += it.gap;
+    if (t < it.start) {   // typing indicator
+      const k = clamp01((t - it.ts) / 0.15), e = easeOutBack(k);
+      it.typ.style.top = y + 'px'; it.typ.style.opacity = Math.min(1, k * 2);
+      const b = it.typ.firstChild; b.style.transform = `scale(${(0.5 + 0.5 * e).toFixed(4)})`;
+      // the three dots bounce in turn
+      b.firstChild.querySelectorAll('i').forEach((d, j) => { const ph = ((t - it.ts) * 2.6 - j * 0.18) % 1; const up = ph < 0.4 ? Math.sin(ph / 0.4 * Math.PI) : 0; d.style.transform = `translateY(${(-9 * up).toFixed(1)}px)`; d.style.opacity = 0.55 + 0.45 * up; });
+      it.el.style.opacity = 0; y += it.th * easeInOut(k);
+    } else {              // the message pops in, replacing the typing bubble
+      if (it.typ) it.typ.style.opacity = 0;
+      const k = clamp01((t - it.start) / CHAT.pop);
+      it.el.style.top = y + 'px'; it.el.style.opacity = Math.min(1, k * 3);
+      const b = it.el.querySelector('.b'); b.style.transform = k < 1 ? `scale(${(0.4 + 0.6 * easeOutBack(k)).toFixed(4)})` : '';
+      y += it.th + (it.h - it.th) * easeInOut(k);
+    }
+  }
+  // older bubbles scroll up when the column is full
+  const scroll = Math.max(0, y + CHAT.pad - chat.areaH);
+  chat.col.style.transform = `translateY(${(-scroll).toFixed(1)}px)`;
+  return vis;
+}
+
 // ---------- Main entry ----------
 const built = new Map();
 let currentIdx = -1;
@@ -346,9 +491,21 @@ window.renderFrame = (t) => {
     currentIdx = idx;
   }
   const S = built.get(idx), sc = S.sc, lt = t - sc.start, dur = sc.end - sc.start;
+  // dialogue windows overlapping this scene, per actor id, in scene-local time
+  // (when the scene has any dialogue window, every actor id listed anywhere in `talk` moves its mouth only inside its own windows;
+  //  scenes without windows, and actors never listed, keep the old behaviour: TALKING actions / expr 'talk' flap the mouth)
+  if (!S.talkWins) {
+    S.talkWins = {};
+    const wins = (TL.talk || []).filter(w => w && w.id != null && w.end > w.start);
+    const here = wins.filter(w => w.end > sc.start && w.start < sc.end);
+    if (here.length) {
+      for (const w of wins) if (S.actors[w.id]) S.talkWins[w.id] ||= [];
+      for (const w of here) if (S.actors[w.id]) S.talkWins[w.id].push({ start: w.start - sc.start, end: w.end - sc.start });
+    }
+  }
   const positions = {};
   for (const id in S.actors) {
-    const A = S.actors[id], st = actorState(A, lt, dur);
+    const A = S.actors[id], st = actorState(A, lt, dur, S.talkWins[id] || null);
     if (st.rig) {
       const sc = A.ch.scale.x, c = Math.cos(st.yaw), sn = Math.sin(st.yaw);
       let [rx, ry, rz] = st.rig.root;
@@ -390,15 +547,40 @@ window.renderFrame = (t) => {
     cam: S.falls.size && ['close', 'medium', 'low'].includes(s.cam || 'medium') ? 'two' : s.cam, seed: i + idx, t0: (s.at || 0) * dur, t1: i + 1 < arr.length ? (arr[i + 1].at || 0) * dur : dur }));
   let shot = shots[0]; for (const s of shots) if (lt >= s.t0) shot = s;
   placeCamera(S, shot, lt, positions);
+  // chat panel on screen: slide the 3D picture down so the characters show below the phone
+  if (chatIdx !== idx) buildChat(idx);
+  const chatVis = drawChat(t);
+  const shift = (LOOK.chatShift ?? 0.3) * chatShiftAt(t);
+  if (shift > 0.001) camera.setViewOffset(W, H, 0, -shift * H, W, H); else camera.clearViewOffset();
+  renderer.toneMappingExposure = S.exposure ?? 1.05;
   renderer.render(S.scene, camera);
+  // grade tint + vignette
+  const tint = TINT[S.grade];
+  tintEl.style.opacity = tint ? 1 : 0; if (tint) tintEl.style.background = tint;
+  vigEl.style.opacity = clamp01(sc.vignette ?? LOOK.vignette ?? (S.grade === 'night' ? 0.55 : 0));
 
   // captions
+  const CAP_STYLE = capStyleOf(sc);
+  if (capEl.dataset.st !== CAP_STYLE) { capEl.classList.toggle('serif', CAP_STYLE === 'serif'); capEl.classList.toggle('bold', CAP_STYLE === 'bold'); labelEl.classList.toggle('serif', CAP_STYLE === 'serif'); capEl.dataset.st = CAP_STYLE; }
   const cap = (TL.captions || []).find(c => t >= c.start && t < c.end);
+  // captions move below the phone panel while it is on screen
+  const capTop = brand.captionTop ?? 62, chatTop = LOOK.chatCaptionTop ?? 84;
+  capEl.style.top = chatVis > 0 ? (capTop + (Math.max(capTop, chatTop) - capTop) * easeInOut(Math.min(1, chatVis * 2))).toFixed(2) + '%' : '';
   if (cap) {
     if (capEl.dataset.k !== String(cap.start)) { capEl.innerHTML = cap.words.map(w => `<span class="${w.hi ? 'hi' : ''}">${w.w}</span>`).join(' '); capEl.dataset.k = String(cap.start); }
-    const k = Math.min(1, (t - cap.start) / 0.12);
-    capEl.style.transform = `translate(-50%,-50%) scale(${0.82 + 0.26 * Math.sin(k * Math.PI * 0.75) + (k >= 1 ? 0 : 0)})`;
-    capEl.style.opacity = 1;
+    if (CAP_STYLE === 'serif') {   // elegant: soft fade + small rise, no bounce
+      const k = easeInOut((t - cap.start) / 0.25);
+      capEl.style.transform = `translate(-50%,-50%) translateY(${(14 * (1 - k)).toFixed(1)}px)`;
+      capEl.style.opacity = (k * clamp01((cap.end - t) / 0.15)).toFixed(3);
+    } else if (CAP_STYLE === 'bold') {   // hard pop: lands slightly big, settles fast
+      const k = clamp01((t - cap.start) / 0.1);
+      capEl.style.transform = `translate(-50%,-50%) scale(${(1.14 - 0.14 * k).toFixed(4)})`;
+      capEl.style.opacity = 1;
+    } else {
+      const k = Math.min(1, (t - cap.start) / 0.12);
+      capEl.style.transform = `translate(-50%,-50%) scale(${0.82 + 0.26 * Math.sin(k * Math.PI * 0.75)})`;
+      capEl.style.opacity = 1;
+    }
   } else capEl.style.opacity = 0;
   // big labels (e.g. "SORRY WE'RE EARLY")
   const lab = (TL.labels || []).find(l => t >= l.start && t < l.end);

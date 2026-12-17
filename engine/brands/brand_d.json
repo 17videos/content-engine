@@ -1,0 +1,83 @@
+{
+ "voice_lang": "en-us",
+ "platforms": [
+  "youtube",
+  "instagram",
+  "tiktok"
+ ],
+ "target_seconds": [
+  35,
+  55
+ ],
+ "id": "brand_d",
+ "name": "Last Line",
+ "working_name": "Last Line",
+ "genre": "fiction",
+ "niche": "Short original fiction with a twist ending: creepy-but-not-graphic stories, psychological thrillers, sci-fi what-ifs, impossible worlds, stories where the last line changes everything.",
+ "audience": "16-35 year olds who love creepy stories, twist endings and 'what if' scenarios",
+ "tone": "Calm, slow, slightly unsettling narrator. Understated. Specific sensory detail. The last line lands like a door closing.",
+ "guardrails": "Non-graphic: no gore, no detailed violence, no self-harm, no real crimes or real people. Clearly fiction, never 'based on a true story'. No children in danger.",
+ "formats": [
+  "twist-ending short story (narrated)",
+  "what-if scenario",
+  "something-is-wrong two-character dialogue",
+  "impossible world / sci-fi vignette",
+  "the rule list (strange rules, the last one explains everything)"
+ ],
+ "voice": "am_onyx",
+ "voice_speed": 0.98,
+ "cast": [
+  {
+   "id": "sam",
+   "name": "Sam",
+   "type": "person",
+   "personality": "ordinary narrator-protagonist who notices small wrong things",
+   "voice": "am_onyx",
+   "colors": {
+    "body": "#3b4458",
+    "hair": "short",
+    "hairColor": "#2b2118",
+    "skin": "light",
+    "pants": "#22252e"
+   }
+  },
+  {
+   "id": "neighbour",
+   "name": "Mrs Hale",
+   "type": "old_man",
+   "personality": "too-friendly neighbour who knows things she shouldn't",
+   "voice": "bf_isabella",
+   "colors": {
+    "body": "#6b5a7a",
+    "hair": "bun",
+    "hairColor": "#cfcfcf",
+    "beard": "none"
+   }
+  }
+ ],
+ "caption": {
+  "highlight": "#9FB7FF",
+  "uppercase": false,
+  "font": "\"Baloo 2\"",
+  "top": 66
+ },
+ "music": {
+  "style": "dark",
+  "bpm": 72,
+  "key": -3,
+  "volume_db": -23
+ },
+ "look": {
+  "grade": "night",
+  "vignette": 0.45,
+  "fog": 0.3,
+  "captionStyle": "serif"
+ },
+ "hashtags_base": [
+  "#shorts",
+  "#scarystories",
+  "#twist",
+  "#fiction",
+  "#storytime"
+ ]
+}
