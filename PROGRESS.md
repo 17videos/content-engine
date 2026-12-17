@@ -96,3 +96,10 @@
 - Staging fixes found in 08's first render (29 physics issues -> 0): personal space between characters, falls stay above floor and in frame, tall props kept clear, no duplicate held hats, period workers wear caps, short captions borrow time.
 - Video 08 (Arthur the funeral mute): 54 s, physics clean, QC PASS 11/11. Awaiting owner review.
 - Open: punch-up scoring is noisy; middle lines are setup with no jokes; "five shillings"/"by contract"/Chadwick wording need fact-checking before any publish; scroll prop still reads "ROYAL DECREE".
+
+## Update: diversified network — first test videos for 3 new brands
+- Strategy v2 approved: 4 brands (Wait, What? / Red Flag Department / Tiny Disasters / Last Line) + TikTok as a third platform.
+- New engine features: comedy/fiction writer (genres.py), per-character voices + lip-sync, text-message chat overlay, night/warm looks, serif captions, dark music.
+- Speed: Gemini free tier allows only 20 requests/day per model; the client now rotates free models and remembers exhausted quotas (requests ~2 s instead of ~5 min of backoff). 3D renders at 75% scale (1.5x faster). Renders now ~5-8 min.
+- Test videos (all QC PASS, physics clean): 09 Red Flag "k" reply (text-message format), 10 Tiny Disasters "mandatory wellness" (dialogue skit), 11 Last Line "The 8:15 Commute" (twist story).
+- Known weaknesses: phone held at hip (no texting pose); some random set choices; Last Line only 30 s and one odd label ("HAIR SKETCHES"); jokes are 6-7/10.
