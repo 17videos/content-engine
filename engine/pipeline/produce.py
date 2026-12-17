@@ -22,8 +22,9 @@ def chunk_captions(timing, emphasis, scene_end, uppercase):
     # merge captions that would flash by too fast (< 0.3 s) into a neighbour when they fit
     merged = []
     for c in chunks:
-        if merged and (c[-1][2] - c[0][1] < 0.3 or merged[-1][-1][2] - merged[-1][0][1] < 0.3) \
-                and len(" ".join(x[0] for x in merged[-1] + c)) <= 20:
+        short = min(c[-1][2] - c[0][1], merged[-1][-1][2] - merged[-1][0][1]) if merged else 1
+        # under 0.3 s: merge if it fits; under 0.22 s (unreadable): merge even if the line gets a bit long
+        if merged and short < 0.3 and len(" ".join(x[0] for x in merged[-1] + c)) <= (28 if short < 0.22 else 20):
             merged[-1] = merged[-1] + c
         else:
             merged.append(c)

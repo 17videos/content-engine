@@ -52,6 +52,25 @@ function buildScene(sc, idx) {
   if (set.spot) { const sp = new THREE.SpotLight('#fff1d0', 60, 20, 0.45, 0.5); sp.position.set(0, 9, 2); sp.castShadow = true; scene.add(sp); scene.add(sp.target); }
 
   const actors = {}, focus = [];
+  // personal space: no two characters start or end a walk closer than MIN (gestures like crouch/pickup step forward)
+  {
+    const MIN = 1.15, pts = [];
+    for (const a of sc.actors || []) { pts.push({ a, o: a, k: null }); for (const x of a.actions || []) if (x.to) pts.push({ a, o: x, k: 'to' }); }
+    const gx = (p) => p.k ? p.o.to[0] : (p.o.x || 0), gz = (p) => p.k ? p.o.to[1] : (p.o.z || 0);
+    const sx = (p, v) => { v = Math.max(-2.3, Math.min(2.3, v)); if (p.k) p.o.to = [v, p.o.to[1]]; else p.o.x = v; };
+    for (let it = 0; it < 30; it++) {
+      let moved = false;
+      for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
+        const P = pts[i], Q = pts[j]; if (P.a === Q.a) continue;
+        const dx = gx(Q) - gx(P), dz = gz(Q) - gz(P), d = Math.hypot(dx, dz); if (d >= MIN) continue;
+        // push sideways (screen x), keeping each character on its own side
+        const side = Math.abs(dx) > 1e-3 ? Math.sign(dx) : ((P.a.x || 0) <= (Q.a.x || 0) ? 1 : -1);
+        const need = Math.sqrt(Math.max(0, MIN * MIN - dz * dz)) - Math.abs(dx);
+        sx(P, gx(P) - side * (need / 2 + 0.01)); sx(Q, gx(Q) + side * (need / 2 + 0.01)); moved = true;
+      }
+      if (!moved) break;
+    }
+  }
   for (const a of sc.actors || []) {
     const ch = makeCharacter(a); scene.add(ch);
     actors[a.id] = { spec: a, ch, phase: (a.id.length * 0.37) % 1 };
@@ -157,8 +176,9 @@ function buildScene(sc, idx) {
   const settled = [];
   for (const obj of placed) {
     const bb = new THREE.Box3().setFromObject(obj), base = obj.position.clone();
-    const clear = (dx, dz) => spots.every(sp => obj.userData.seatFor === sp.id ||
-        bb.max.x + dx + sp.r <= sp.x || bb.min.x + dx - sp.r >= sp.x || bb.max.z + dz + sp.r <= sp.z || bb.min.z + dz - sp.r >= sp.z) &&
+    const extra = bb.max.y - bb.min.y > 0.9 ? 0.25 : 0;
+    const clear = (dx, dz) => spots.every(sp => { const r = sp.r + extra; return obj.userData.seatFor === sp.id ||
+        bb.max.x + dx + r <= sp.x || bb.min.x + dx - r >= sp.x || bb.max.z + dz + r <= sp.z || bb.min.z + dz - r >= sp.z; }) &&
       settled.every(o => bb.max.x + dx <= o.min.x || bb.min.x + dx >= o.max.x || bb.max.z + dz <= o.min.z || bb.min.z + dz >= o.max.z);
     const off = OFFS.find(([dx, dz]) => clear(dx, dz));
     if (off && (off[0] || off[1])) { obj.position.set(base.x + off[0], base.y, base.z + off[1]); obj.updateMatrixWorld(true); }
@@ -196,7 +216,9 @@ function buildScene(sc, idx) {
     }
     a.actions = out;
   }
-  return { scene, actors, sc, rnd: seeded(idx + 1), props: scene, focus, placed, checked };
+  // characters who fall/get knocked over in this scene: frame them wider so a body on the floor stays in shot
+  const falls = new Set((sc.actors || []).filter(a => (a.actions || []).some(x => ['fall', 'knockback', 'roll'].includes(x.do))).map(a => a.id));
+  return { scene, actors, sc, rnd: seeded(idx + 1), props: scene, focus, placed, checked, falls };
 }
 
 // ---------- Faces: deterministic lip flap and blinking ----------
@@ -272,6 +294,7 @@ function actorState(A, lt, dur) {
   let face = g.face ?? s.facing ?? 'camera';
   let yaw = typeof face === 'number' ? face * Math.PI / 180 : (FACING[face] ?? 0);
   if (heading !== null && p.move) yaw = heading;
+  if (['fall', 'knockback'].includes(g.do) && Math.abs(yaw) < 1.0) { const k = Math.min(1, Math.max(0, (lt - g.t0) / 0.3)); yaw += ((x <= 0 ? 1 : -1) * Math.PI / 2 - yaw) * k * k * (3 - 2 * k); }
   return { x, z, yaw, p, expr, fx, rig, act: g.do, seated: MOCAP && cur > 0 && postureAfter(segs, cur - 1) !== 'stand' };
 }
 
@@ -281,8 +304,8 @@ function placeCamera(S, shot, lt, positions) {
   // Auto-framing: fit the shot's actors plus the scene's subject props inside the narrow 9:16 frame.
   const ids = shot.target ? [].concat(shot.target) : Object.keys(positions);
   const pts = [];
-  for (const id of ids) if (positions[id]) pts.push({ x: positions[id].x, z: positions[id].z, w: 0.35 });
-  if (shot.cam !== 'close') { for (const id of Object.keys(positions)) if (!ids.includes(id)) pts.push({ ...positions[id], w: 0.35 }); pts.push(...S.focus); }
+  for (const id of ids) if (positions[id]) pts.push({ x: positions[id].x, z: positions[id].z, w: positions[id].w ?? 0.35 });
+  if (shot.cam !== 'close') { for (const id of Object.keys(positions)) if (!ids.includes(id)) pts.push({ ...positions[id], w: positions[id].w ?? 0.35 }); pts.push(...S.focus); }
   if (!pts.length) pts.push({ x: shot.at ? shot.at[0] : 0, z: shot.at ? shot.at[1] : 0, w: 0.4 });
   const minX = Math.min(...pts.map(p => p.x - p.w)), maxX = Math.max(...pts.map(p => p.x + p.w));
   const tx = shot.cam === 'close' ? pts[0].x : (minX + maxX) / 2;
@@ -327,7 +350,10 @@ window.renderFrame = (t) => {
   for (const id in S.actors) {
     const A = S.actors[id], st = actorState(A, lt, dur);
     if (st.rig) {
-      const sc = A.ch.scale.x, [rx, ry, rz] = st.rig.root, c = Math.cos(st.yaw), sn = Math.sin(st.yaw);
+      const sc = A.ch.scale.x, c = Math.cos(st.yaw), sn = Math.sin(st.yaw);
+      let [rx, ry, rz] = st.rig.root;
+      // falls travel far in the source clips: keep the body near its spot so it stays in frame
+      if (['fall', 'knockback', 'roll'].includes(st.act)) { const h = Math.hypot(rx, rz), m = 0.3; if (h > m) { rx *= m / h; rz *= m / h; } }
       A.ch.position.set(st.x + (rx * c + rz * sn) * sc, ry * sc, st.z + (-rx * sn + rz * c) * sc);
       A.ch.rotation.set(-(st.rig.fall || 0) * 1.45, st.yaw, 0);
     } else {
@@ -345,9 +371,12 @@ window.renderFrame = (t) => {
       const fb = new THREE.Box3(); for (const an of A.ch.userData.parts.ankles) fb.expandByObject(an);
       const g = st.act, air = ['jump', 'fall', 'knockback', 'roll', 'climb', 'swim', 'get_up'].includes(g) || SITTING.has(g) || st.seated;
       if (!air || fb.min.y < 0) A.ch.position.y -= fb.min.y;
+      if (air) { A.ch.updateMatrixWorld(true); const wb = new THREE.Box3().setFromObject(A.ch); if (wb.min.y < 0) A.ch.position.y -= wb.min.y; }
     } else applyPose(A.ch, st.p.expr ? { ...st.p, expr: null } : st.p, nm);
     updateHeld(A.ch, A.spec, lt, dur);   // carried items: arm bend + keep them upright
-    positions[id] = { x: st.x, z: st.z, s: A.ch.scale.x };
+    let px = st.x;
+    if (S.falls.has(id)) { A.ch.updateMatrixWorld(true); const wb = new THREE.Box3().setFromObject(A.ch); px = (wb.min.x + wb.max.x) / 2; }   // a body on the floor: frame the body, not the feet
+    positions[id] = { x: px, z: st.z, s: A.ch.scale.x, w: S.falls.has(id) ? 1.0 : 0.35 };
   }
   S.scene.traverse(o => { if (o.userData.appear !== undefined) { const at = o.userData.appear * dur; const k = Math.max(0, Math.min(1, (lt - at) / 0.25)); const s = k < 1 ? k * 1.15 : 1; o.visible = lt >= at; o.scale.setScalar((o.userData.baseScale ??= o.scale.x) * (k < 1 ? s : 1)); } });
   S.scene.traverse(o => { const an = o.userData.anim; if (!an) return; o.userData.base ??= o.position.clone(); const b = o.userData.base;
@@ -357,7 +386,8 @@ window.renderFrame = (t) => {
     else if (an === 'swim') { o.position.y = b.y + Math.sin(lt * 3) * 0.08; o.rotation.y = Math.sin(lt * 2) * 0.3; }
     else if (an === 'fly') { o.position.x = b.x + (lt - dur / 2) * 1.2; o.position.y = b.y + Math.sin(lt * 2) * 0.1; }
     else if (an === 'launch') { o.position.y = b.y + Math.max(0, lt - 0.5) ** 2 * 1.5; } });
-  const shots = (sc.shots && sc.shots.length ? sc.shots : [{ cam: 'medium' }]).map((s, i, arr) => ({ ...s, seed: i + idx, t0: (s.at || 0) * dur, t1: i + 1 < arr.length ? (arr[i + 1].at || 0) * dur : dur }));
+  const shots = (sc.shots && sc.shots.length ? sc.shots : [{ cam: 'medium' }]).map((s, i, arr) => ({ ...s,
+    cam: S.falls.size && ['close', 'medium', 'low'].includes(s.cam || 'medium') ? 'two' : s.cam, seed: i + idx, t0: (s.at || 0) * dur, t1: i + 1 < arr.length ? (arr[i + 1].at || 0) * dur : dur }));
   let shot = shots[0]; for (const s of shots) if (lt >= s.t0) shot = s;
   placeCamera(S, shot, lt, positions);
   renderer.render(S.scene, camera);
