@@ -36,7 +36,12 @@ const clamp01 = (x) => Math.max(0, Math.min(1, x));
 // ---------- Three.js ----------
 const canvas = document.getElementById('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
-renderer.setPixelRatio(1); renderer.setSize(W, H, false);
+// speed: draw the 3D scene at a lower internal resolution and let the browser scale it up; captions, labels
+// and chat bubbles are HTML on top, so text stays sharp at full 1080x1920. renderScale 1 = full resolution.
+const RS = Math.min(1, Math.max(0.4, +(new URLSearchParams(location.search).get('rs') || TL.renderScale || 1)));
+const SHADOW = RS < 1 ? 1024 : 2048;
+renderer.setPixelRatio(1); renderer.setSize(Math.round(W * RS), Math.round(H * RS), false);
+canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -56,7 +61,7 @@ function buildScene(sc, idx) {
   if (set.fog) scene.fog = new THREE.Fog(...set.fog);
   const hemi = new THREE.HemisphereLight('#eaf2ff', '#a08c74', set.spot ? 0.5 : 0.95); scene.add(hemi);
   const sun = new THREE.DirectionalLight('#fff1dc', set.spot ? 0.6 : 2.6);
-  sun.position.set(4, 9, 6); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+  sun.position.set(4, 9, 6); sun.castShadow = true; sun.shadow.mapSize.set(SHADOW, SHADOW);
   Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 30 });
   sun.shadow.bias = -0.0005; sun.shadow.radius = 4; scene.add(sun);
   if (set.spot) { const sp = new THREE.SpotLight('#fff1d0', 60, 20, 0.45, 0.5); sp.position.set(0, 9, 2); sp.castShadow = true; scene.add(sp); scene.add(sp.target); }

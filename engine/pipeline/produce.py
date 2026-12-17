@@ -124,7 +124,8 @@ def build(brand, script, vid_dir):
     tl = {"fps": 30, "width": 1080, "height": 1920, "duration": duration,
           "brand": {"highlight": brand["caption"]["highlight"], "uppercase": brand["caption"]["uppercase"],
                     "captionFont": brand["caption"]["font"], "captionTop": brand["caption"]["top"], "look": brand.get("look", {})},
-          "scenes": scenes, "captions": captions, "labels": labels, "talk": talk, "chat": chat}
+          "scenes": scenes, "captions": captions, "labels": labels, "talk": talk, "chat": chat,
+          "renderScale": brand.get("render_scale", 0.75)}   # 3D drawn at 75% and scaled up (1.5x faster; text stays full-res)
     (vid_dir / "timeline.json").write_text(json.dumps(tl, indent=1))
     print(f"WORD SYNC: {synced_total} actions/shots/props timed to spoken words")
     # audio tracks
@@ -271,8 +272,12 @@ def main():
     else:
         drafts = OUT / "drafts"; drafts.mkdir(parents=True, exist_ok=True)
         avoid = [u["topic"] for u in used if u["brand"] == brand["id"]]
-        ideas = (genres.genre_ideas if brand.get("genre", "facts") != "facts" else script_gen.topic_ideas)(brand, avoid)
-        (drafts / f"{brand['id']}_ideas.json").write_text(json.dumps(ideas, indent=1, ensure_ascii=False))
+        # one ideas call serves a whole week: reuse the saved list until its ideas are used up
+        cache = drafts / f"{brand['id']}_ideas.json"
+        ideas = [i for i in (json.loads(cache.read_text()) if cache.exists() else []) if i.get("topic") not in avoid]
+        if len(ideas) < 2:
+            ideas = (genres.genre_ideas if brand.get("genre", "facts") != "facts" else script_gen.topic_ideas)(brand, avoid, n=12)
+            cache.write_text(json.dumps(ideas, indent=1, ensure_ascii=False))
         pool = [i for i in ideas if args.format and args.format.lower() in str(i.get("format", "")).lower()] or ideas
         idea = pool[min(args.pick, len(pool) - 1)]
         print("IDEA:", idea["topic"])

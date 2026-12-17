@@ -372,7 +372,7 @@ def _scores_flat(r):
 def _fmt_scores(sc):
     return "  ".join(f"{k}={v['score']}" for k, v in sc.items())
 
-def punch_up(brand, script, max_rewrites=2, log=print):
+def punch_up(brand, script, max_rewrites=1, log=print):
     """Score the story; while any score < 8 rewrite (at most `max_rewrites` times); store all rounds in _story_scores."""
     history = []
     rounds = 0

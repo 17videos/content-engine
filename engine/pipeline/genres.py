@@ -192,7 +192,7 @@ Return JSON: {{"scores":{{"{keys[0]}":{{"score":7,"why":"..."}}}},"lines":[{{"sp
     sc = {k: float((r.get("scores") or {}).get(k, {}).get("score", 0) if isinstance((r.get("scores") or {}).get(k), dict) else (r.get("scores") or {}).get(k, 0) or 0) for k in keys}
     return sc, r
 
-def punch(brand, script, rounds=2, log=print):
+def punch(brand, script, rounds=1, log=print):
     """Score the draft; while any score < 8, take the editor's rewrite and score that. Keep the best-scoring version."""
     versions = []
     cur = script
