@@ -1,0 +1,41 @@
+"""Mix narration + soft music + SFX for a world explainer, loudnorm to -14 LUFS, mux with the silent render."""
+import json, subprocess, sys
+from pathlib import Path
+import numpy as np, soundfile as sf
+import audio
+
+def cue(timing, word, n=0, fb=0.0):
+    k = 0
+    for w, s, e in timing:
+        if ''.join(ch for ch in w.lower() if ch.isalnum() or ch == "'") == word:
+            if k == n: return s
+            k += 1
+    return fb
+
+def mix(name, sfx, out_mp4, music_gain=0.09, bpm=96, key=0):
+    D = Path(__file__).resolve().parents[1] / "output" / "explainers" / name
+    tl = json.loads((D / "timeline.json").read_text()); timing = tl["timing"]; dur = tl["duration"]
+    v, sr = sf.read(D / "voice.wav"); v = v if v.ndim == 1 else v.mean(1)
+    n = int(dur * sr); out = np.zeros(n); out[:min(n, len(v))] += v[:n]
+    m = audio.music(dur, bpm=bpm, key=key, style="playful", seed=3); out[:len(m)] += music_gain * m[:n]
+    for item in sfx:
+        nm, t, g = item if not isinstance(item[1], str) else (item[0], cue(timing, *item[1].split(':')[:1], int(item[1].split(':')[1]) if ':' in item[1] else 0) + (item[3] if len(item) > 3 else 0), item[2])
+        s = audio.sfx(nm); s = s if s.ndim == 1 else s.mean(1); i = max(0, int(t * sr)); k = min(len(s), n - i)
+        if k > 0: out[i:i + k] += g * s[:k]
+    raw = D / "mix_raw.wav"; sf.write(raw, out, sr)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(D / "silent.mp4"), "-i", str(raw), "-af", "loudnorm=I=-14:TP=-1.5", "-ar", "48000",
+                    "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-shortest", str(out_mp4)], check=True)
+    print("mixed ->", out_mp4)
+
+SFX = {
+    "lock": [("whoosh", "inside", 0.25, -0.4), ("thud", "can't", 0.35), ("thud", "low", 0.35, 0.1), ("tick", "lifts", 0.3, 0.8), ("ding", "turns", 0.3), ("whoosh", "linus", 0.2, 0.6)],
+    "pump": [("whoosh", "look", 0.2, -0.2), ("pop", "hole", 0.25), ("whoosh", "but", 0.2, 0.6), ("pop", "latch", 0.3), ("thud", "valve", 0.35, 0.2), ("tick", "click", 0.45, -0.1), ("tick", "splash", 0.4, 0.4)],
+    "gps": [("whoosh", "about", 0.3, -0.35), ("ding", "four", 0.25), ("pop", "where:1", 0.3), ("whoosh", "ignore", 0.25, -0.5), ("whoosh", "so:2", 0.25, -0.4), ("whoosh", "einstein", 0.25, -0.4)],
+    "cockatoo": [("pop", "level", 0.3), ("whoosh", "until", 0.25), ("boing", "flip", 0.3), ("whoosh", "in", 0.25, 0.4), ("pop", "level:1", 0.3), ("thud", "brick", 0.4), ("whoosh", "shoves", 0.2, 0.2),
+                 ("thud", "shoves", 0.3, 0.6), ("pop", "level:2", 0.3), ("pop", "snake", 0.25), ("pop", "level:3", 0.3), ("pop", "shoes", 0.25), ("pop", "sticks", 0.25), ("pop", "pool", 0.25), ("pop", "spikes", 0.25),
+                 ("pop", "level:4", 0.3), ("tick", "lock", 0.35), ("thud", "can't", 0.25), ("ding", "arms", 0.3)],
+}
+
+if __name__ == "__main__":
+    name, out = sys.argv[1], sys.argv[2]
+    mix(name, SFX[name], out)

@@ -87,7 +87,10 @@ export const toScreen = (p) => { v3.copy(p).project(camera); return [(v3.x + 1) 
 export function showLabel(id, anchor, offset, k) {
   const L = labels[id]; const kk = easeOut(k);
   if (kk < 0.01) { L.el.style.opacity = 0; L.ln.setAttribute('opacity', 0); L.dot.setAttribute('opacity', 0); return; }
-  const [ax, ay] = toScreen(anchor), bx = ax + offset[0], by = ay + offset[1];
+  const [ax, ay] = toScreen(anchor);
+  // keep the whole box on screen (and clear of the caption band)
+  const hw = (L.el.offsetWidth || 300) / 2 + 30, hh = (L.el.offsetHeight || 70) / 2 + 30;
+  const bx = Math.min(W - hw, Math.max(hw, ax + offset[0])), by = Math.min(H - 260, Math.max(hh + 60, ay + offset[1]));
   L.el.style.left = bx + 'px'; L.el.style.top = by + 'px'; L.el.style.opacity = kk;
   L.el.style.transform = `translate(-50%,-50%) scale(${0.85 + 0.15 * kk})`;
   L.ln.setAttribute('x1', ax); L.ln.setAttribute('y1', ay); L.ln.setAttribute('x2', lerp(ax, bx, kk)); L.ln.setAttribute('y2', lerp(ay, by, kk));
@@ -109,6 +112,6 @@ function drawCaption(t) {
 }
 
 export function run(update) {
-  window.renderFrame = (t) => { update(t); camera.updateMatrixWorld(); drawCaption(t); renderer.render(scene, camera); };
+  window.renderFrame = (t) => { update(t); camera.updateMatrixWorld(); sky.position.copy(camera.position); drawCaption(t); renderer.render(scene, camera); };
   window.__ready = document.fonts.load('800 80px Montserrat').then(() => document.fonts.ready).then(() => true);
 }
