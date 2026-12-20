@@ -10,6 +10,9 @@ their footage, characters, voices, scripts or channel branding.
 ## Links
 - https://youtube.com/shorts/wwgegFd5DJU - "How a Wooden Road Becomes a 14 Lane Double Decker Bridge" (@Roadwoven)
 
+### Evolution format (how X becomes Y, step by step)
+- https://youtube.com/shorts/pQMYYDgv3U8 - "How a Rope Becomes an Aircraft Carrier Landing" (@IteraExplains)
+
 ## Notes from analysis (filled in by Claude)
 ### wwgegFd5DJU: "How a Wooden Road Becomes a 14 Lane Double Decker Bridge" (@Roadwoven)
 - Format: "how X evolves into Y" engineering/infrastructure upgrade story; the same location is rebuilt in stages
@@ -21,3 +24,12 @@ their footage, characters, voices, scripts or channel branding.
   fade/vignette transitions between stages.
 - What it would need from us: a landscape/terrain set, buildable structures (road, bridge types) that assemble
   in stages, vehicles crossing, collapse/destruction effects, aerial camera moves, and a red "keyword" title style.
+
+### pQMYYDgv3U8: "How a Rope Becomes an Aircraft Carrier Landing" (@IteraExplains), EVOLUTION FORMAT reference
+- Source: title and thumbnail only (YouTube blocks downloading the video here). Thumbnail saved in references/frames/pQMYYDgv3U8.jpg.
+- Format: one technology evolving from its crudest form (a rope) to the modern system (carrier arresting gear), stage by stage.
+- Visible style: a stylised 3D scene (wooden deck, sea, soft fog); a dark era tag at top-left ("1940s"); a bold
+  yellow-on-dark keyword label on the object ("STEEL") naming what changed at that stage.
+- Ideas to borrow: an era tag on every stage (only where the date is verified), and a one-word "what changed"
+  label per upgrade, alongside our FLAW cards.
+- Differs from our rules: it uses human figures (sailors). Our explainers stay people-free unless you decide otherwise.
