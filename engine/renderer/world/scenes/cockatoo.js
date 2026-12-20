@@ -1,5 +1,6 @@
 // FULL VIDEO 4 v2 (evolution format): Sydney's bins vs the cockatoos.
 // Each level fixes the last level's flaw; level 6 is the engineered answer (gravity lock), shown in x-ray on a real truck lift.
+import { installPhysicsCheck } from '../physics.js';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { TL, scene, camera, canvasTex, rnd, mat, label, showLabel, run, cue, span, ease, easeOut, smooth, lerp, ORANGE, usePost, setFocus, setVignette, post } from '../base.js';
@@ -60,8 +61,21 @@ const binBodyM = mat({ color: '#2f5a3a', roughness: 0.5 }), lidM = mat({ color: 
 function makeBin() {
   const b = new THREE.Group();
   const g = new RoundedBoxGeometry(0.58, 0.98, 0.72, 4, 0.05); { const a = g.attributes.position; for (let i = 0; i < a.count; i++) { const k = (a.getY(i) + 0.49) / 0.98; a.setX(i, a.getX(i) * (0.86 + 0.14 * k)); a.setZ(i, a.getZ(i) * (0.86 + 0.14 * k)); } g.computeVertexNormals(); }
+  // hollow: drop the flat top face so the bin is open under the lid
+  { const pos = g.attributes.position, nrm = g.attributes.normal, idx = g.index ? g.index.array : null, keep = [];
+    const n = idx ? idx.length : pos.count;
+    for (let i = 0; i < n; i += 3) { const v = [0, 1, 2].map(k => idx ? idx[i + k] : i + k);
+      const top = v.every(j => pos.getY(j) > 0.43 && nrm.getY(j) > 0.6 && Math.abs(pos.getX(j)) < 0.255 && Math.abs(pos.getZ(j)) < 0.315); if (!top) keep.push(...v); }
+    g.setIndex(keep); }
   const body = new THREE.Mesh(g, binBodyM); body.position.y = 0.49; body.castShadow = body.receiveShadow = true; b.add(body);
-  rbox(0.62, 0.05, 0.76, 0.02, binBodyM, 0, 0.955, 0, b);                                   // moulded rim
+  // inside walls (open-top tapered box) + rubbish bag, so the open bin has real contents
+  { const ig = new THREE.BoxGeometry(0.5, 0.9, 0.64, 1, 1, 1); ig.clearGroups(); const ia = ig.attributes.position;
+    for (let i = 0; i < ia.count; i++) { const k = (ia.getY(i) + 0.45) / 0.9; ia.setX(i, ia.getX(i) * (0.86 + 0.14 * k)); ia.setZ(i, ia.getZ(i) * (0.86 + 0.14 * k)); }
+    const keep = []; const ix = ig.index.array; for (let i = 0; i < ix.length; i += 3) { if (![0, 1, 2].every(k => ia.getY(ix[i + k]) > 0.44)) keep.push(ix[i], ix[i + 1], ix[i + 2]); } ig.setIndex(keep); ig.computeVertexNormals();
+    const inner = new THREE.Mesh(ig, mat({ color: '#1f3a27', roughness: 0.7, side: THREE.DoubleSide })); inner.position.y = 0.52; inner.userData.noPhysics = true; b.add(inner);
+    const bg = new THREE.IcosahedronGeometry(1, 3); const ba = bg.attributes.position; for (let i = 0; i < ba.count; i++) { const v = new THREE.Vector3().fromBufferAttribute(ba, i); v.multiplyScalar(1 + 0.08 * Math.sin(v.x * 7) * Math.cos(v.z * 6 + v.y * 4)); ba.setXYZ(i, v.x, v.y, v.z); } bg.computeVertexNormals();
+    const bag = new THREE.Mesh(bg, mat({ color: '#25272a', roughness: 0.3 })); bag.scale.set(0.22, 0.2, 0.28); bag.position.set(0, 0.66, 0); bag.userData.noPhysics = true; b.add(bag); b.userData.bagMesh = bag; }
+  for (const [w, d, x, z] of [[0.62, 0.06, 0, 0.35], [0.62, 0.06, 0, -0.35], [0.06, 0.76, 0.28, 0], [0.06, 0.76, -0.28, 0]]) rbox(w, 0.05, d, 0.02, binBodyM, x, 0.955, z, b);   // moulded rim (a frame, not a lid)
   for (let i = 0; i < 3; i++) rbox(0.01, 0.5, 0.04, 0.004, binBodyM, -0.255 - 0.012 * (i % 1), 0.45, -0.2 + i * 0.2, b);
   for (const s of [-1, 1]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.06, 24), blackM); w.rotation.z = Math.PI / 2; w.position.set(s * 0.31, 0.1, -0.33); w.castShadow = true; b.add(w);
     const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.065, 16), greyM); hub.rotation.z = Math.PI / 2; hub.position.copy(w.position); b.add(hub); }
@@ -71,7 +85,7 @@ function makeBin() {
   const hinge = new THREE.Group(); hinge.position.set(0, 0.99, -0.37); b.add(hinge);
   rbox(0.66, 0.05, 0.8, 0.02, lidM, 0, 0.02, 0.39, hinge); rbox(0.66, 0.07, 0.035, 0.012, lidM, 0, -0.01, 0.775, hinge);
   rbox(0.4, 0.012, 0.3, 0.005, mat({ color: '#b52824', roughness: 0.5 }), 0, 0.048, 0.38, hinge);
-  b.userData = { hinge };
+  b.userData = { hinge, bag: b.userData.bagMesh };
   b.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   return b;
 }
@@ -120,10 +134,18 @@ const others = []; for (let i = 1; i <= 7; i++) for (const s of [-1, 1]) { const
 const truck = new THREE.Group(); scene.add(truck);
 { const cabM = mat({ color: '#f2f2ee', roughness: 0.35 }), bodyM = mat({ color: '#2f7d4a', roughness: 0.45 }), stripe = mat({ color: '#f2c318', roughness: 0.5 }), darkG = mat({ color: '#1d2328', roughness: 0.05, metalness: 0.9 });
   rbox(2.2, 2.4, 2.4, 0.18, cabM, 3.3, 1.65, 0, truck); rbox(0.06, 0.9, 2.1, 0.03, darkG, 4.41, 2.15, 0, truck); rbox(1.2, 0.8, 0.04, 0.02, darkG, 3.4, 2.2, -1.21, truck);
-  rbox(5.8, 3.0, 2.5, 0.12, bodyM, -0.75, 2.05, 0, truck); rbox(5.82, 0.22, 2.52, 0.05, stripe, -0.75, 1.0, 0, truck);
-  rbox(1.6, 0.5, 2.5, 0.1, mat({ color: '#285f3a', roughness: 0.5 }), 0.8, 3.75, 0, truck);       // hopper lip
+  rbox(3.6, 3.0, 2.5, 0.12, bodyM, -1.85, 2.05, 0, truck); rbox(5.82, 0.22, 2.52, 0.05, stripe, -0.75, 1.0, 0, truck);   // compactor body + stripe
+  // open-top hopper between the body and the cab: the bin is tipped into this (low loading wall on the kerb side, -z)
+  { const hopM = mat({ color: '#285f3a', roughness: 0.5 }), inM = mat({ color: '#18241c', roughness: 0.9 });
+    rbox(2.2, 0.9, 2.5, 0.08, hopM, 1.05, 1.0, 0, truck);                        // floor block
+    rbox(2.1, 0.02, 2.3, 0.005, inM, 1.05, 1.46, 0, truck);                      // dark hopper floor
+    rbox(0.1, 2.1, 2.5, 0.03, hopM, 2.1, 2.5, 0, truck);                         // cab-side wall
+    rbox(2.2, 2.1, 0.1, 0.03, hopM, 1.05, 2.5, 1.2, truck);                      // far wall
+    rbox(2.2, 0.75, 0.1, 0.03, hopM, 1.05, 1.82, -1.2, truck);                   // low loading wall
+    rbox(2.24, 0.08, 0.16, 0.03, stripe, 1.05, 2.22, -1.2, truck);               // loading edge trim
+    for (const [x, z, r] of [[0.5, 0.3, 0.32], [1.3, -0.2, 0.28], [0.9, 0.7, 0.3], [1.6, 0.5, 0.25]]) { const l = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), mat({ color: '#2a2b2d', roughness: 0.35 })); l.scale.y = 0.55; l.position.set(x, 1.47 + r * 0.4, z); truck.add(l); } }
   const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.7), new THREE.MeshBasicMaterial({ map: TX.text('WASTE · RECYCLING', { w: 1024, h: 200, fg: '#ffffff', font: '900 92px Montserrat, sans-serif' }), transparent: true }));
-  sign.position.set(-1.2, 2.4, -1.27); sign.rotation.y = Math.PI; truck.add(sign);
+  sign.position.set(-1.9, 2.4, -1.27); sign.rotation.y = Math.PI; truck.add(sign);
   for (const x of [3.4, -0.4, -2.4]) for (const s of [-1, 1]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.52, 0.4, 28), blackM); w.rotation.x = Math.PI / 2; w.position.set(x, 0.52, s * 1.05); truck.add(w);
     const hb = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.42, 16), greyM); hb.rotation.x = Math.PI / 2; hb.position.copy(w.position); truck.add(hb); }
   truck.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.material = o.material.clone(); } }); }
@@ -138,7 +160,7 @@ const claw = new THREE.Mesh(new RoundedBoxGeometry(0.7, 0.12, 0.08, 2, 0.03), ar
 const LIFT_TOP = V(0, 4.15, 0.75);
 function liftPose(u) {   // 0-0.35 up+tip, 0.35-0.7 hold, 0.7-1 down
   const k = u < 0.35 ? ease(u / 0.35) : u < 0.7 ? 1 : 1 - ease((u - 0.7) / 0.3);
-  const p = BIN0.clone().lerp(LIFT_TOP, k); p.y += Math.sin(k * Math.PI) * 0.4;
+  const p = BIN0.clone().lerp(LIFT_TOP, k); p.y += Math.sin(k * Math.PI) * 0.55;
   const shake = u > 0.38 && u < 0.66 ? Math.sin(u * 160) * 0.06 : 0;
   bin.position.copy(p); bin.rotation.set(k * 2.55 + shake, 0, 0); return k * 2.55 + shake;
 }
@@ -209,8 +231,10 @@ const T = { l1: cue('level', 0, 0.35), then: cue('then', 0, 2.6), prise: cue('pr
 const LV = [[T.l1, 1, '2018'], [T.l2, 2, ''], [T.l3, 3, ''], [T.l4, 4, ''], [T.l5, 5, ''], [T.l6, 6, 'THE POLISHED FIX']];
 const FLAWS = [[T.flaw2, T.l3 - 0.2, 'BIRDS PUSH'], [T.realise, T.l4 - 0.2, 'FEAR WEARS OFF'], [T.truck - 0.2, T.l5 - 0.2, "TRUCK CAN'T EMPTY IT"], [T.forget + 0.6, T.l6 - 0.2, 'YOU HAVE TO REMEMBER']];
 // truck lift windows
-const LIFT4 = [T.garbage - 0.5, T.l5 - 0.1], LIFT5 = [T.forget + 0.2, T.l6 - 0.1], LIFT6 = [T.when + 0.1, T.locks + 0.1];
-const TRUCK_IN4 = T.birds - 0.3, TRUCK_IN5 = T.forget - 0.6, TRUCK_IN6 = T.when - 0.9;
+const LIFT4 = [T.garbage - 0.5, T.l5 - 0.25], LIFT5 = [T.forget + 0.45, T.l6 - 0.25], LIFT6 = [T.when + 0.1, T.locks + 0.1];
+const TRUCK_IN4 = T.birds - 0.3, TRUCK_IN5 = T.forget - 0.2 + 0.013, TRUCK_IN6 = T.when - 0.9;   // L5: arrives on the cut to the wide shot (the close-up camera sits where the truck parks)
+// the truck leaves on the cut away from each lift (so it is never parked on top of the next close-up camera)
+const TRUCK_OUT4 = T.l5 - 0.2 + 0.006, TRUCK_OUT5 = T.l6 - 0.2 + 0.006, TRUCK_OUT6 = T.cock - 0.2 + 0.006;
 bin.updateMatrixWorld(true);
 const binView = (dx = 1.3, dy = 1.75, dz = 2.6, ly = 0.9) => ({ pos: V(dx, dy, dz - 0.6), look: V(0, ly, -0.6) });
 const C = 0.012;
@@ -240,7 +264,8 @@ const cam = camPath([
   { t: T.when - 0.4, pos: BW(0.62, 1.0, 0.85), look: BW(0, 0.93, 0.42), fov: 32 },
   { t: T.when - 0.4 + C, pos: V(8.5, 3.4, -3.0), look: V(0, 2.4, 0.5), fov: 40 },
   { t: T.locks + 0.3, pos: V(7.2, 2.8, -2.8), look: V(0, 1.5, 0.0), fov: 40 },
-  { t: T.cock - 0.2, ...binView(1.2, 1.4, 2.2, 0.95), fov: 34, drift: 0.1 },
+  { t: T.cock - 0.2, pos: V(6.9, 2.7, -2.75), look: V(0, 1.45, 0.0), fov: 40 },
+  { t: T.cock - 0.2 + C, ...binView(1.2, 1.4, 2.2, 0.95), fov: 34, drift: 0.1 },
   { t: T.councils - 0.3, ...binView(1.3, 1.5, 2.4, 0.95) },
   { t: T.councils + 0.4, pos: V(-16, 5.5, 11), look: V(4, 0.6, -0.6), fov: 34, drift: 0.06 },
   { t: T.from - 0.2, pos: V(-14, 5.0, 10), look: V(4, 0.6, -0.6), fov: 34 },
@@ -250,21 +275,22 @@ const cam = camPath([
 ]);
 label('n1', '1'); label('n2', '2'); label('n3', '3'); label('n4', '4'); label('n5', '5'); label('n6', '6');
 const binTop = 1.0, rimL = -0.27;
-function birdAt(b, x, y, z, heading) { b.position.copy(BW(x, y, z)); b.rotation.y = heading; }
+function birdAt(b, x, y, z, heading) { b.position.copy(BW(x, y + 0.025, z)); b.rotation.y = heading; }
 const lockW = new THREE.Vector3();
 
-run((t) => {
+const STATICS = scene.children.slice();   // everything built so far except the movers below is static scenery
+const update = (t) => {
   // ---- truck + bin lift state ----
   let tilt = 0, liftU = -1, truckIn = -99, win = null;
-  for (const [w, tin] of [[LIFT4, TRUCK_IN4], [LIFT5, TRUCK_IN5], [LIFT6, TRUCK_IN6]]) if (t >= tin && t < w[1] + 0.3) { win = w; truckIn = tin; }
+  for (const [w, tin, tout] of [[LIFT4, TRUCK_IN4, TRUCK_OUT4], [LIFT5, TRUCK_IN5, TRUCK_OUT5], [LIFT6, TRUCK_IN6, TRUCK_OUT6]]) if (t >= tin && t < tout) { win = w; truckIn = tin; }
   bin.position.copy(BIN0); bin.rotation.set(0, 0, 0);
-  if (win) { const arrive = easeOut(span(t, truckIn, truckIn + 1.0)); truck.visible = true; truck.position.set(lerp(-30, -ARM_X, arrive), 0, TRUCK_Z);
+  if (win) { const arrive = easeOut(span(t, truckIn, truckIn + Math.min(1.0, win[0] - 0.55 - truckIn))); truck.visible = true; truck.position.set(lerp(-30, -ARM_X, arrive), 0, TRUCK_Z);
     liftU = span(t, win[0], win[1]); if (liftU > 0 && liftU < 1) tilt = liftPose(liftU); }
   else truck.visible = false;
   bin.updateMatrixWorld(true);
   // arm from the truck side to the bin's middle
   arm.visible = claw.visible = !!win;
-  if (win) { const base = V(truck.position.x + ARM_X, 1.3, TRUCK_Z - 1.25), grab = BW(0, 0.32, 0.33);
+  if (win) { const base = V(truck.position.x + ARM_X, 1.3, TRUCK_Z - 1.42), grab = BW(0, 0.32, 0.42);
     const reach = smooth(span(t, win[0] - 0.5, win[0])) * (1 - smooth(span(t, win[1] - 0.2, win[1] + 0.25)));
     const tip = base.clone().lerp(grab, reach); arm.position.copy(base).lerp(tip, 0.5); arm.scale.set(1, Math.max(0.01, base.distanceTo(tip)), 1);
     arm.quaternion.setFromUnitVectors(V(0, 1, 0), tip.clone().sub(base).normalize()); claw.position.copy(tip); claw.quaternion.copy(bin.quaternion); }
@@ -298,9 +324,12 @@ run((t) => {
   hookM.emissiveIntensity = xr * (engaged ? 0.25 : 0.9) + (t > T.locks - 0.15 && t < T.locks + 0.5 ? 1.2 : 0); weightM.emissiveIntensity = xr * 0.6;
   others.forEach(({ lk }) => lk.visible = t > T.councils - 0.3);
   // ---- rubbish ----
+  { const bag = bin.userData.bag, u = win === LIFT6 ? span(t, T.falls - 0.1, T.falls + 0.7) : 0; bag.position.y = 0.66 + u * u * 2.6; bag.visible = t < T.falls + 0.7; }   // emptied by the truck at level 6
   junk.forEach((j, i) => {
-    if (t < T.other) { const u = span(t, T.flip + 0.3 + i * 0.12, T.flip + 1.2 + i * 0.12); j.visible = u > 0 && i < 4; const p = BW(0.05 * i, 0.95, 0.05).lerp(BIN0.clone().add(V(0.6 - i * 0.35, 0.02, 1.0 + i * 0.15)), u); p.y += Math.sin(u * Math.PI) * 0.5; j.position.copy(p); j.rotation.set(u * 6, u * 4, 0); return; }
-    if (win === LIFT6 && lid > 0.6) { const u = span(t, T.falls + 0.1 + i * 0.07, T.falls + 0.9 + i * 0.07); j.visible = u > 0 && u < 1; const s = BW(0, 0.75, 0.1); const e = V(truck.position.x + ARM_X + (i - 5) * 0.12, 3.3, TRUCK_Z - 0.3);
+    if (t < T.other) { const u = span(t, T.flip + 0.3 + i * 0.12, T.flip + 1.2 + i * 0.12); j.visible = i < 4;   // sitting on the bag inside the bin, then flung out
+      const rest = BW(-0.12 + 0.08 * i, 0.84 + (i % 2 ? 0 : 0.03), -0.12 + 0.1 * (i % 2)), land = BIN0.clone().add(V(0.6 - i * 0.35, i % 2 ? 0.017 : 0.052, 1.0 + i * 0.15));
+      const p = rest.lerp(land, u); p.y += Math.sin(u * Math.PI) * 0.5; j.position.copy(p); j.rotation.set(u * 6, u * 4, 0); return; }
+    if (win === LIFT6 && lid > 0.6) { const u = span(t, T.falls + 0.1 + i * 0.07, T.falls + 0.9 + i * 0.07); j.visible = u > 0 && u < 1; const s = BW(0, 0.75, 0.1); const e = V(truck.position.x + ARM_X + (i - 5) * 0.12, 1.56, TRUCK_Z - 0.3 + (i % 3) * 0.25);
       j.position.copy(s.lerp(e, u)); j.position.y -= u * u * 0.3; j.rotation.set(u * 7, u * 5, 0); return; }
     j.visible = false; });
   // ---- bird ----
@@ -308,7 +337,7 @@ run((t) => {
   if (t >= T.then - 0.3 && t < T.other) { bv = true;
     if (t < T.then + 0.9) { const u = easeOut(span(t, T.then - 0.3, T.then + 0.9)); const s = V(-3, 3.2, 2.5), e = BW(0.0, binTop + 0.04, 0.2); bird.position.copy(s.lerp(e, u)); bird.position.y += Math.sin(u * Math.PI) * 0.4; bird.rotation.y = 0.9; pose(bird, { t, flap: 1 - u * 0.6, spread: 1 - smooth(span(u, 0.85, 1)), crestUp: 1 }); }
     else if (t < T.prise - 0.2) { birdAt(bird, 0.0, binTop + 0.04, 0.2, 0); pose(bird, { t, crestUp: 0.5, tilt: 0.2 * Math.sin(t * 2) }); }
-    else if (t < T.walk - 0.1) { birdAt(bird, 0.0, 0.93, 0.47, Math.PI); pose(bird, { t, pitch: 0.7 + 0.1 * Math.sin(t * 9), crestUp: 0.3 }); }
+    else if (t < T.walk - 0.1) { birdAt(bird, 0.0, 0.93, 0.53, Math.PI); pose(bird, { t, pitch: 0.7 + 0.1 * Math.sin(t * 9), crestUp: 0.3 }); }
     else if (t < T.flip + 0.4) { const z = lerp(0.36, -0.2, smooth(span(t, T.walk - 0.1, T.flip - 0.1))); birdAt(bird, rimL, 0.98, z, -Math.PI / 2); pose(bird, { t, hop: Math.abs(Math.sin(t * 12)) * 0.4, pitch: 0.5, crestUp: 0.4 }); }
     else { birdAt(bird, rimL + 0.05, 0.98, 0.25, Math.PI / 2); pose(bird, { t, pitch: 0.9 + 0.3 * Math.sin(t * 7), crestUp: 0.8, spread: 0.2 }); } }
   const onBin = (x, z, hd) => birdAt(bird, x, binTop + 0.04, z, hd);
@@ -317,18 +346,18 @@ run((t) => {
     const scared = smooth(span(t, T.snake, T.snake + 0.25)) * (1 - smooth(span(t, T.realise - 0.2, T.realise + 0.4)));
     onBin(-0.1, lerp(0.05, -0.25, scared), 0.5); pose(bird, { t, hop: scared * Math.abs(Math.sin(t * 9)) * 0.6, crestUp: 0.3 + 0.7 * scared, spread: scared * 0.5, flap: scared, tilt: 0.3 * Math.sin(t * 3),
       pitch: t > T.realise + 0.4 ? 0.6 + 0.3 * Math.sin(t * 8) : 0 }); }
-  if (t >= T.l4 && t < T.birds + 0.6) { bv = t > T.l4 + 0.3; birdAt(bird, 0.0, 0.93, 0.47, Math.PI); const tug = t > T.cant - 0.4 && t < T.birds - 0.2;
+  if (t >= T.l4 && t < T.birds + 0.6) { bv = t > T.l4 + 0.3; birdAt(bird, 0.0, 0.93, 0.53, Math.PI); const tug = t > T.cant - 0.4 && t < T.birds - 0.2;
     if (t < T.birds - 0.2) pose(bird, { t, pitch: tug ? 0.75 + 0.15 * Math.sin(t * 30) : 0.3, crestUp: tug ? 0.4 : 0.8, spread: tug ? 0.3 : 0, flap: tug ? 1 : 0 });
-    else { const u = easeOut(span(t, T.birds - 0.2, T.birds + 0.6)); bird.position.add(V(-u * 2.5, u * 2.5, u * 1.5)); pose(bird, { t, flap: 1, spread: 1, crestUp: 0.2 }); } }
+    else { const u = easeOut(span(t, T.birds - 0.2, T.birds + 0.6)); bird.position.add(V(-u * 3.0, u * 2.6, -u * 0.3)); pose(bird, { t, flap: 1, spread: 1, crestUp: 0.2 }); } }
   if (t >= T.l5 + 0.2 && t < T.forget - 0.2) { bv = true; onBin(0.12, -0.1, -0.4); pose(bird, { t, tilt: 0.35 * Math.sin(t * 2.4), crestUp: 0.5, pitch: 0.2 * Math.sin(t * 3) }); }
-  if (t >= T.cock - 0.3 && t < T.councils) { bv = true;
-    if (t < T.cock + 0.4) { const u = easeOut(span(t, T.cock - 0.3, T.cock + 0.4)); bird.position.copy(V(-2.2, 2.6, 1.8).lerp(BW(0.0, 0.93, 0.47), u)); bird.rotation.y = Math.PI; pose(bird, { t, flap: 1 - u, spread: 1 - u, crestUp: 1 }); }
-    else { birdAt(bird, 0.0, 0.93, 0.47, Math.PI); const tug = t < T.councils - 0.6; pose(bird, { t, pitch: tug ? 0.75 + 0.15 * Math.sin(t * 30) : 0.1, crestUp: tug ? 0.4 : 0.0, flap: tug ? 1 : 0, spread: tug ? 0.3 : 0, tilt: tug ? 0 : 0.4 }); } }
+  if (t >= T.cock - 0.15 && t < T.councils) { bv = true;
+    if (t < T.cock + 0.4) { const u = easeOut(span(t, T.cock - 0.15, T.cock + 0.4)); bird.position.copy(V(-2.2, 2.6, 1.8).lerp(BW(0.0, 0.93, 0.53), u)); bird.rotation.y = Math.PI; pose(bird, { t, flap: 1 - u, spread: 1 - u, crestUp: 1 }); }
+    else { birdAt(bird, 0.0, 0.93, 0.53, Math.PI); const tug = t < T.councils - 0.6; pose(bird, { t, pitch: tug ? 0.75 + 0.15 * Math.sin(t * 30) : 0.1, crestUp: tug ? 0.4 : 0.0, flap: tug ? 1 : 0, spread: tug ? 0.3 : 0, tilt: tug ? 0 : 0.4 }); } }
   if (t >= T.from) { bv = true; bird.position.set(LX + 5.5, binTop + 0.04 + 0.0, -0.5); bird.rotation.y = 0.4; pose(bird, { t, tilt: 0.3 * Math.sin(t * 2), crestUp: 0.6 + 0.4 * Math.sin(t * 1.3) }); }
   bird.visible = bv;
   flock.forEach((f, i) => { f.visible = t > T.councils - 0.3 && t < T.from; pose(f, { t: t + i, tilt: 0.35 * Math.sin(t * 1.5 + i), crestUp: 0.5 + 0.5 * Math.sin(t * 0.7 + i * 1.3) }); });
   // ---- aerial suburb markers ----
-  const mapOn = t > T.other - 0.3 && t < T.l2;
+  const mapOn = t > T.other - 0.3 && t < T.l2 && cam(t).pos.y > 40;   // never leave the map markers in a street shot
   markers.forEach(m => { const k = m.t0 === 0 ? smooth(span(t, T.three - 0.6, T.three - 0.2)) : smooth(span(t, lerp(T.three + 1.2, T.n44 + 0.3, m.t0), lerp(T.three + 1.2, T.n44 + 0.3, m.t0) + 0.3));
     m.m.visible = mapOn && k > 0.01; m.m.scale.setScalar(Math.max(0.001, k) * (1 + 0.1 * Math.sin(t * 5))); if (m.l) m.l.visible = mapOn && k > 0.01; });
   // ---- DOM ----
@@ -355,7 +384,7 @@ run((t) => {
   const vis = (a, b, fa = 0.25, fb = 0.25) => span(t, a, a + fa) * (1 - span(t, b - fb, b));
   showLabel('beak', BW(0, 0.98, 0.42), [-150, -330], vis(T.beak - 0.4, T.walk + 0.3));
   showLabel('y18', V(20, 0, 290), [0, -520], vis(T.three - 0.4, T.three + 1.6));
-  showLabel('y19', V(0, 0, 100), [0, -460], vis(T.n44 - 0.2, T.l2 - 0.1));
+  showLabel('y19', V(0, 0, 100), [0, -460], vis(T.n44 - 0.2, T.l2 - 0.1) * (camera.position.y > 40 ? 1 : 0));
   showLabel('brick', brick.position, [220, -300], vis(T.brick - 0.1, T.push));
   showLabel('snake', snake.localToWorld(V(0, 0, 0)), [230, -300], vis(T.snake - 0.1, T.works + 0.4));
   showLabel('jam', jam.localToWorld(V(0.3, 0, 0)), [200, -330], vis(T.jam + 0.2, T.birds - 0.1));
@@ -368,4 +397,13 @@ run((t) => {
   showLabel('trial', V(-3, 1.4, -0.6), [0, -420], vis(T.councils, T.from - 0.2));
   lineup.forEach((b, i) => { const a = b.localToWorld(V(0, 1.12, 0)), q = a.clone().project(camera); const on = Math.max(0, Math.min(1, (0.92 - Math.abs(q.x)) / 0.12));
     showLabel('n' + (i + 1), a, [0, -170], vis(T.from + i * 0.45, T.end + 1) * on); });
-});
+};
+run(update);
+{ const movers = new Set([bin, truck, bird, arm, claw, brick, cloudGrp, suburbs, ...junk, ...flock, ...lineup, ...others.map(o => o.b ?? o)]);
+  const statics = STATICS.filter(o => !movers.has(o) && !o.isLight && !o.isCamera);
+  const binBody = [], lidParts = [H]; bin.children.forEach(c => { if (c !== H) binBody.push(c); });
+  installPhysicsCheck({ update, duration: TL.duration, camera, scene, tol: 0.02,
+    groups: { bin: binBody, lid: lidParts, truck: [truck], bird: [bird], junk, arm: [arm], claw: [claw], brick: [brick], world: statics, others: others.map(o => o.b ?? o) },
+    pairs: [['bin', 'truck'], ['lid', 'truck'], ['bin', 'world'], ['lid', 'world'], ['bird', 'bin'], ['bird', 'lid'], ['bird', 'world'], ['bird', 'truck'], ['junk', 'truck'], ['junk', 'world'],
+            ['lid', 'bin'], ['arm', 'bin'], ['claw', 'bin'], ['brick', 'lid'], ['truck', 'world'], ['truck', 'others'], ['bin', 'others']],
+    ground: ['bin', 'lid', 'bird', 'junk', 'truck'], camSolids: ['world', 'truck', 'bin', 'lid', 'others'] }); }

@@ -22,7 +22,7 @@ Slide in the right key, and every bump lifts every cut to the exact same line, c
 [Cylinder turns, bolt slides back]
 Now nothing blocks the gap, and the cylinder turns.
 [Pull back out to the porch; the door swings open]
-Ancient Egyptians used a wooden version of this idea. Linus Yale Junior turned it into the door lock you use today, back in the 1860s.
+Ancient Egyptians used a wooden version of this idea. Linus Yale Junior turned it into the door lock you use today, back in the eighteen sixties.
 
 Fact check:
 - Pin stacks (key pin + driver pin) and the shear line: [Pin tumbler lock, Wikipedia](https://en.wikipedia.org/wiki/Pin_tumbler_lock)
@@ -72,7 +72,7 @@ But here's the wild part. Up there, gravity is weaker, so the clocks run fast, b
 [Map pin drifting away across the city]
 Ignore that, and your map would drift off by more than ten kilometres every day.
 [Clock being tuned before launch, rocket lift-off, then back to the dashboard]
-So engineers set the clocks slightly slow before launch, and Einstein keeps you on the right road.
+So before launch, engineers tune each clock to tick slightly slow. Up in orbit, it speeds up to match the ground exactly, and your blue dot stays on the right road.
 
 Fact check:
 - Altitude 20,200 km; 24+ satellites, at least 4 in view: [GPS.gov space segment](https://www.gps.gov/systems/gps/space), [ESA Navipedia](https://gssc.esa.int/navipedia/index.php/GPS_Space_Segment)
@@ -90,7 +90,7 @@ Visual: a year ticker in the corner (2018 → 2024) advances with each level. Ea
 [LEVEL 1 · 2018. Plain wheelie bin. A cockatoo prises the lid, walks the rim, and the lid flips over]
 Level one: a normal wheelie bin. Then a cockatoo works out it can prise the lid with its beak, walk it back, and flip it open.
 [Map: 3 dots spread to 44. Labels: 2018: 3 SUBURBS → 2019: 44 SUBURBS]
-Other cockatoos copied it. Three Sydney suburbs in 2018. Forty-four a year later.
+Other cockatoos copied it. Three Sydney suburbs in twenty eighteen. Forty-four a year later.
 [LEVEL 2. A brick drops on. The bird shoves it off. FLAW: BIRDS PUSH]
 Level two: weigh the lid down with a brick. The flaw: cockatoos just push it off.
 [LEVEL 3. A rubber snake. The bird flinches, then ignores it. FLAW: FEAR WEARS OFF]

@@ -196,7 +196,7 @@ label('you', 'You are here'); label('weak', 'Weaker gravity'); label('drift', '0
 const T = { about: cue('about', 0, 3.0), sats: cue('satellites', 0, 5.6), atomic: cue('atomic', 0, 6.4), bcast: cue('broadcasting', 0, 8.6), phone2: cue('phone', 1, 12.2),
   light: cue('light', 0, 14.8), delay: cue('delay', 0, 15.7), how: cue('how', 0, 16.5), each: cue('each', 1, 17.2), four: cue('four', 0, 19.5), where: cue('where', 1, 21.2), time3: cue('time', 1, 22.3),
   but: cue('but', 0, 23.6), gravity: cue('gravity', 0, 25.7), fast: cue('fast', 0, 27.6), n38: cue('38', 0, 28.8), ignore: cue('ignore', 0, 31.3), drift: cue('drift', 0, 32.8), ten: cue('ten', 0, 34.0),
-  so: cue('so', 2, 35.8), slow: cue('slow', 0, 37.5), einstein: cue('einstein', 0, 39.0), end: TL.duration };
+  so: cue('so', 2, 35.8), slow: cue('slow', 0, 37.5), einstein: cue('blue', 0, 42.5), road: cue('road', 0, 44.6), end: TL.duration };
 const C1 = T.each - 0.2, C2 = C1 + 0.8, C3 = C2 + 0.8, C4 = T.four;   // circle steps
 const C = 0.012;
 const inCar = (y = 0, z = 0) => ({ pos: V(car.position.x - 0.35, 1.35 + y, 0.25 + z), look: V(car.position.x + 0.12, 1.18, -0.72) });
@@ -224,11 +224,13 @@ const cam = camPath([
   { t: T.so - 0.4, ...phoneClose(), fov: 40 },
   { t: T.so - 0.4 + C, ...heroCam(-2.0, 0.9, 2.9), fov: 30, drift: 0.1 },
   { t: T.einstein - 0.4, ...heroCam(-2.6, 1.2, 3.6), fov: 30 },
-  { t: T.einstein - 0.4 + C, pos: V(car.position.x - 3.5, 4.5, 9.5), look: V(car.position.x, 0.8, -3), fov: 36, drift: 0.12 },
+  { t: T.einstein - 0.4 + C, ...phoneClose(), fov: 40, drift: 0.05 },      // the blue dot, back on the road
+  { t: T.road - 0.3, ...phoneClose(), fov: 40 },
+  { t: T.road - 0.3 + C, pos: V(car.position.x - 3.5, 4.5, 9.5), look: V(car.position.x, 0.8, -3), fov: 36, drift: 0.12 },
   { t: T.end, pos: V(car.position.x - 2.8, 3.6, 7.5), look: V(car.position.x, 0.8, -3), fov: 36 },
 ]);
 const spaceTimes = [[2.7 + C / 2, T.ignore - 0.5 + C / 2], [T.so - 0.4 + C / 2, T.einstein - 0.4 + C / 2]];
-const cuts = [2.7, T.ignore - 0.5, T.so - 0.4, T.einstein - 0.4];
+const cuts = [2.7, T.ignore - 0.5, T.so - 0.4, T.einstein - 0.4, T.road - 0.3];
 const sunV = new THREE.Vector3();
 const STEPS = [[C1, '<b style="color:#ffa51f">1</b> satellite: you\'re somewhere on this circle'], [C2, '<b style="color:#5ad1ff">2</b>: one of two points'], [C3, '<b style="color:#ff6fb0">3</b>: one point'], [C4, '<b style="color:#9dff7a">4</b>: fixes the phone\'s clock']];
 
@@ -296,5 +298,5 @@ run((t) => {
   showLabel('weak', gridSat.position, [0, -260], vis(T.gravity, T.fast - 0.2));
   showLabel('drift', phone.localToWorld(V(0.02, 0.02, 0)), [0, -500], vis(T.ten - 0.3, T.so - 0.4));
   showLabel('tune', hero.localToWorld(V(0, 0.3, 0)), [0, -380], vis(T.so + 0.2, T.einstein - 0.4));
-  showLabel('road', V(car.position.x, 1.2, -1), [0, -360], vis(T.einstein + 0.3, T.end));
+  showLabel('road', V(car.position.x, 1.2, -1), [0, -360], vis(T.road - 0.1, T.end));
 });
