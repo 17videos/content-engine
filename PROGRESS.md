@@ -139,3 +139,8 @@
 - Owner approved 14 Lock, 16 GPS and 17 Cockatoo (final versions). Status set to APPROVED (not published). 15 Pump v2 awaiting an explicit OK.
 - Owner ruling: explainers may include people where the topic needs them (people-free stays the default look).
 - Next: brand name + channel accounts (owner), upload/approval flow, next script batch.
+
+## Update: brand chosen (20 Dec 2026)
+- Brand: **See Inside It** (YouTube handle @SeeInsideIt was free on 20 Dec 2026). All 4 approved explainers (14-17) belong to it.
+- Logo and YouTube banner: brand/see-inside-it-logo.png, brand/see-inside-it-banner.png (Montserrat, OFL).
+- Next: owner creates YouTube / Instagram / TikTok accounts on the business Google account; then the private-upload flow.
