@@ -134,3 +134,8 @@
 - 16 GPS: new ending line ("engineers tune each clock to tick slightly slow... your blue dot stays on the right road"), ending on the phone's blue dot.
 - Spoken years: the voice read "1860s" as "one thousand eight hundred sixty"; scripts now spell years ("the eighteen sixties", "twenty eighteen"). 14 lock re-voiced and re-rendered.
 - 17 cockatoo physics pass: new automatic collision checker (renderer/world/physics.js, `node render.mjs <tl> <out.json> --physics`). Fixed: bin was solid (now hollow with a rubbish bag inside), bin passing through the truck (truck now has an open hopper with a low loading wall), arm cutting into the bin, bird sinking into the lid and flying through the truck, camera inside the truck in two shots, map markers left in a street shot. Checker result: only intended beak-on-lid contact remains.
+
+## Update: approvals (20 Dec 2026)
+- Owner approved 14 Lock, 16 GPS and 17 Cockatoo (final versions). Status set to APPROVED (not published). 15 Pump v2 awaiting an explicit OK.
+- Owner ruling: explainers may include people where the topic needs them (people-free stays the default look).
+- Next: brand name + channel accounts (owner), upload/approval flow, next script batch.

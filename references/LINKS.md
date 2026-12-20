@@ -32,4 +32,4 @@ their footage, characters, voices, scripts or channel branding.
   yellow-on-dark keyword label on the object ("STEEL") naming what changed at that stage.
 - Ideas to borrow: an era tag on every stage (only where the date is verified), and a one-word "what changed"
   label per upgrade, alongside our FLAW cards.
-- Differs from our rules: it uses human figures (sailors). Our explainers stay people-free unless you decide otherwise.
+- Uses human figures (sailors). Owner ruling (20 Dec 2026): explainers may include people where the topic needs them.
