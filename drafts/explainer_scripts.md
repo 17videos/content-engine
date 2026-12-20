@@ -78,3 +78,32 @@ Fact check:
 - Altitude 20,200 km; 24+ satellites, at least 4 in view: [GPS.gov space segment](https://www.gps.gov/systems/gps/space), [ESA Navipedia](https://gssc.esa.int/navipedia/index.php/GPS_Space_Segment)
 - Net clock gain about 38 µs/day (gravity +45, speed -7); 38 µs x speed of light is about 11.4 km; clocks tuned to 10.22999999543 MHz before launch: [Penn State GEOG 862](https://courses.ems.psu.edu/geog862/node/1714), [Ohio State](https://www.astronomy.ohio-state.edu/pogge.1/Ast162/Unit5/gps)
 - "Four satellites": 3 for position + 1 to solve the phone's own clock error (standard GPS principle).
+
+---
+
+## 4. EVOLUTION FORMAT: Sydney's bins vs the cockatoos (~150 words, ~55 s)
+
+Status: draft for owner review. Scripts 1-3 approved 2026-12-20.
+Format: one wheelie bin on a sunny Sydney kerb. Each level gets a big "LEVEL N" label box, a new defence pops onto the bin, then cockatoos beat it. No people on screen; only the bin, the defences and the birds.
+
+[Sunny street, one wheelie bin on the kerb. Label: LEVEL 1]
+Level one: a normal wheelie bin. Easy.
+[Cockatoo lands, prises the lid with its beak, walks along the rim, lid flips open]
+Until a sulphur-crested cockatoo works out it can prise the lid up with its beak, shuffle along the edge, and flip it wide open.
+[Top-down map of Sydney: 3 dots grow to 44. Labels: 2018: 3 SUBURBS / 2019: 44 SUBURBS]
+In 2018, cockatoos were doing this in three Sydney suburbs. By the end of 2019, forty-four. They were learning it from each other.
+[LEVEL 2: a brick drops onto the lid; the cockatoo shoves it off]
+Level two: put a brick on the lid. The cockatoo just shoves it off.
+[LEVEL 3: a rubber snake on the lid; the cockatoo tilts its head and ignores it]
+Level three: a rubber snake. Turns out, they're not that scared.
+[LEVEL 4: shoes, sticks, a pool noodle and spikes pop onto the bin one by one. Label: 50+ DEFENCES]
+Level four: get creative. Researchers checked over three thousand bins, and found shoes, sticks, pool noodles, even spikes. People reported more than fifty different defences.
+[LEVEL 5: a lock clamps the lid shut; the cockatoo pulls and the lid won't flip]
+Level five: lock the lid so it physically can't flip. There are now bin locks sold just for cockatoos.
+[Camera rises; dozens of cockatoos on the power lines, all watching the bin]
+And scientists are still watching to see what the birds try next. Because this isn't just a bin. It's an arms race.
+
+Fact check:
+- Technique (prise with beak, walk the rim, flip the lid) and the spread from 3 suburbs (2018) to 44 (end of 2019) by social learning: Klump et al. 2021, Science. [Max Planck](https://www.mpg.de/17217291/clever-cockatoos-learn-through-social-interaction), [National Geographic](https://www.nationalgeographic.com/animals/article/cockatoos-learn-to-open-bins-by-copying-others), [NPR](https://www.npr.org/2021/07/22/1019413219/cockatoos-seem-to-be-more-culturally-complex-than-we-thought)
+- 3,000+ bins in four suburbs; bricks, pool noodles, spikes, shoes, sticks; 50+ methods reported; bricks pushed off; rubber snakes don't work well; commercial cockatoo bin locks exist; "arms race" framing (the authors call the evidence indirect, so the script says scientists are "still watching"): Klump et al. 2022, Current Biology. [Max Planck](https://www.mpg.de/19174958/0906-ornr-in-australia-cockatoos-and-humans-are-in-an-arms-race-over-garbage-access-987453-x), [Scientific American](https://www.scientificamerican.com/article/cockatoos-work-to-outsmart-humans-in-escalating-garbage-bin-wars/), [Live Science](https://www.livescience.com/cockatoos-humans-arms-race-australia/)
+- Not claimed: that locks are 100% cockatoo-proof, or that cockatoos have beaten locks.
