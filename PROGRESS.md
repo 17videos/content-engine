@@ -111,3 +111,12 @@
 - Reference style (from public thumbnails; YouTube blocked downloading the videos): a sunlit, textured 3D game-engine-style world; cut-away diagrams inside that world; dark label boxes with bold orange caps; 1-3 word chunky white captions with a thick black outline; cinematic camera; no title or progress bar.
 - Style test 2 (`renderer/world/`, `review/13-world-style-lock.mp4`): sunny porch, push in to the front-door lock, a slot cut through the door reveals the real-scale lock mechanism, the key lifts the pins to the shear line and the plug turns. Captions use Montserrat (OFL licence, `renderer/fonts/`).
 - Next: owner approves the style; then write and fact-check full scripts for the lock, petrol pump and GPS, get approval, and render.
+
+## Full explainer videos built (world style) — AWAITING APPROVAL
+- 14 Lock — how a key works (40.4 s)
+- 15 Petrol pump — how the nozzle knows (37.2 s)
+- 16 GPS — clocks in space (42.5 s)
+- 17 Cockatoos vs Sydney bins — evolution format (53.1 s)
+- All at about -15 LUFS. A QC contact sheet for each is in review/NN-*-frames.jpg. Metadata (title, caption, hashtags, sources, AI disclosure) is in engine/output/explainers/<name>/metadata.json.
+- Pipeline: `python3 pipeline/explainer.py N:name` (narration) → `node render.mjs output/explainers/<name>/timeline.json` (silent) → `python3 pipeline/explainer_mix.py <name> out.mp4` (music + SFX + loudnorm).
+- Nothing published. Next: user review, then the scheduled cloud pipeline and the publishing/approval flow.
