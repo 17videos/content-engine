@@ -103,3 +103,11 @@
 - Speed: Gemini free tier allows only 20 requests/day per model; the client now rotates free models and remembers exhausted quotas (requests ~2 s instead of ~5 min of backoff). 3D renders at 75% scale (1.5x faster). Renders now ~5-8 min.
 - Test videos (all QC PASS, physics clean): 09 Red Flag "k" reply (text-message format), 10 Tiny Disasters "mandatory wellness" (dialogue skit), 11 Last Line "The 8:15 Commute" (twist story).
 - Known weaknesses: phone held at hip (no texting pose); some random set choices; Last Line only 30 s and one odd label ("HAIR SKETCHES"); jokes are 6-7/10.
+
+## Update: pivot to people-free "how everyday things work" explainers
+- Owner rejected test videos 09-11 (stories nonsensical, dialogue not human-like, punchlines weak). Character-based brands are scrapped for now; the code stays in the repo.
+- New direction: informative videos with no people, explaining how everyday things work. Owner picked: #3 how a key opens a pin-tumbler lock, #4 how a petrol pump nozzle knows to stop, #12 how phone GPS works.
+- Style test 1 (`review/12-style-draft-lock.mp4`): clean see-through object on a plain background. Owner then supplied 3 reference Shorts (DSquare Lab, Mildly Informed, It Looked Good On Paper) for the style they want.
+- Reference style (from public thumbnails; YouTube blocked downloading the videos): a sunlit, textured 3D game-engine-style world; cut-away diagrams inside that world; dark label boxes with bold orange caps; 1-3 word chunky white captions with a thick black outline; cinematic camera; no title or progress bar.
+- Style test 2 (`renderer/world/`, `review/13-world-style-lock.mp4`): sunny porch, push in to the front-door lock, a slot cut through the door reveals the real-scale lock mechanism, the key lifts the pins to the shear line and the plug turns. Captions use Montserrat (OFL licence, `renderer/fonts/`).
+- Next: owner approves the style; then write and fact-check full scripts for the lock, petrol pump and GPS, get approval, and render.
