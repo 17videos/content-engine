@@ -129,3 +129,8 @@
 - 17 cockatoo v2: new script (each level fixes the last one's flaw: brick, snake, jammed hinge, clip, gravity lock), red FLAW cards, a truck lift with an x-ray lock close-up, a lineup of all 6 levels. Sources now include council gravity-lock trials (Campbelltown, Wingecarribee).
 - Earth textures: three-globe (MIT) copies of NASA imagery; see renderer/world/data/CREDITS.md.
 - Status: AWAITING OWNER APPROVAL. Nothing published.
+
+## Update: round 3 fixes (owner feedback on 16 and 17)
+- 16 GPS: new ending line ("engineers tune each clock to tick slightly slow... your blue dot stays on the right road"), ending on the phone's blue dot.
+- Spoken years: the voice read "1860s" as "one thousand eight hundred sixty"; scripts now spell years ("the eighteen sixties", "twenty eighteen"). 14 lock re-voiced and re-rendered.
+- 17 cockatoo physics pass: new automatic collision checker (renderer/world/physics.js, `node render.mjs <tl> <out.json> --physics`). Fixed: bin was solid (now hollow with a rubbish bag inside), bin passing through the truck (truck now has an open hopper with a low loading wall), arm cutting into the bin, bird sinking into the lid and flying through the truck, camera inside the truck in two shots, map markers left in a street shot. Checker result: only intended beak-on-lid contact remains.
