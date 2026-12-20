@@ -21,7 +21,7 @@ const fps = TL.fps || 30, total = Math.ceil(TL.duration * fps);
 const MIME = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.html': 'text/html', '.json': 'application/json', '.woff2': 'font/woff2', '.woff': 'font/woff' };
 const server = http.createServer((req, res) => {
   const u = decodeURIComponent(req.url.split('?')[0]);
-  const file = u === '/timeline.json' ? path.resolve(tlPath) : path.join(ROOT, u === '/' ? 'renderer/index.html' : u);
+  const file = u === '/timeline.json' ? path.resolve(tlPath) : path.join(ROOT, u === '/' ? (TL.page || 'renderer/index.html') : u);   // explainer videos use their own page
   if (!file.startsWith(ROOT) && file !== path.resolve(tlPath)) { res.writeHead(403); return res.end(); }
   fs.readFile(file, (e, d) => { if (e) { res.writeHead(404); return res.end(); } res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' }); res.end(d); });
 });
