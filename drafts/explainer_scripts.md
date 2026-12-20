@@ -81,29 +81,32 @@ Fact check:
 
 ---
 
-## 4. EVOLUTION FORMAT: Sydney's bins vs the cockatoos (~150 words, ~55 s)
+## 4. EVOLUTION FORMAT v2: Sydney's bins vs the cockatoos (~165 words, ~58 s)
 
-Status: draft for owner review. Scripts 1-3 approved 2026-12-20.
-Format: one wheelie bin on a sunny Sydney kerb. Each level gets a big "LEVEL N" label box, a new defence pops onto the bin, then cockatoos beat it. No people on screen; only the bin, the defences and the birds.
+Status: v2 draft for owner review (v1 rejected: "needs to feel like progress over time with a polished solution at the end").
+Rule for every level: each fix solves the last fix's flaw, and then shows its own flaw. Level 6 is the engineered answer, with an x-ray of how it works.
+Visual: a year ticker in the corner (2018 → 2024) advances with each level. Each level ends on a red "FLAW:" box.
 
-[Sunny street, one wheelie bin on the kerb. Label: LEVEL 1]
-Level one: a normal wheelie bin. Easy.
-[Cockatoo lands, prises the lid with its beak, walks along the rim, lid flips open]
-Until a sulphur-crested cockatoo works out it can prise the lid up with its beak, shuffle along the edge, and flip it wide open.
-[Top-down map of Sydney: 3 dots grow to 44. Labels: 2018: 3 SUBURBS / 2019: 44 SUBURBS]
-In 2018, cockatoos were doing this in three Sydney suburbs. By the end of 2019, forty-four. They were learning it from each other.
-[LEVEL 2: a brick drops onto the lid; the cockatoo shoves it off]
-Level two: put a brick on the lid. The cockatoo just shoves it off.
-[LEVEL 3: a rubber snake on the lid; the cockatoo tilts its head and ignores it]
-Level three: a rubber snake. Turns out, they're not that scared.
-[LEVEL 4: shoes, sticks, a pool noodle and spikes pop onto the bin one by one. Label: 50+ DEFENCES]
-Level four: get creative. Researchers checked over three thousand bins, and found shoes, sticks, pool noodles, even spikes. People reported more than fifty different defences.
-[LEVEL 5: a lock clamps the lid shut; the cockatoo pulls and the lid won't flip]
-Level five: lock the lid so it physically can't flip. There are now bin locks sold just for cockatoos.
-[Camera rises; dozens of cockatoos on the power lines, all watching the bin]
-And scientists are still watching to see what the birds try next. Because this isn't just a bin. It's an arms race.
+[LEVEL 1 · 2018. Plain wheelie bin. A cockatoo prises the lid, walks the rim, and the lid flips over]
+Level one: a normal wheelie bin. Then a cockatoo works out it can prise the lid with its beak, walk it back, and flip it open.
+[Map: 3 dots spread to 44. Labels: 2018: 3 SUBURBS → 2019: 44 SUBURBS]
+Other cockatoos copied it. Three Sydney suburbs in 2018. Forty-four a year later.
+[LEVEL 2. A brick drops on. The bird shoves it off. FLAW: BIRDS PUSH]
+Level two: weigh the lid down with a brick. The flaw: cockatoos just push it off.
+[LEVEL 3. A rubber snake. The bird flinches, then ignores it. FLAW: FEAR WEARS OFF]
+Level three: scare them with a rubber snake. It works, until they realise it never moves.
+[LEVEL 4. Sticks wedged through the hinge; the lid can't flip. Then the truck arrives and the stuck lid won't open. FLAW: TRUCK CAN'T EMPTY IT]
+Level four: jam the hinge so the lid can't flip. Birds are beaten, but so is the garbage truck.
+[LEVEL 5. A strap clips the lid shut. A calendar flips weeks; an "unclip!" reminder appears, then one is missed. FLAW: YOU HAVE TO REMEMBER]
+Level five: a clip. You undo it every bin night. Forget once, and nothing gets emptied.
+[LEVEL 6 · POLISHED. A gravity lock. X-ray: a weighted latch hooks the lid. The truck arm lifts and flips the bin; the weight swings and the latch releases. Upright again, it re-locks]
+Level six: the gravity lock. Upright, a weighted latch holds the lid shut. When the truck tips the bin upside down, the weight swings and the lid falls open. Flip it back, and it locks again.
+[The bird tugs the locked lid, then gives up. Wide shot: a street of bins all fitted with locks]
+A cockatoo can't turn a bin upside down. Councils around Sydney have trialled them. From a plain lid to a lock that knows which way is up, all thanks to a bird.
 
 Fact check:
-- Technique (prise with beak, walk the rim, flip the lid) and the spread from 3 suburbs (2018) to 44 (end of 2019) by social learning: Klump et al. 2021, Science. [Max Planck](https://www.mpg.de/17217291/clever-cockatoos-learn-through-social-interaction), [National Geographic](https://www.nationalgeographic.com/animals/article/cockatoos-learn-to-open-bins-by-copying-others), [NPR](https://www.npr.org/2021/07/22/1019413219/cockatoos-seem-to-be-more-culturally-complex-than-we-thought)
-- 3,000+ bins in four suburbs; bricks, pool noodles, spikes, shoes, sticks; 50+ methods reported; bricks pushed off; rubber snakes don't work well; commercial cockatoo bin locks exist; "arms race" framing (the authors call the evidence indirect, so the script says scientists are "still watching"): Klump et al. 2022, Current Biology. [Max Planck](https://www.mpg.de/19174958/0906-ornr-in-australia-cockatoos-and-humans-are-in-an-arms-race-over-garbage-access-987453-x), [Scientific American](https://www.scientificamerican.com/article/cockatoos-work-to-outsmart-humans-in-escalating-garbage-bin-wars/), [Live Science](https://www.livescience.com/cockatoos-humans-arms-race-australia/)
-- Not claimed: that locks are 100% cockatoo-proof, or that cockatoos have beaten locks.
+- Technique and spread from 3 suburbs (2018) to 44 (end of 2019) by social learning: Klump et al. 2021, Science. [Max Planck](https://www.mpg.de/17217291/clever-cockatoos-learn-through-social-interaction), [NPR](https://www.npr.org/2021/07/22/1019413219/cockatoos-seem-to-be-more-culturally-complex-than-we-thought)
+- Bricks pushed off, rubber snakes don't work well, sticks/objects used to block lids, 50+ defences: Klump et al. 2022, Current Biology. [Max Planck](https://www.mpg.de/19174958/0906-ornr-in-australia-cockatoos-and-humans-are-in-an-arms-race-over-garbage-access-987453-x), [Scientific American](https://www.scientificamerican.com/article/cockatoos-work-to-outsmart-humans-in-escalating-garbage-bin-wars/)
+- Gravity locks only let the lid open when the bin is inverted; trialled by Campbelltown (Sydney) and Wingecarribee councils: [Campbelltown Bin Lock Program](https://www.campbelltown.nsw.gov.au/Services-and-Facilities/Waste-and-Recycling/Waste/Bin-Lock-Program), [Wingecarribee LidStop trial](https://www.wsc.nsw.gov.au/Residents/Waste-Education-and-Resources/LidStop-Bin-Program-Trial), [The New Daily](https://thenewdaily.com.au/life/2023/06/06/cockatoos-council-trial-bin-locks)
+- Levels 4-5 flaws (a jammed lid or strap stops the truck emptying the bin) are the logical consequence, not a study finding; worded as plain cause and effect.
+- Not claimed: that gravity locks are 100% bird-proof (some reports say birds beat some devices). The script says "can't turn a bin upside down", which is the mechanism, not a guarantee.
