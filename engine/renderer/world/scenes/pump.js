@@ -186,7 +186,7 @@ const bubbles = Array.from({ length: 10 }, () => { const m = new THREE.Mesh(new 
 const vacPath = [V(0.02, 0.071, -0.008), V(0.028, 0.06, -0.004), V(0.028, 0.038, -0.004), V(0.016, 0.03, -0.004), ROOT.clone().setZ(-0.004), tipLocal.clone().setZ(-0.004)];
 // splash droplets
 const dropM = mat({ color: '#ffc04a', roughness: 0.05, emissive: '#a05a00', emissiveIntensity: 0.6 });
-const drops = Array.from({ length: 9 }, (_, i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.003 + 0.0015 * (i % 3), 12, 10), dropM); scene.add(m); m.visible = false; return m; });
+const drops = Array.from({ length: 9 }, (_, i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.007 + 0.003 * (i % 3), 14, 12), dropM); scene.add(m); m.visible = false; return m; });
 
 label('q', 'Tank full?'); label('hole', 'Sensing hole'); label('venturi', 'Venturi'); label('air', 'Air tube'); label('fuel', 'Fuel rises');
 label('dia', 'Diaphragm'); label('latch', 'Latch'); label('valve', 'Valve'); label('mech', 'No electronics'); label('splash', 'Splash');
@@ -210,14 +210,17 @@ const cam = camPath([
   { t: T.pinch - 0.4, ...secCam(0.06, 0.0, 1.3) },
   { t: T.suction2, ...secCam(0.05, 0.0, 1.3), drift: 0.1 },
   { t: T.but - 0.2, ...secCam(0.05, 0.0, 1.4) },
-  { t: T.but + 0.8, ...tankCam(0.55, 0.45, 3.4), drift: 0.12 },
-  { t: T.cant + 0.5, ...tankCam(0.6, 0.6, 2.6) },
+  { t: T.but + 0.8, pos: V(-1.9, 2.2, 1.5), look: V(-1.3, 0.5, 0.4), fov: 36, drift: 0.12 },
+  { t: T.rises + 0.3, pos: V(-1.9, 2.2, 1.5), look: V(-1.3, 0.5, 0.4), fov: 36 },
+  { t: T.covers - 0.1, pos: V(-2.05, 1.05, 0.5), look: V(-1.3, 0.72, 0.8), fov: 34, drift: 0.1 },
+  { t: T.cant + 0.5, pos: V(-1.95, 1.0, 0.56), look: V(-1.3, 0.72, 0.8), fov: 32 },
   { t: T.builds - 0.2, ...secCam(0.1, 0.02, 0.95), drift: 0.12 },
   { t: T.valve + 0.6, ...secCam(0.12, 0.0, 1.1) },
   { t: T.click - 0.5, pos: NW(0.55, 0.4, 0.85), look: NW(0.1, -0.02, 0), drift: 0.1 },
   { t: T.early - 0.6, pos: NW(0.52, 0.38, 0.8), look: NW(0.1, -0.02, 0) },
-  { t: T.early - 0.6 + C, ...tankCam(0.6, 0.6, 1.7), drift: 0.18 },
-  { t: T.end, ...tankCam(0.6, 0.6, 1.4) },
+  { t: T.early - 0.6 + C, pos: V(-1.9, 2.2, 1.5), look: V(-1.3, 0.5, 0.4), fov: 36, drift: 0.12 },
+  { t: T.splash - 0.4, pos: V(-2.05, 1.05, 0.5), look: V(-1.3, 0.72, 0.8), fov: 34, drift: 0.1 },
+  { t: T.end, pos: V(-1.95, 1.0, 0.56), look: V(-1.3, 0.72, 0.8), fov: 32 },
 ]);
 const tmpQ = new THREE.Quaternion(), tmpP = new THREE.Vector3();
 const xLocal = 1.0;
@@ -226,7 +229,7 @@ run((t) => {
   // x-ray: car fades to a ghost so the filler pipe and tank show (from "look" until "click"); also for the splash
   const xr = Math.max(smooth(span(t, T.look - 0.3, T.look + 0.5)) * (1 - smooth(span(t, T.click - 0.9, T.click - 0.4))), t > T.early - 0.6 ? 1 : 0);
   const cutK = smooth(span(t, T.as - 0.1, T.as + 0.5)) * (1 - smooth(span(t, T.click - 0.9, T.click - 0.5)));   // nozzle close-ups
-  for (const m of carMats) { m.opacity = lerp(1, 0.14, xr) * (1 - 0.95 * cutK); m.depthWrite = xr < 0.05; if (m.clearcoat !== undefined) m.clearcoat = 1 - xr; m.envMapIntensity = 1 - 0.8 * xr; }
+  for (const m of carMats) { m.opacity = lerp(1, 0.08, xr) * (1 - 0.95 * cutK); m.depthWrite = xr < 0.05; if (m.clearcoat !== undefined) m.clearcoat = 1 - xr; m.envMapIntensity = 1 - 0.8 * xr; }
   car.visible = (1 - 0.85 * cutK) * lerp(1, 0.14, xr) > 0.03; if (post.ao) post.ao.enabled = xr < 0.02;
   setVignette(1.0 * cutK + 0.35 * xr * (1 - cutK));
   glassM.opacity = 0.38 * xr; tankEdges.material.opacity = 0.8 * xr; pipeEdge.material.opacity = 0.8 * xr; fuelM.opacity = 0.85 * xr; surfM.opacity = 0.7 * xr;
@@ -241,7 +244,7 @@ run((t) => {
   let level = lerp(0.33, 0.425, smooth(span(t, T.but, T.rises + 0.2))) + (0.715 - 0.425) * smooth(span(t, T.rises + 0.2, T.covers + 0.6));
   if (t > T.early - 0.6) level = 0.52 + 0.006 * Math.sin(t * 9);
   levelPlane.constant = level; tankSurf.position.y = Math.min(level, 0.425); tankSurf.visible = level < 0.43;
-  { const pa = tankSurf.geometry.attributes.position, amp = 0.006 + 0.01 * smooth(span(t, T.but, T.rises)) * (1 - smooth(span(t, T.covers, T.builds)));
+  { const pa = tankSurf.geometry.attributes.position, amp = 0.003 + 0.004 * smooth(span(t, T.but, T.rises)) * (1 - smooth(span(t, T.covers, T.builds)));
     for (let i = 0; i < pa.count; i++) { const x = surfBase[i * 3], y = surfBase[i * 3 + 1]; pa.setZ(i, amp * Math.sin(x * 22 + t * 5) * Math.cos(y * 17 - t * 3.4)); } pa.needsUpdate = true; tankSurf.geometry.computeVertexNormals(); }
   drawDisplay(33.8 * smooth(span(t, 0, T.click - 0.2)) + (t > T.early - 0.6 ? 0 : 0));
   // valve and lever: open until the latch trips
@@ -264,8 +267,8 @@ run((t) => {
     smooth(span(t, T.splash, T.splash + 0.2)) * (1 - smooth(span(t, T.end - 0.8, T.end))));
   holeRing.scale.setScalar(1 + 0.25 * Math.sin(t * 10));
   // splash: droplets leap up the pipe and hit the hole
-  const sp = span(t, T.splash - 0.25, T.splash + 0.45);
-  drops.forEach((d, i) => { d.visible = sp > 0 && sp < 1; d.scale.setScalar(1); const u = sp; const start = V(FX, 0.52, 0.42 + i * 0.006), hole = NW(holeLocal.x, holeLocal.y);
+  const sp = span(t, T.splash - 0.3, T.splash + 1.0);
+  drops.forEach((d, i) => { d.visible = sp > 0 && sp < 1; d.scale.setScalar(1); const u = Math.max(0, sp - i * 0.04); const start = V(FX, 0.52, 0.42 + i * 0.006), hole = NW(holeLocal.x, holeLocal.y);
     const p = start.clone().lerp(hole, Math.min(1, u * 1.3)); p.y += Math.sin(Math.min(1, u * 1.3) * Math.PI) * 0.012 + (i - 3) * 0.002; p.x = FX - 0.01; d.position.copy(p); });
 
   const cs = cam(t); camera.updateMatrixWorld();
@@ -280,5 +283,5 @@ run((t) => {
   showLabel('latch', NW(0.069, 0.106), [200, -360], vis(T.latch - 0.1, T.valve - 0.1));
   showLabel('valve', NW(0.181, 0.035), [60, 340], vis(T.valve - 0.1, T.click - 0.5));
   showLabel('mech', NW(0.12, 0.05), [0, -420], vis(T.elec - 0.4, T.early - 0.6));
-  showLabel('splash', V(FX, 0.56, 0.5), [-120, 330], vis(T.splash - 0.1, T.end));
+  showLabel('splash', NW(holeLocal.x, holeLocal.y), [-160, 300], vis(T.splash - 0.1, T.end));
 });
