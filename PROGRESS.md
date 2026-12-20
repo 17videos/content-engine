@@ -120,3 +120,12 @@
 - All at about -15 LUFS. A QC contact sheet for each is in review/NN-*-frames.jpg. Metadata (title, caption, hashtags, sources, AI disclosure) is in engine/output/explainers/<name>/metadata.json.
 - Pipeline: `python3 pipeline/explainer.py N:name` (narration) → `node render.mjs output/explainers/<name>/timeline.json` (silent) → `python3 pipeline/explainer_mix.py <name> out.mp4` (music + SFX + loudnorm).
 - Nothing published. Next: user review, then the scheduled cloud pipeline and the publishing/approval flow.
+
+## Update: v2 pass on videos 15-17 (owner feedback round 2)
+- Feedback: 14 lock approved. 15 pump and 16 GPS graphics too simple; GPS needed more depth. 17 cockatoo script needed real progression, ending in a polished fix.
+- Renderer v2 (opt-in per scene, lock video unchanged): ambient occlusion, bloom, depth of field, vignette; rounded/bevelled models; a detailed hatchback; gum trees; hatched cut-away faces.
+- 15 pump v2: textured forecourt, shop, price sign, live dispenser display; detailed nozzle cut-away (flowing fuel, air tube, diaphragm, latch, spring); clearer tank and pipe x-ray shots; a visible splash.
+- 16 GPS v2: real NASA Earth (day, night lights, clouds, atmosphere), detailed GPS satellite, step panels (signal, timing maths, 1-2-3-4 satellites), clock panel (+45 µs gravity, -7 µs speed). Narration unchanged.
+- 17 cockatoo v2: new script (each level fixes the last one's flaw: brick, snake, jammed hinge, clip, gravity lock), red FLAW cards, a truck lift with an x-ray lock close-up, a lineup of all 6 levels. Sources now include council gravity-lock trials (Campbelltown, Wingecarribee).
+- Earth textures: three-globe (MIT) copies of NASA imagery; see renderer/world/data/CREDITS.md.
+- Status: AWAITING OWNER APPROVAL. Nothing published.

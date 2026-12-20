@@ -344,7 +344,8 @@ run((t) => {
   // ---- camera: path, plus a tracking shot on the lifted bin during level 6 ----
   const cs = cam(t);
   const trk = win === LIFT6 ? smooth(span(t, T.when + 0.9, T.when + 1.6)) * (1 - smooth(span(t, T.flipb + 0.2, T.flipb + 0.9))) : 0;
-  if (trk > 0) { const lw = lockAsm.getWorldPosition(new THREE.Vector3()); const pb = smooth(span(t, T.falls - 0.55, T.falls + 0.2)); const p = lw.clone().add(V(0.3, -0.32, 0.72).lerp(V(-1.3, 0.7, 2.9), pb)), l = lw.clone().add(V(0, 0.02, 0).lerp(V(0, 0.2, -0.15), pb)); camera.position.lerp(p, trk); camera.lookAt(cs.look.clone().lerp(l, trk)); }
+  if (trk > 0) { const lw = catchBar.getWorldPosition(new THREE.Vector3());  // bin-fixed, so the camera doesn't swing with the opening lid
+    const pb = smooth(span(t, T.falls - 0.55, T.falls + 0.2)); const p = lw.clone().add(V(0.3, -0.45, 0.72).lerp(V(-1.3, 0.7, 2.9), pb)), l = lw.clone().add(V(0, -0.12, 0).lerp(V(0, 0.2, -0.15), pb)); camera.position.lerp(p, trk); camera.lookAt(cs.look.clone().lerp(l, trk)); }
   ghostTruck(trk); armM.transparent = trk > 0.001; armM.opacity = 1 - 0.8 * trk; armM.depthWrite = trk < 0.3;
   camera.updateMatrixWorld(); cloudGrp.visible = camera.position.y < 60;
   const focusD = trk > 0 ? camera.position.distanceTo(lockAsm.getWorldPosition(new THREE.Vector3())) : cs.dist;

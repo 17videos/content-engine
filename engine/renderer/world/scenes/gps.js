@@ -191,7 +191,7 @@ const fmt = (sec, extraUs) => { const us = Math.round(sec * 1e6) + extraUs; cons
   return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.<span style="color:${extraUs ? '#FFA51F' : '#fff'}">${String(f).padStart(6, '0')}</span>`; };
 
 label('far', '20,200 km up'); label('atomic', 'Atomic clock'); label('light', '300,000 km per second');
-label('you', 'You are here'); label('weak', 'Weaker gravity'); label('drift', '38 µs × light speed ≈ 11 km'); label('tune', 'Tuned to 10.22999999543 MHz'); label('road', 'Right road');
+label('you', 'You are here'); label('weak', 'Weaker gravity'); label('drift', '0.000038 s × light speed ≈ 11 km'); label('tune', 'Tuned to 10.22999999543 MHz'); label('road', 'Right road');
 // ---------------- timing ----------------
 const T = { about: cue('about', 0, 3.0), sats: cue('satellites', 0, 5.6), atomic: cue('atomic', 0, 6.4), bcast: cue('broadcasting', 0, 8.6), phone2: cue('phone', 1, 12.2),
   light: cue('light', 0, 14.8), delay: cue('delay', 0, 15.7), how: cue('how', 0, 16.5), each: cue('each', 1, 17.2), four: cue('four', 0, 19.5), where: cue('where', 1, 21.2), time3: cue('time', 1, 22.3),
