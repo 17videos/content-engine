@@ -128,7 +128,8 @@ const truck = new THREE.Group(); scene.add(truck);
     const hb = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.42, 16), greyM); hb.rotation.x = Math.PI / 2; hb.position.copy(w.position); truck.add(hb); }
   truck.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.material = o.material.clone(); } }); }
 // x-ray the truck during the level-6 close-up so the tipped bin's lid + lock read
-function ghostTruck(k) { truck.traverse(o => { if (o.isMesh) { const m = o.material; m.transparent = k > 0.001; m.opacity = 1 - 0.82 * k; m.depthWrite = k < 0.3; o.castShadow = k < 0.3; } }); }
+const setTr = (m, on) => { if (m.transparent !== on) { m.transparent = on; m.needsUpdate = true; } };   // three.js must recompile when transparency toggles
+function ghostTruck(k) { truck.traverse(o => { if (o.isMesh) { const m = o.material; setTr(m, k > 0.001); m.opacity = 1 - 0.82 * k; m.depthWrite = k < 0.3; o.castShadow = k < 0.3; } }); }
 const TRUCK_Z = 2.25, ARM_X = 0.8;            // arm sits mid-truck on the kerb (-z) side
 const armM = mat({ color: '#f2c318', roughness: 0.4, metalness: 0.3 });
 const arm = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1, 0.16), armM); arm.castShadow = true; scene.add(arm);
@@ -346,7 +347,7 @@ run((t) => {
   const trk = win === LIFT6 ? smooth(span(t, T.when + 0.9, T.when + 1.6)) * (1 - smooth(span(t, T.flipb + 0.2, T.flipb + 0.9))) : 0;
   if (trk > 0) { const lw = catchBar.getWorldPosition(new THREE.Vector3());  // bin-fixed, so the camera doesn't swing with the opening lid
     const pb = smooth(span(t, T.falls - 0.55, T.falls + 0.2)); const p = lw.clone().add(V(0.3, -0.45, 0.72).lerp(V(-1.3, 0.7, 2.9), pb)), l = lw.clone().add(V(0, -0.12, 0).lerp(V(0, 0.2, -0.15), pb)); camera.position.lerp(p, trk); camera.lookAt(cs.look.clone().lerp(l, trk)); }
-  ghostTruck(trk); armM.transparent = trk > 0.001; armM.opacity = 1 - 0.8 * trk; armM.depthWrite = trk < 0.3;
+  ghostTruck(trk); setTr(armM, trk > 0.001); armM.opacity = 1 - 0.8 * trk; armM.depthWrite = trk < 0.3;
   camera.updateMatrixWorld(); cloudGrp.visible = camera.position.y < 60;
   const focusD = trk > 0 ? camera.position.distanceTo(lockAsm.getWorldPosition(new THREE.Vector3())) : cs.dist;
   setFocus(focusD, focusD < 3 ? 0.0025 : 0.0008); if (post.ao) post.ao.enabled = camera.position.y < 60;
