@@ -15,10 +15,11 @@
   .lab { position: absolute; font-weight: 900; font-size: 44px; letter-spacing: 1px; color: #FFA51F; text-transform: uppercase;
          background: rgba(22,22,24,0.88); padding: 14px 30px 12px; white-space: nowrap; transform: translate(-50%, -50%);
          box-shadow: 0 8px 26px rgba(0,0,0,0.35); border-radius: 4px; }
+  #vig { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(ellipse 90% 62% at 50% 40%, rgba(8,12,18,0) 25%, rgba(8,12,18,0.35) 60%, rgba(8,12,18,0.9) 100%); }
   svg#lines { position: absolute; inset: 0; width: 1080px; height: 1920px; pointer-events: none; }
 </style></head>
 <body>
-<div id="wrap"><canvas id="c" width="1080" height="1920"></canvas><svg id="lines"></svg><div id="labs"></div><div id="cap"></div></div>
+<div id="wrap"><canvas id="c" width="1080" height="1920"></canvas><div id="vig"></div><svg id="lines"></svg><div id="labs"></div><div id="cap"></div></div>
 <script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
 <script type="module">
   const r = await fetch('/timeline.json'); window.__TIMELINE = await r.json();

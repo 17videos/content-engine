@@ -31,9 +31,11 @@ SFX = {
     "lock": [("whoosh", "inside", 0.25, -0.4), ("thud", "can't", 0.35), ("thud", "low", 0.35, 0.1), ("tick", "lifts", 0.3, 0.8), ("ding", "turns", 0.3), ("whoosh", "linus", 0.2, 0.6)],
     "pump": [("whoosh", "look", 0.2, -0.2), ("pop", "hole", 0.25), ("whoosh", "but", 0.2, 0.6), ("pop", "latch", 0.3), ("thud", "valve", 0.35, 0.2), ("tick", "click", 0.45, -0.1), ("tick", "splash", 0.4, 0.4)],
     "gps": [("whoosh", "about", 0.3, -0.35), ("ding", "four", 0.25), ("pop", "where:1", 0.3), ("whoosh", "ignore", 0.25, -0.5), ("whoosh", "so:2", 0.25, -0.4), ("whoosh", "einstein", 0.25, -0.4)],
-    "cockatoo": [("pop", "level", 0.3), ("whoosh", "until", 0.25), ("boing", "flip", 0.3), ("whoosh", "in", 0.25, 0.4), ("pop", "level:1", 0.3), ("thud", "brick", 0.4), ("whoosh", "shoves", 0.2, 0.2),
-                 ("thud", "shoves", 0.3, 0.6), ("pop", "level:2", 0.3), ("pop", "snake", 0.25), ("pop", "level:3", 0.3), ("pop", "shoes", 0.25), ("pop", "sticks", 0.25), ("pop", "pool", 0.25), ("pop", "spikes", 0.25),
-                 ("pop", "level:4", 0.3), ("tick", "lock", 0.35), ("thud", "can't", 0.25), ("ding", "arms", 0.3)],
+    "cockatoo": [("pop", "level", 0.3), ("whoosh", "walk", 0.25), ("boing", "flip", 0.3), ("pop", "level:1", 0.3), ("thud", "brick", 0.4), ("whoosh", "push", 0.2),
+                 ("thud", "off", 0.3), ("pop", "level:2", 0.3), ("pop", "snake", 0.25), ("pop", "level:3", 0.3), ("tick", "jam", 0.35), ("thud", "truck", 0.3),
+                 ("pop", "level:4", 0.3), ("tick", "clip", 0.35), ("thud", "forget", 0.3), ("pop", "level:5", 0.3), ("ding", "gravity", 0.3), ("whoosh", "tips", 0.25),
+                 ("tick", "swings", 0.3), ("thud", "falls", 0.35), ("whoosh", "flip:2", 0.25), ("tick", "locks", 0.4), ("ding", "bird", 0.3)],
+
 }
 
 if __name__ == "__main__":

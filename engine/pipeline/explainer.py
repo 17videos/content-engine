@@ -17,7 +17,7 @@ def spoken_lines(num):
     out = []
     for l in body.splitlines():
         l = l.strip()
-        if not l or l.startswith("[") or l.startswith("Status:") or l.startswith("Format:") or l.startswith("---"): continue
+        if not l or l.startswith("[") or l.startswith("Status:") or l.startswith("Format:") or l.startswith("---") or l.startswith("Rule for") or l.startswith("Visual:"): continue
         out.append(l)
     return out
 

@@ -1,6 +1,12 @@
 // "World" explainer style: a sunlit, textured 3D setting with cut-away views inside it,
 // chunky outlined captions and dark orange-text label boxes. Frames are a pure function of t.
 import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 export const TL = window.__TIMELINE;
 export const W = 1080, H = 1920;
@@ -46,7 +52,7 @@ const skyMat = () => new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite
       gl_FragColor = vec4(c, 1.0);
 #include <colorspace_fragment>
     }` });
-const sky = new THREE.Mesh(new THREE.SphereGeometry(300, 32, 16), skyMat()); scene.add(sky);
+export const sky = new THREE.Mesh(new THREE.SphereGeometry(300, 32, 16), skyMat()); scene.add(sky);
 // image-based light from the same sky, so metal and glass reflect it
 { const pm = new THREE.PMREMGenerator(renderer); const sc = new THREE.Scene(); sc.add(new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), skyMat()));
   scene.environment = pm.fromScene(sc, 0.02).texture; scene.environmentIntensity = 0.75; pm.dispose(); }
@@ -111,7 +117,30 @@ function drawCaption(t) {
   capEl.style.opacity = 1; capEl.style.transform = `scale(${0.82 + 0.18 * k})`;
 }
 
+// ---------- optional post-processing (ambient occlusion, bloom, depth of field) ----------
+// Scenes opt in with usePost({...}); the approved lock video renders without it.
+let composer = null; export const post = {};
+export function usePost({ ao = true, aoRadius = 0.25, bloom = 0.3, bloomThreshold = 0.85, dof = true } = {}) {
+  const rw = Math.round(W * RS), rh = Math.round(H * RS);
+  const rt = new THREE.WebGLRenderTarget(rw, rh, { type: THREE.HalfFloatType, samples: 4 });
+  composer = new EffectComposer(renderer, rt); composer.setPixelRatio(1); composer.setSize(rw, rh);
+  composer.addPass(new RenderPass(scene, camera));
+  if (ao) { const g = new GTAOPass(scene, camera, rw, rh); g.output = GTAOPass.OUTPUT.Default; g.blendIntensity = 1.0;
+    g.updateGtaoMaterial({ radius: aoRadius, distanceExponent: 1.5, thickness: 1, scale: 1, samples: 12 }); g.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 12 });
+    composer.addPass(g); post.ao = g; }
+  if (bloom) { const b = new UnrealBloomPass(new THREE.Vector2(rw, rh), bloom, 0.5, bloomThreshold); composer.addPass(b); post.bloom = b; }
+  if (dof) { const d = new BokehPass(scene, camera, { focus: 3, aperture: 0, maxblur: 0.008 }); composer.addPass(d); post.dof = d; }
+  composer.addPass(new OutputPass());
+}
+// focus distance in world units; aperture ~ blur strength (0 = off)
+export function setFocus(dist, aperture = 0.002) { if (!post.dof) return; const u = post.dof.uniforms; u.focus.value = dist; u.aperture.value = aperture / Math.max(0.05, dist); post.dof.enabled = aperture > 0; }
+
+export function setVignette(k) { const v = document.getElementById('vig'); if (v) v.style.opacity = k; }
+
 export function run(update) {
-  window.renderFrame = (t) => { update(t); camera.updateMatrixWorld(); sky.position.copy(camera.position); drawCaption(t); renderer.render(scene, camera); };
+  window.renderFrame = (t) => { update(t);
+    if (TL.debugCam) { const d = TL.debugCam; camera.position.set(d[0], d[1], d[2]); camera.lookAt(d[3], d[4], d[5]); camera.fov = d[6] || 30; camera.near = 0.01; camera.far = 800; camera.updateProjectionMatrix(); if (post.dof) post.dof.enabled = false; }
+    camera.updateMatrixWorld(); sky.position.copy(camera.position); drawCaption(t);
+    if (composer) composer.render(); else renderer.render(scene, camera); };
   window.__ready = document.fonts.load('800 80px Montserrat').then(() => document.fonts.ready).then(() => true);
 }
