@@ -33,7 +33,7 @@ const chips = rbox(0.18, 0.04, 0.24, 0.03, mat({ color: '#f2c318', roughness: 0.
 // belt webbing: retractor at the pillar foot -> D-ring at the pillar top -> tongue (moves) -> buckle; lap part tongue -> floor anchor
 const RET_IN = V(-0.66, 0.45, 0.78), DRING = V(-0.66, 1.36, 0.76), BUCKLE = V(-0.15, 0.62, 0.12), ANCHOR = V(-0.45, 0.42, 0.8), PARK = V(-0.62, 0.95, 0.74);
 const webM = mat({ color: '#30343c', roughness: 0.9, emissive: '#0a0c10' });
-const segs = [0, 1, 2, 3].map(() => { const m = new THREE.Mesh(new THREE.BoxGeometry(1, 0.006, 0.048), webM); m.castShadow = true; inner.add(m); return m; });
+const segs = [0, 1, 2, 3, 4].map(() => { const m = new THREE.Mesh(new THREE.BoxGeometry(1, 0.006, 0.048), webM); m.castShadow = true; inner.add(m); return m; });
 const placeSeg = (m, a, b) => { const d = b.clone().sub(a); m.position.copy(a).add(b).multiplyScalar(0.5); m.scale.set(Math.max(0.001, d.length()), 1, 1); m.quaternion.setFromUnitVectors(V(1, 0, 0), d.normalize()); };
 const tongue = rbox(0.05, 0.08, 0.012, 0.006, mat({ color: '#c9ced4', metalness: 1, roughness: 0.25 }), 0, 0, 0, inner);
 const pullArrowM = mat({ color: '#FFA51F', emissive: '#ff8a00', emissiveIntensity: 0.6, transparent: true, opacity: 0 });
@@ -155,7 +155,10 @@ const update = (t) => {
   const slow = smooth(span(t, T.pull + 0.4, T.yank - 0.1)) * 0.35, yank = easeOut(span(t, T.yank, T.yank + 0.25)) * 0.12;
   tongueP.lerp(BUCKLE, slow + yank);
   if (t > T.lean - 0.4) tongueP = PARK.clone().lerp(V(-0.3, 0.75, 0.0), smooth(span(t, T.lean - 0.2, T.chips + 0.3)));
-  placeSeg(segs[0], RET_IN, DRING); placeSeg(segs[1], DRING, tongueP); placeSeg(segs[2], tongueP, ANCHOR); segs[3].visible = false;
+  // route around the seat: shoulder strap wraps the front of the backrest's outer edge, lap strap goes over the cushion edge
+  const pk = Math.min(1, tongueP.distanceTo(PARK) / 0.25);
+  const E = DRING.clone().lerp(tongueP, 0.5).lerp(V(-0.44, 1.18, 0.7), pk), Lp = tongueP.clone().lerp(ANCHOR, 0.5).lerp(V(-0.4, 0.62, 0.7), pk);
+  placeSeg(segs[0], RET_IN, DRING); placeSeg(segs[1], DRING, E); placeSeg(segs[2], E, tongueP); placeSeg(segs[3], tongueP, Lp); placeSeg(segs[4], Lp, ANCHOR);
   tongue.position.copy(tongueP); tongue.lookAt(car.localToWorld(DRING.clone()));
   const locked1 = t > T.yank + 0.25 && t < T.how + 1.1;
   pullArrow.position.copy(tongueP).add(V(0.05, 0.02, -0.05)); pullArrow.quaternion.setFromUnitVectors(V(0, 1, 0), BUCKLE.clone().sub(PARK).normalize());

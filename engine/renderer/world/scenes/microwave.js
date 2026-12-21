@@ -91,7 +91,7 @@ for (let i = 0; i < 9; i++) { const g = new THREE.Mesh(new THREE.IcosahedronGeom
 const steamM = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false });
 const steam = Array.from({ length: 8 }, (_, i) => { const s = new THREE.Mesh(new THREE.SphereGeometry(0.02 + 0.006 * (i % 3), 10, 8), steamM); turn.add(s); return s; });
 // spoon for the end
-const spoon = new THREE.Group(); scene.add(spoon); { const s = mat({ color: '#d7dce1', metalness: 1, roughness: 0.2 }); const h = cyl(0.004, 0.004, 0.2, s, 0, 0.1, 0, spoon); const b = new THREE.Mesh(new THREE.SphereGeometry(0.018, 16, 10), s); b.scale.set(1, 0.35, 1.4); spoon.add(b); } spoon.visible = false;
+const spoon = new THREE.Group(); scene.add(spoon); { const s = mat({ color: '#d7dce1', metalness: 1, roughness: 0.2 }); const h = cyl(0.004, 0.004, 0.16, s, 0, 0.08, 0, spoon); const b = new THREE.Mesh(new THREE.SphereGeometry(0.018, 16, 10), s); b.scale.set(1, 0.35, 1.4); spoon.add(b); } spoon.visible = false;
 
 // ---------------- waves bouncing in the cavity ----------------
 // each ray: a bounce path in the cavity, drawn as a wavy glowing ribbon with a travelling texture
@@ -238,7 +238,7 @@ const update = (t) => {
   steam.forEach((s, i) => { const u = (t * 0.4 + i / steam.length) % 1; s.position.set(Math.sin(i * 2.1) * 0.04, 0.06 + u * 0.2, Math.cos(i * 1.7) * 0.04); s.scale.setScalar(0.5 + u); });
   // door opens at the end; spoon stirs
   door.rotation.y = -1.7 * ease(span(t, T.stir - 0.6, T.stir + 0.2));
-  spoon.visible = t > T.stir - 0.2; { const a = t * 5; spoon.position.set(CX + Math.cos(a) * 0.035, 1.03, Math.sin(a) * 0.035 + 0.02); spoon.rotation.set(0.35 * Math.sin(a), 0, 0.35 * Math.cos(a)); }
+  spoon.visible = t > T.stir - 0.2; { const a = t * 5; spoon.position.set(CX + Math.cos(a) * 0.035, 1.02, Math.sin(a) * 0.035 + 0.02); spoon.rotation.set(0.8 + 0.12 * Math.sin(a), 0, 0.2 * Math.cos(a)); }
   // molecules: the field flips; lopsided molecules swing to follow; they warm up
   const fs = Math.sin((t - T.water) * Math.PI * 2 * 1.1) >= 0 ? 1 : -1, yk = smooth(span(t, T.yanks - 0.5, T.yanks));
   arrow.rotation.z = fs > 0 ? 0 : Math.PI; arrowM.opacity = 0.9 * yk;
