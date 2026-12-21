@@ -3,6 +3,7 @@
 // -> big single-flush cistern -> c.1980 Adelaide two-button cistern -> modern 4.5 L / 3 L -> globe (Australia lit, then the world) -> small button.
 import * as THREE from 'three';
 import { TL, scene, camera, canvasTex, rnd, mat, label, showLabel, run, cue, span, ease, easeOut, smooth, lerp, usePost, setFocus, setVignette, post, aimShadow } from '../base.js';
+import { makeEvo } from '../evo.js';
 import { V, box, cyl, rbox, TX, clouds, ground, camPath, gumTree } from '../kit.js';
 usePost({ ao: true, aoRadius: 0.12, bloom: 0.3, bloomThreshold: 2.0, dof: true });
 
@@ -93,26 +94,24 @@ const pins = CITIES.map(([la, lo], i) => { const m = new THREE.Mesh(new THREE.Sp
 const ausPins = AUSC.map(([la, lo], i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), ausPinM); m.position.copy(llToV(la, lo, 4.03)); gSph.add(m); m.userData.i = i; return m; });
 const AUS_DIR = llToV(-26, 134, 1); const AUS_ROTY = Math.atan2(-AUS_DIR.x, AUS_DIR.z);
 
-label('hole', 'Hole'); label('pipe', 'Pipe'); label('gas', 'Sewer gas'); label('sbend', 'S-bend'); label('cumming', 'Alexander Cumming'); label('seal', 'Water seal');
-label('cistern', 'Cistern'); label('l11', 'Up to 11 L'); label('two', 'Two buttons'); label('caroma', 'Caroma · Bruce Thompson'); label('full', 'Full flush'); label('half', 'Half flush');
-label('l45', '4.5 L'); label('l3', '3 L'); label('aus', 'Australian invention'); label('world', 'Used worldwide');
+label('gas', 'Sewer gas'); label('cumming', 'Alexander Cumming'); label('seal', 'Water seal');
+label('cistern', 'Cistern'); label('caroma', 'Caroma · Bruce Thompson'); label('full', 'Full flush'); label('half', 'Half flush');
 
-// ---------------- DOM: level banner + flaw ----------------
-const wrap = document.getElementById('wrap');
-const mk = (html, css) => { const d = document.createElement('div'); Object.assign(d.style, { position: 'absolute', fontFamily: 'Montserrat, sans-serif', opacity: 0, ...css }); d.innerHTML = html; wrap.insertBefore(d, document.getElementById('lines')); return d; };
-const banner = mk('<span id="lvl" style="display:inline-block;background:rgba(22,22,24,0.9);color:#FFA51F;font-weight:900;font-size:92px;letter-spacing:3px;padding:18px 44px 14px;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.35)">LEVEL 1</span><div id="sub" style="margin-top:14px"><span style="display:inline-block;background:#FFA51F;color:#161618;font-weight:900;font-size:44px;letter-spacing:2px;padding:8px 22px;border-radius:4px" id="subt"></span></div>',
-  { left: '0', right: '0', top: '200px', textAlign: 'center' });
-const flaw = mk('<span style="display:inline-block;background:rgba(22,22,24,0.92);border-left:12px solid #ff4a3d;color:#fff;font-weight:900;font-size:58px;letter-spacing:1px;padding:16px 34px 12px;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.4)"><span style="color:#ff4a3d">FLAW: </span><span id="flawt"></span></span>',
-  { left: '0', right: '0', top: '1380px', textAlign: 'center' });
 
 // ---------------- timing ----------------
-const T = { l1: cue('level', 0, 0.3), flaw1: cue('flaw', 0, 2.9), l2: cue('level', 1, 3.9), wash: cue('wash', 0, 4.8), pipe: cue('pipe', 0, 6.5), flaw2: cue('flaw', 1, 7.3), sewer: cue('sewer', 0, 8.4), back: cue('back', 0, 9.4),
-  l3: cue('level', 2, 10.1), cumming: cue('cumming', 0, 14.2), bends: cue('bends', 0, 14.4), water3: cue('water', 1, 16.4), seals: cue('seals', 0, 17.7), toilet: cue('toilet', 0, 19.7),
-  l4: cue('level', 3, 20.9), tank: cue('tank', 0, 22.3), flush4: cue('flush', 0, 23.3), eleven: cue('eleven', 0, 24.0), every: cue('every', 0, 24.9), little: cue('little', 0, 27.9),
-  l5: cue('level', 4, 28.6), caroma: cue('caroma', 0, 32.5), two: cue('two', 1, 35.6), big: cue('big', 1, 36.7), small: cue('small', 0, 38.2), half: cue('half', 0, 39.0),
-  l6: cue('level', 5, 39.7), four: cue('four', 1, 42.7), three: cue('three', 1, 44.6), aus: cue('australian', 0, 45.3), now: cue('now', 0, 47.5), so: cue('so', 0, 49.5), small2: cue('small', 1, 50.9), end: TL.duration };
-const LV = [[T.l1, 1, ''], [T.l2, 2, ''], [T.l3, 3, '1775'], [T.l4, 4, ''], [T.l5, 5, 'c. 1980 · ADELAIDE'], [T.l6, 6, 'THE POLISHED FIX']];
-const FLAWS = [[T.flaw1, T.l2 - 0.2, 'THE SMELL'], [T.flaw2, T.l3 - 0.2, 'SEWER GAS'], [T.every, T.l5 - 0.2, 'ONE BIG FLUSH']];
+const T = { l1: 0.3, flaw1: cue('stank', 0, 3.8), l2: cue('so', 0, 4.4), wash: cue('washed', 0, 5.1), pipe: cue('pipe', 0, 6.8), flaw2: cue('but', 0, 7.2), sewer: cue('sewer', 0, 8.3), back: cue('back', 0, 9.1),
+  l3: cue('in', 1, 10.0), cumming: cue('cumming', 0, 13.2), bends: cue('bent', 0, 13.7), water3: cue('water', 1, 15.6), seals: cue('seals', 0, 16.9), toilet: cue('toilet', 1, 18.9),
+  l4: cue('then', 0, 20.1), tank: cue('tank', 0, 21.0), flush4: cue('flush', 0, 21.7), eleven: cue('eleven', 0, 22.4), every: cue('every', 0, 23.5), little: cue('time', 0, 24.1),
+  l5: cue('so', 1, 25.1), caroma: cue('caroma', 0, 27.2), two: cue('two', 0, 30.1), big: cue('big', 1, 31.4), small: cue('small', 0, 33.0), half: cue('half', 0, 33.8),
+  l6: cue("today's", 0, 34.4), four: cue('four', 0, 35.8), three: cue('three', 0, 37.6), aus: cue('australian', 0, 38.4), now: cue('now', 0, 40.6), so: cue('so', 2, 42.6), small2: cue('small', 1, 43.9), end: TL.duration };
+const BW = (x, y, z) => { BG.updateMatrixWorld(); return BG.localToWorld(V(x, y, z)); };
+const evo = makeEvo({
+  eras: [[T.l3, T.l4 - 0.2, '1775'], [T.l5, T.l6 - 0.2, 'c. 1980 · ADELAIDE'], [T.l6, T.aus - 0.2, 'TODAY']],
+  keys: [[T.l1 + 0.4, T.l2 - 0.2, 'HOLE', () => HOLE.clone().add(V(0, 0.9, 0))], [T.pipe - 0.3, T.l3 - 0.2, 'PIPE', () => BW(0.5, -0.5, BOWL.z)],
+    [T.bends + 0.2, T.l4 - 0.2, 'S-BEND', () => BW(0.4, 0.05, BOWL.z)], [T.eleven, T.l5 - 0.2, '11 LITRES', () => BW(0, 1.5, -1.08)],
+    [T.two, T.l6 - 0.2, 'TWO BUTTONS', () => BW(0.02, 1.45, -1.08)], [T.four - 0.2, T.aus - 0.2, '4.5 L / 3 L', () => BW(0, 1.45, -1.08)],
+    [T.aus + 0.4, T.so - 0.2, 'AUSSIE', () => G.clone().add(V(0, 4.9, 0))]],
+  fades: [T.l2 - 0.2, T.aus - 0.2, T.so - 0.2] });
 const lvl = (t) => t < T.l2 - 0.2 ? 1 : t < T.l3 - 0.2 ? 2 : t < T.l4 - 0.2 ? 3 : t < T.l5 - 0.2 ? 4 : t < T.l6 - 0.2 ? 5 : 6;
 const C = 0.012;
 const Dp = (x, y, z) => D.clone().add(V(x, y, z)), Gp = (x, y, z) => G.clone().add(V(x, y, z));
@@ -128,13 +127,13 @@ const cam = camPath([
   { t: T.toilet - 0.2, pos: Dp(0.8, -0.1, 2.6), look: Dp(0.38, -0.4, -0.45) },
   { t: T.toilet + 0.5, pos: Dp(1.4, 0.7, 3.8), look: Dp(0.25, -0.1, -0.6) },
   { t: T.l4 - 0.2, pos: Dp(1.4, 0.8, 3.8), look: Dp(0.2, 0.0, -0.6) },
-  { t: T.l4 - 0.2 + C, pos: Dp(1.3, 1.2, 3.4), look: Dp(0.1, 0.65, -0.8), fov: 34, drift: 0.05 },
+  { t: T.l4 + 0.7, pos: Dp(1.3, 1.2, 3.4), look: Dp(0.1, 0.65, -0.8), fov: 34, drift: 0.05 },
   { t: T.l5 - 0.2, pos: Dp(1.1, 1.3, 3.2), look: Dp(0.05, 0.7, -0.8) },
-  { t: T.l5 - 0.2 + C, pos: Dp(0.6, 1.9, 0.9), look: Dp(0.0, 1.2, -1.05), fov: 34, drift: 0.04 },
+  { t: T.l5 + 0.7, pos: Dp(0.6, 1.9, 0.9), look: Dp(0.0, 1.2, -1.05), fov: 34, drift: 0.04 },
   { t: T.two + 0.5, pos: Dp(0.55, 1.85, 0.8), look: Dp(0.0, 1.22, -1.05) },
   { t: T.big - 0.1, pos: Dp(0.9, 1.3, 2.6), look: Dp(0.0, 0.85, -1.0) },
   { t: T.l6 - 0.2, pos: Dp(0.9, 1.3, 2.5), look: Dp(0.0, 0.9, -1.0) },
-  { t: T.l6 - 0.2 + C, pos: Dp(-0.9, 1.2, 2.3), look: Dp(0.0, 0.9, -1.0), fov: 34, drift: 0.05 },
+  { t: T.l6 + 0.7, pos: Dp(-0.9, 1.2, 2.3), look: Dp(0.0, 0.9, -1.0), fov: 34, drift: 0.05 },
   { t: T.aus - 0.2, pos: Dp(-0.8, 1.2, 2.2), look: Dp(0.0, 0.9, -1.0) },
   { t: T.aus - 0.2 + C, pos: Gp(0, 0, 11.5), look: Gp(0, 0, 0), fov: 38, drift: 0.04 },
   { t: T.now, pos: Gp(0, 0, 12.5), look: Gp(0, 0, 0), fov: 38 },
@@ -177,7 +176,7 @@ const update = (t) => {
   if (L === 6) lev = inG ? 1 : 1;
   if (t > T.so - 0.2) lev = 1 - 0.4 * drain(T.small2, 0, 0.7);
   water.scale.y = Math.max(0.02, lev); water.visible = waterM.opacity > 0.01;
-  halfLine.material.opacity = (L === 6 && !inG) ? smooth(span(t, T.four - 0.3, T.four)) : 0; halfLine.position.y = -0.24 + 0.44 * 0.6; halfLine.visible = halfLine.material.opacity > 0.01;
+  halfLine.material.opacity = (L === 6 && !inG && t < T.aus) ? smooth(span(t, T.four - 0.3, T.four)) : 0; halfLine.position.y = -0.24 + 0.44 * 0.6; halfLine.visible = halfLine.material.opacity > 0.01;
   const two = L >= 5 || t > T.so - 0.2; btnBig.visible = btnSmall.visible = cisOn > 0.01 && two;
   if (L === 4) { btnBig.visible = cisOn > 0.01; btnBig.position.x = 0; } else btnBig.position.x = -0.06;
   const press = (a) => Math.max(0, 1 - Math.abs(t - a - 0.1) / 0.18) * 0.014;
@@ -193,30 +192,15 @@ const update = (t) => {
   const cs = cam(t); camera.updateMatrixWorld();
   if (inD) aimShadow([D.x, D.y, D.z], 3); else aimShadow([0.5, 0, 0], 8);
   setFocus(cs.dist, inD || inG ? 0 : 0.0012); setVignette(inG ? 0.5 : 0.25); if (post.ao) post.ao.enabled = !inG && L !== 1; if (post.bloom) post.bloom.enabled = !inD;
-  // ---- DOM ----
-  const lv = LV.filter(([a]) => t >= a - 0.1).pop();
-  if (lv) { document.getElementById('lvl').textContent = 'LEVEL ' + lv[1]; const k = easeOut(span(t, lv[0] - 0.1, lv[0] + 0.15));
-    const st = document.getElementById('subt'); st.textContent = lv[2]; st.parentElement.style.display = lv[2] ? 'block' : 'none';
-    banner.style.opacity = k * (1 - span(t, T.aus - 0.4, T.aus - 0.1)); banner.style.transform = `scale(${0.7 + 0.3 * k})`; }
-  const f = FLAWS.find(([a, b]) => t >= a - 0.05 && t < b);
-  if (f) { document.getElementById('flawt').textContent = f[2]; const k = easeOut(span(t, f[0] - 0.05, f[0] + 0.15)); flaw.style.opacity = k * (1 - span(t, f[1] - 0.2, f[1])); flaw.style.transform = `scale(${0.8 + 0.2 * k})`; } else flaw.style.opacity = 0;
+  evo(t);
   const vis = (a, b, k = 0.25) => span(t, a, a + k) * (1 - span(t, b - k, b));
   const W = (x, y, z) => BG.localToWorld(V(x, y, z));
-  showLabel('hole', HOLE, [-200, 200], vis(1.4, T.l2 - 0.3));
-  showLabel('pipe', W(0, -0.6, BOWL.z), [-260, 120], vis(T.pipe - 0.2, T.flaw2 + 0.4));
   showLabel('gas', W(0, -1.0, BOWL.z), [260, -60], vis(T.sewer - 0.2, T.flaw2 + 0.9 > T.sewer ? T.l3 - 0.3 : T.l3 - 0.3));
   showLabel('cumming', W(0.3, -0.55, BOWL.z), [0, -420], vis(T.cumming - 0.6, T.bends + 0.6));
-  showLabel('sbend', W(0.6, -0.15, BOWL.z), [200, -300], vis(T.bends + 0.6, T.water3 - 0.1));
   showLabel('seal', W(0.22, -0.64, BOWL.z), [0, 300], vis(T.water3 + 0.2, T.l4 - 0.4));
   showLabel('cistern', W(0.36, 1.1, -1.08), [220, -240], vis(T.tank - 0.1, T.eleven - 0.1));
-  showLabel('l11', W(0.3, 0.8, -1.08), [240, 200], vis(T.eleven - 0.1, T.l5 - 0.4));
   showLabel('caroma', W(0, 1.28, -1.08), [0, 560], vis(T.caroma - 0.2, T.two - 0.2));
-  showLabel('two', W(0.02, 1.28, -1.08), [0, 560], vis(T.two - 0.1, T.big - 0.3));
   showLabel('full', W(-0.06, 1.28, -1.08), [-220, 280], vis(T.big - 0.1, T.small - 0.2));
   showLabel('half', W(0.1, 1.28, -1.08), [220, 280], vis(T.small - 0.1, T.l6 - 0.4));
-  showLabel('l45', W(-0.3, 1.1, -1.08), [-240, -160], vis(T.four - 0.2, T.aus - 0.4));
-  showLabel('l3', W(0.3, 0.98, -1.08), [240, 120], vis(T.three - 0.2, T.aus - 0.4));
-  showLabel('aus', G.clone().add(V(0.8, -1.2, 4)), [0, 380], vis(T.aus + 0.2, T.so - 0.3));
-  showLabel('world', G.clone().add(V(0, 4, 0)), [0, -260], vis(T.now + 0.4, T.so - 0.3));
 };
 run(update);

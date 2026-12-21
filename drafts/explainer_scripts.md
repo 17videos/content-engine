@@ -213,27 +213,28 @@ Fact check:
 
 ---
 
-## 9. EVOLUTION: How a gas lamp became Sydney's smart traffic lights (~170 words, ~58 s)
+## 9. EVOLUTION v2: How a gas lamp became Sydney's smart traffic lights (~165 words, ~55 s)
 
-[LEVEL 1 · 1868. London, outside Parliament: a tall signal post with arms and a gas lamp, a police officer working a handle. Label: GAS]
-Level one, London, eighteen sixty-eight: the first traffic signal. A gas lamp, worked by hand by a police officer.
-[It bursts into flame. FLAW: IT EXPLODED]
-A few weeks later, the gas leaked, and it exploded, injuring the officer.
-[LEVEL 2 · 1914. Cleveland street corner: an electric red and green light. Label: ELECTRIC]
-Level two, Cleveland, nineteen fourteen: electric red and green. No gas, no fire.
-[Green snaps to red; a car slams its brakes. FLAW: NO WARNING]
-The flaw: it switched with no warning.
-[LEVEL 3 · 1920. Detroit: a four-way tower with three colours. Label: AMBER]
-Level three, Detroit, nineteen twenty: police officer William Potts adds amber, so drivers know a change is coming.
-[LEVEL 4. A light on a fixed timer, an empty street, one car waiting at red. Label: TIMER. FLAW: IT'S BLIND]
-Level four: automatic timers. The flaw: they're blind. You sit at red on an empty street.
-[LEVEL 5 · 1960s. X-ray of the road: a loop of wire cut into the asphalt; a car rolls over it and its field wobbles. Label: LOOP]
-Level five: a loop of wire cut into the road. Your car's metal changes its magnetic field, so the light knows you're there.
-[Two neighbouring lights out of sync; a queue backs up. FLAW: EVERY LIGHT ALONE]
-The flaw: each light only knows about its own corner.
-[LEVEL 6 · 1970s · POLISHED. Aerial Sydney: every intersection linked by glowing lines to a computer; timings reshuffle as traffic flows. Label: SCATS]
-Level six, Sydney, the nineteen seventies. Engineers link every intersection to a computer. It counts the cars at each one and reshuffles the timing across the whole city.
-[Globe with lights popping on across the world. Label: 65,000+ INTERSECTIONS]
+Status: v2 APPROVED by owner 2026-12-21 (IteraExplains-style: era tag + keyword, no level banners or flaw cards).
+[1868 · LONDON. A gas lamp signal on a tall post; a police officer works a lever. Keyword: GAS]
+In eighteen sixty-eight, London's first traffic signal was a gas lamp, worked by hand by a police officer.
+[It bursts into flame; the officer is thrown back. Keyword: BOOM]
+Weeks later, it leaked, exploded, and injured him.
+[1914 · CLEVELAND. The post turns into an electric red-and-green box. Keyword: ELECTRIC]
+So Cleveland went electric: red and green, no flame.
+[Green snaps to red; a car skids. Keyword: NO WARNING]
+But it switched instantly, and drivers had to slam on their brakes.
+[1920 · DETROIT. A four-way tower rises in the intersection; the amber lamp lights. Keyword: AMBER]
+So in Detroit, police officer William Potts added amber: a warning that red is coming.
+[A timer dial on the light; one car waits at red on an empty street. Keyword: TIMER]
+Then came automatic timers. But timers are blind: you wait at red with nobody coming.
+[1960s. The road turns see-through: a loop of wire under the stop line; a car rolls over it and its field wobbles. Keyword: LOOP]
+So engineers cut a loop of wire into the road. Your car's metal changes its magnetic field, and the light knows you're there.
+[Aerial: two intersections out of sync, a queue backing up. Keyword: ALONE]
+But each light only knew its own corner.
+[1970s · SYDNEY. The camera rises over the city; every intersection links to one computer. Keyword: SCATS]
+So in Sydney, engineers linked every intersection to a computer that counts the cars and reshuffles the timing across the whole city.
+[Globe; lights pop on around the world. Keyword: 65,000+]
 Today, that Sydney system runs over sixty thousand intersections around the world.
 
 Fact check:
@@ -247,21 +248,22 @@ Fact check:
 
 ---
 
-## 10. EVOLUTION: How a hole in the ground became the dual-flush toilet (~160 words, ~55 s)
+## 10. EVOLUTION v2: How a hole in the ground became the dual-flush toilet (~150 words, ~52 s)
 
-[LEVEL 1. A hole in the ground behind a tiny shed. Label: HOLE. FLAW: THE SMELL]
-Level one: a hole in the ground. The flaw: the smell.
-[LEVEL 2. A bowl with a pipe straight down to the sewer; a green stink cloud rises back up the pipe. Label: PIPE. FLAW: SEWER GAS]
-Level two: wash it away with water, down a pipe. The flaw: the pipe brings the sewer smell straight back up.
-[LEVEL 3 · 1775. X-ray of the pipe bending into an S; water settles in the bend and blocks the cloud. Label: S-BEND]
-Level three, seventeen seventy-five. A watchmaker named Alexander Cumming bends the pipe into an S. Water sits in the bend and seals the smell out. Your toilet still has one.
-[LEVEL 4. A big cistern; a tiny job, a full tank gushes out. Label: CISTERN. FLAW: ONE BIG FLUSH]
-Level four: a tank of water and one big flush, up to eleven litres every single time, even when you only need a little.
-[LEVEL 5 · 1980. Adelaide: a cistern with two buttons, full and half. Label: TWO BUTTONS]
-Level five, Adelaide, around nineteen eighty. At a company called Caroma, engineer Bruce Thompson builds a cistern with two buttons. Big job, big flush. Small job, half.
-[LEVEL 6 · POLISHED. X-ray of a modern cistern: the half button releases only part of the tank. Labels: 4.5 L / 3 L]
-Level six: refine it. Today's versions use about four and a half litres, or just three.
-[Map of Australia lights up; then the world. Label: AUSTRALIAN INVENTION]
+Status: v2 APPROVED by owner 2026-12-21 (IteraExplains-style: era tag + keyword, no level banners or flaw cards).
+[Backyard: a hole behind a tiny shed; stink lines. Keyword: HOLE]
+At first, a toilet was just a hole in the ground. And it stank.
+[The hole becomes a bowl with a pipe straight down to the sewer; a green cloud climbs back up. Keyword: PIPE]
+So people washed it away with water, down a pipe. But the pipe let the sewer smell climb straight back up.
+[1775. The pipe bends into an S; water settles in the bend and blocks the cloud. Keyword: S-BEND]
+In seventeen seventy-five, a watchmaker named Alexander Cumming bent the pipe into an S. Water sits in the bend and seals the smell out. Your toilet still has one.
+[A big cistern appears; a tiny job, a full tank gushes out. Keyword: 11 LITRES]
+Then came the tank: one big flush, up to eleven litres, every single time.
+[c. 1980 · ADELAIDE. The cistern grows two buttons. Keyword: TWO BUTTONS]
+So around nineteen eighty, in Adelaide, Caroma engineer Bruce Thompson built a cistern with two buttons. Big job, big flush. Small job, half.
+[A modern slim cistern; the water levels are marked. Keyword: 4.5 L / 3 L]
+Today's versions use about four and a half litres, or just three.
+[A map of Australia lights up, then the world. Keyword: AUSSIE]
 Australian states made them standard, and now they're used around the world. So next time you pick the small button, that's Aussie engineering.
 
 Fact check:

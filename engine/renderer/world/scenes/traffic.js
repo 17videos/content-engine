@@ -3,6 +3,7 @@
 // -> 1920 Detroit tower with amber -> fixed timer (blind) -> 1960s inductive loop in the road (x-ray) -> 1970s SCATS city network -> the world.
 import * as THREE from 'three';
 import { TL, scene, camera, canvasTex, rnd, mat, label, showLabel, run, cue, span, ease, easeOut, smooth, lerp, usePost, setFocus, setVignette, post, aimShadow } from '../base.js';
+import { makeEvo } from '../evo.js';
 import { V, box, cyl, rbox, TX, clouds, ground, camPath, hatchback, gumTree, bush } from '../kit.js';
 usePost({ ao: true, aoRadius: 0.25, bloom: 0.35, bloomThreshold: 1.6, dof: true });
 
@@ -133,26 +134,24 @@ const pins = CITIES.map(([la, lo], i) => { const phi = (90 - la) * Math.PI / 180
   const p = V(-4.02 * Math.sin(phi) * Math.cos(th), 4.02 * Math.cos(phi), 4.02 * Math.sin(phi) * Math.sin(th)); const m = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), pinM); m.position.copy(p); globe.add(m); m.userData.i = i; return m; });
 { const l = new THREE.PointLight('#ffffff', 60, 40); l.position.copy(MW).add(V(4, 6, 14)); scene.add(l); }
 
-label('gas', 'Gas'); label('officer', 'Police officer'); label('elec', 'Electric'); label('amber', 'Amber'); label('potts', 'William Potts');
-label('timer', 'Timer'); label('empty', 'Nobody coming'); label('loop', 'Loop'); label('field', 'Magnetic field'); label('scats', 'SCATS'); label('world', '65,000+ intersections');
-
-// ---------------- DOM: level banner + flaw ----------------
-const wrap = document.getElementById('wrap');
-const mk = (html, css) => { const d = document.createElement('div'); Object.assign(d.style, { position: 'absolute', fontFamily: 'Montserrat, sans-serif', opacity: 0, ...css }); d.innerHTML = html; wrap.insertBefore(d, document.getElementById('lines')); return d; };
-const banner = mk('<span id="lvl" style="display:inline-block;background:rgba(22,22,24,0.9);color:#FFA51F;font-weight:900;font-size:92px;letter-spacing:3px;padding:18px 44px 14px;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.35)">LEVEL 1</span><div id="sub" style="margin-top:14px"><span style="display:inline-block;background:#FFA51F;color:#161618;font-weight:900;font-size:44px;letter-spacing:2px;padding:8px 22px;border-radius:4px" id="subt"></span></div>',
-  { left: '0', right: '0', top: '200px', textAlign: 'center' });
-const flaw = mk('<span style="display:inline-block;background:rgba(22,22,24,0.92);border-left:12px solid #ff4a3d;color:#fff;font-weight:900;font-size:58px;letter-spacing:1px;padding:16px 34px 12px;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.4)"><span style="color:#ff4a3d">FLAW: </span><span id="flawt"></span></span>',
-  { left: '0', right: '0', top: '1380px', textAlign: 'center' });
+label('officer', 'Police officer'); label('potts', 'William Potts');
+label('empty', 'Nobody coming'); label('field', 'Magnetic field'); 
 
 // ---------------- timing ----------------
-const T = { l1: cue('level', 0, 0.3), gas: cue('gas', 0, 4.7), worked: cue('worked', 0, 5.1), police: cue('police', 0, 6.2), leaked: cue('leaked', 0, 8.8), boom: cue('exploded', 0, 9.5),
-  l2: cue('level', 1, 11.9), elec: cue('electric', 0, 14.1), red: cue('red', 0, 14.7), green: cue('green', 0, 15.4), nogas: cue('no', 0, 16.1), flaw2: cue('flaw', 0, 18.2), sw: cue('switched', 0, 18.7),
-  l3: cue('level', 2, 20.0), potts: cue('potts', 0, 23.4), amber: cue('amber', 0, 24.1), change: cue('change', 0, 25.8),
-  l4: cue('level', 3, 27.4), timers: cue('timers', 0, 28.8), flaw4: cue('flaw', 1, 30.0), blind: cue('blind', 0, 30.8), red4: cue('red', 1, 31.7), empty: cue('empty', 0, 32.1),
-  l5: cue('level', 4, 33.0), loop: cue('loop', 0, 34.3), metal: cue('metal', 0, 36.7), field: cue('field', 0, 38.0), knows: cue('knows', 0, 38.9), flaw5: cue('flaw', 2, 40.8), corner: cue('corner', 0, 42.7),
-  l6: cue('level', 5, 43.5), eng: cue('engineers', 0, 46.4), link: cue('link', 0, 47.0), counts: cue('counts', 0, 49.6), resh: cue('reshuffles', 0, 51.0), today: cue('today', 0, 53.8), sixty: cue('sixty', 0, 55.6), end: TL.duration };
-const LV = [[T.l1, 1, '1868 · LONDON'], [T.l2, 2, '1914 · CLEVELAND'], [T.l3, 3, '1920 · DETROIT'], [T.l4, 4, ''], [T.l5, 5, '1960s'], [T.l6, 6, '1970s · SYDNEY']];
-const FLAWS = [[T.boom + 0.1, T.l2 - 0.2, 'IT EXPLODED'], [T.flaw2, T.l3 - 0.2, 'NO WARNING'], [T.flaw4, T.l5 - 0.2, "IT'S BLIND"], [T.flaw5, T.l6 - 0.2, 'EVERY LIGHT ALONE']];
+const T = { l1: 0.3, gas: cue('gas', 0, 3.6), worked: cue('worked', 0, 4.0), police: cue('police', 0, 5.5), leaked: cue('leaked', 0, 8.0), boom: cue('exploded', 0, 8.1),
+  l2: cue('so', 0, 10.1), elec: cue('electric', 0, 11.1), red: cue('red', 0, 11.6), green: cue('green', 0, 12.2), nogas: cue('no', 0, 12.5), flaw2: cue('but', 0, 13.6), sw: cue('switched', 0, 14.1),
+  l3: cue('so', 1, 17.4), potts: cue('potts', 0, 19.6), amber: cue('amber', 0, 20.2), change: cue('red', 1, 21.3),
+  l4: cue('then', 0, 23.0), timers: cue('timers', 0, 24.1), flaw4: cue('but', 1, 24.8), blind: cue('blind', 0, 25.6), red4: cue('red', 2, 26.7), empty: cue('nobody', 0, 27.1),
+  l5: cue('so', 2, 28.4), loop: cue('loop', 0, 29.7), metal: cue('metal', 0, 31.9), field: cue('field', 0, 33.2), knows: cue('knows', 0, 34.2), flaw5: cue('but', 2, 35.6), corner: cue('corner', 0, 37.1),
+  l6: cue('so', 3, 37.9), eng: cue('engineers', 1, 38.9), link: cue('linked', 0, 39.4), counts: cue('counts', 0, 41.6), resh: cue('reshuffles', 0, 42.8), today: cue('today', 0, 46.1), sixty: cue('sixty', 0, 47.9), end: TL.duration };
+const evo = makeEvo({
+  eras: [[T.l1, T.l2 - 0.2, '1868 · LONDON'], [T.l2, T.l3 - 0.2, '1914 · CLEVELAND'], [T.l3, T.l4 - 0.2, '1920 · DETROIT'], [T.l5, T.l6 - 0.2, '1960s'], [T.l6, T.today - 0.2, '1970s · SYDNEY']],
+  keys: [[T.gas, T.boom - 0.05, 'GAS', () => SIG.clone().add(V(0, 6.9, 0))], [T.boom, T.l2 - 0.2, 'BOOM', () => fire.position.clone().add(V(0, 0.8, 0))],
+    [T.elec, T.flaw2, 'ELECTRIC', () => SIG.clone().add(V(0.3, 4.7, 0))], [T.sw, T.l3 - 0.2, 'NO WARNING', () => carA.group.position.clone().add(V(0, 2.0, 0))],
+    [T.amber, T.l4 - 0.2, 'AMBER', () => V(0, 5.3, 0)], [T.timers, T.l5 - 0.2, 'TIMER', () => dial.position.clone().add(V(0, 0.8, 0))],
+    [T.loop, T.flaw5, 'LOOP', () => LOOP.clone().add(V(0, 1.4, 0))], [T.flaw5 + 0.3, T.l6 - 0.2, 'ALONE', () => V(30 - 6 - 2 * 4.6, 2.5, -1.75)],
+    [T.link, T.today - 0.2, 'SCATS', () => MWp(0, 1.4, 0.6)], [T.sixty - 0.3, T.end + 1, '65,000+', () => MWp(0, -5.0, 0)]],
+  fades: [T.l6 - 0.2] });
 const lvl = (t) => t < T.l2 - 0.2 ? 1 : t < T.l3 - 0.2 ? 2 : t < T.l4 - 0.2 ? 3 : t < T.l5 - 0.2 ? 4 : t < T.l6 - 0.2 ? 5 : 6;
 
 // car motion: cruise in, ease to a stop at xs (front bumper ~2 m ahead of the group origin)
@@ -170,20 +169,20 @@ const cam = camPath([
   { t: T.leaked - 0.3, ...SW(-1.7, 2.2, 2.4, -3.9, 2.0, -3.9) },
   { t: T.leaked + 0.1, ...SW(0.5, 3.0, 9.5, -4.4, 4.2, -4.4), drift: 0.08 },
   { t: T.l2 - 0.2, ...SW(0.2, 3.0, 9.8, -4.4, 4.0, -4.4) },
-  { t: T.l2 - 0.2 + C, ...SW(-0.8, 2.6, 6.5, -4.6, 3.4, -4.4), drift: 0.06 },
+  { t: T.l2 + 0.6, ...SW(-0.8, 2.6, 6.5, -4.6, 3.4, -4.4), drift: 0.06 },
   { t: T.green + 0.3, ...SW(-1.0, 2.4, 6.8, -4.6, 3.0, -4.4) },
   { t: T.green + 1.0, ...SW(2.0, 2.4, 9.5, -6.0, 1.8, -3.0) },
   { t: T.l3 - 0.2, ...SW(2.2, 2.2, 9.0, -5.5, 1.4, -2.5) },
-  { t: T.l3 - 0.2 + C, ...SW(4.5, 3.2, 9.0, 0, 4.4, 0), drift: 0.06 },
+  { t: T.l3 + 0.6, ...SW(4.5, 3.2, 9.0, 0, 4.4, 0), drift: 0.06 },
   { t: T.potts - 0.5, ...SW(3.6, 6.0, 5.6, 0, 6.0, 0) },
   { t: T.potts + 0.3, ...SW(3.2, 6.4, 4.4, 0, 6.2, 0) },
   { t: T.amber - 0.3, ...SW(3.2, 3.8, 7.5, -1.5, 3.5, -1) },
   { t: T.l4 - 0.2, ...SW(3.0, 3.0, 10.5, -4.5, 2.2, -2.5) },
-  { t: T.l4 - 0.2 + C, ...SW(-11.5, 2.4, 3.2, -4.2, 2.2, -3.4), drift: 0.06 },
+  { t: T.l4 + 1.0, ...SW(-11.5, 2.4, 3.2, -4.2, 2.2, -3.4), drift: 0.06 },
   { t: T.flaw4 - 0.2, ...SW(-11.0, 2.4, 3.4, -4.2, 2.2, -3.4) },
   { t: T.blind + 0.1, ...SW(-9.0, 7.0, 11.0, 1.0, 0.5, -1.0) },
   { t: T.l5 - 0.2, ...SW(-8.8, 7.2, 11.2, 1.0, 0.5, -1.0) },
-  { t: T.l5 - 0.2 + C, ...SW(-6.5, 4.4, 5.0, -6.5, 0.0, -1.75), drift: 0.05 },
+  { t: T.l5 + 0.6, ...SW(-6.5, 4.4, 5.0, -6.5, 0.0, -1.75), drift: 0.05 },
   { t: T.field - 0.6, ...SW(-6.0, 3.2, 3.4, -6.5, 0.2, -1.75) },
   { t: T.knows + 0.3, ...SW(-5.0, 3.0, 4.5, -5.0, 2.0, -3.0) },
   { t: T.flaw5 - 0.4, ...SW(-4.0, 4.0, 7.0, 0, 1.6, -2.5) },
@@ -199,6 +198,8 @@ const cam = camPath([
 
 const update = (t) => {
   const L = lvl(t), inMap = L === 6;
+  const pop = (g, t0) => { const k = easeOut(span(t, t0, t0 + 0.45)); g.scale.set(1, Math.max(0.001, k), 1); };
+  pop(L2, T.l2 - 0.2); pop(L3, T.l3 - 0.2); pop(L4, T.l4 - 0.2);
   L1.visible = cop1.visible = L === 1; L2.visible = L === 2; L3.visible = L === 3; L4.visible = L === 4 || L === 5; L4b.visible = L === 5;
   // ---- L1 gas semaphore ----
   const boomK = span(t, T.boom - 0.05, T.boom + 1.4);
@@ -260,24 +261,11 @@ const update = (t) => {
   const cs = cam(t); camera.updateMatrixWorld();
   if (!inMap) aimShadow([camera.position.x * 0.3 + cs.look.x * 0.7, 0, cs.look.z * 0.7], 14);
   setFocus(cs.dist, inMap ? 0 : 0.0008); setVignette(inMap ? 0.5 : 0.25); if (post.ao) post.ao.enabled = !inMap; if (post.bloom) post.bloom.enabled = true;
-  // ---- DOM ----
-  const lv = LV.filter(([a]) => t >= a - 0.1).pop();
-  if (lv) { document.getElementById('lvl').textContent = 'LEVEL ' + lv[1]; const k = easeOut(span(t, lv[0] - 0.1, lv[0] + 0.15));
-    const st = document.getElementById('subt'); st.textContent = lv[2]; st.parentElement.style.display = lv[2] ? 'block' : 'none';
-    banner.style.opacity = k * (1 - span(t, T.today - 0.4, T.today - 0.1)); banner.style.transform = `scale(${0.7 + 0.3 * k})`; }
-  const fl = FLAWS.find(([a, b]) => t >= a - 0.05 && t < b);
-  if (fl) { document.getElementById('flawt').textContent = fl[2]; const k = easeOut(span(t, fl[0] - 0.05, fl[0] + 0.15)); flaw.style.opacity = k * (1 - span(t, fl[1] - 0.2, fl[1])); flaw.style.transform = `scale(${0.8 + 0.2 * k})`; } else flaw.style.opacity = 0;
+  evo(t);
   const vis = (a, b, f = 0.25) => span(t, a, a + f) * (1 - span(t, b - f, b));
-  showLabel('gas', SIG.clone().add(V(0.25, 6.25, 0)), [260, 200], vis(T.gas - 0.1, T.police - 0.4));
   showLabel('officer', cop1.position.clone().add(V(0, 1.9, 0)), [-200, -260], vis(T.police, T.leaked - 0.3));
-  showLabel('elec', SIG.clone().add(V(0.3, 3.9, 0)), [260, -160], vis(T.elec - 0.1, T.green + 0.4));
   showLabel('potts', V(0, 6.6, 0), [-240, -200], vis(T.potts - 0.2, T.amber - 0.3));
-  showLabel('amber', V(0.57, 4.25, 0), [-280, 160], vis(T.amber - 0.1, T.l4 - 0.4));
-  showLabel('timer', dial.position, [-260, -160], vis(T.timers - 0.1, T.blind));
   showLabel('empty', V(0, 0.1, 6), [0, -200], vis(T.blind + 0.2, T.l5 - 0.4));
-  showLabel('loop', LOOP.clone().add(V(1.3, 0.05, 1)), [200, 260], vis(T.loop - 0.1, T.metal - 0.2));
   showLabel('field', LOOP.clone().add(V(0, 1.0, 0)), [-220, -260], vis(T.field - 0.6, T.knows + 0.2));
-  showLabel('scats', MWp(0, 0.5, 0.6), [0, -340], vis(T.link + 0.2, T.counts - 0.2));
-  showLabel('world', MWp(0, 4.2, 0), [0, -240], vis(T.sixty - 0.2, T.end + 1));
 };
 run(update);
