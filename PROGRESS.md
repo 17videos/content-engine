@@ -189,3 +189,8 @@ Nothing is scheduled until the owner approves each video.
 - The study behind it (OverseerOS, 16,815 Shorts): days with one Short had the highest median views per Short (~28.5k), versus ~19.7k for two, ~25.4k for three and ~18.3k for four or more. Correlation, not cause; YouTube sets no daily limit.
 - What we do: keep one polished Short per day at 18:00 AEDT. Only test two a day once the backlog allows, and compare views per Short in Buffer analytics before changing.
 - Source: https://www.overseeros.com/blog/how-many-youtube-shorts-per-day
+
+## 2026-12-21 — Batch scheduled (owner: "approve everything")
+- SCHEDULED in Buffer, all 3 channels, 18:00 AEDT, one a day: wounds 27 Dec, tanning 28 Dec, microwave 29 Dec, seatbelt 30 Dec, tap card 31 Dec, traffic lights 1 Jan, toilet 2 Jan (21 posts).
+- Queue now runs to 2 Jan, with 10 scheduled posts per channel, which is the free-plan limit. New posts can go in once some of these publish.
+- Buffer asset ids: wounds 6b29a38e85bf86588155eacf, tan 6b29a38eb6c0f3aa62ee72ee, microwave 6b29a38e7bc81f01d113a95e, seatbelt 6b29a38f2c2725a38c571684, tapcard 6b29a38f7bc81f01d113a95f, traffic 6b29a38f7bc81f01d113a960, toilet 6b29a3906752b10e69b1d967.
