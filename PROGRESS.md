@@ -144,3 +144,9 @@
 - Brand: **See Inside It** (YouTube handle @SeeInsideIt was free on 20 Dec 2026). All 4 approved explainers (14-17) belong to it.
 - Logo and YouTube banner: brand/see-inside-it-logo.png, brand/see-inside-it-banner.png (Montserrat, OFL).
 - Next: owner creates YouTube / Instagram / TikTok accounts on the business Google account; then the private-upload flow.
+
+## 2026-12-21 — Buffer connected (automated posting)
+- Buffer org "My organization" (free plan: 3 channels, 10 scheduled posts/channel). Channels: YouTube "See Inside It", Instagram see.inside.it (business), TikTok see.inside.it — all connected.
+- uploads.buffer.com added to the content-engine environment allowlist (owner approved).
+- Approved videos uploaded to Buffer as assets (status ready, 1080x1920): lock 6b2878b93bc763acbf48ef9c, cockatoo 6b2878ec7d05501a253ced91, gps 6b2878ec3bc763acbf48efba, pump 6b2878eccbd811272168b4f1.
+- Nothing scheduled yet — awaiting owner confirmation of dates/times.
