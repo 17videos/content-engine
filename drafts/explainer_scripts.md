@@ -270,3 +270,63 @@ Fact check:
 - Old single-flush cisterns ~11 L (some up to 12 L or more): [Hunter Water](https://www.hunterwater.com.au/documents/assets/src/uploads/documents/Fact-Sheets/Saving-Water/Saving-Water-in-Business/Fact-Sheet-Amenities.pdf), [Water Corporation WA](https://www.watercorporation.com.au/Help-and-advice/Waterwise/Bathroom/Why-you-dont-want-a-leaky-toilet), [Tweed Shire](https://www.tweed.nsw.gov.au/property-rates/water-wastewater/water-savings-restrictions/daily-water-use). Script says "up to eleven litres".
 - Bruce Thompson of Caroma (South Australia), two-button dual flush around 1980; Caroma launched it 1981 (some say 1982); 6/3 L in 1993-94; today 4.5/3 L: [State Library of SA](https://www.samemory.sa.gov.au/site/page.cfm?u=318), [DAAO: Bruce Thompson](https://daao.library.unsw.edu.au/bio/bruce-thompson/biography/), [Wikipedia: Dual flush toilet](https://en.wikipedia.org/wiki/Dual_flush_toilet), [Wikipedia: Caroma](https://en.wikipedia.org/wiki/Caroma). The script says "around nineteen eighty".
 - "Australian states made them standard": all states except NSW legislated dual flush in new buildings (State Library of SA). Worded as "states", not "Australia", to match. "Used around the world": dual flush is sold internationally (Wikipedia: Dual flush toilet).
+
+---
+
+## 11. How a cut heals itself (~150 words, ~50 s)
+
+Status: v1 draft for owner review.
+[Sunny kitchen: a knife slips while slicing tomatoes; a small cut on a fingertip. Label: CUT]
+You slice your finger. Within seconds, your body starts a repair job.
+[Zoom inside the cut: torn blood vessel; tiny discs rush in and stick to the edges. Label: PLATELETS]
+Tiny cells called platelets rush to the gap and stick together, like a plug.
+[Sticky threads shoot across the gap, trapping red blood cells in a net; it hardens on top. Label: FIBRIN, then SCAB]
+They release a protein that spins sticky threads, trapping blood into a clot. That clot dries into a scab: a temporary roof.
+[White blood cells crawl in and gobble bacteria; the area glows red and swells. Label: WHITE BLOOD CELLS]
+Underneath, white blood cells hunt down germs and clear the mess. That's why it goes red and puffy.
+[Builder cells lay down ropes of collagen; new tiny blood vessels sprout into it. Label: COLLAGEN]
+Next, builder cells weave collagen, like scaffolding, and new blood vessels grow into it.
+[Skin cells slide in from both edges, under the scab, until they meet; the scab pops off. Label: NEW SKIN]
+New skin cells crawl in from the edges, under the scab, until they meet in the middle. Then the scab falls off.
+[Months pass on a calendar; the scar fades. Label: SCAR: ABOUT 80% STRENGTH]
+The patch keeps getting rebuilt for months, but a scar is only about eighty percent as strong as the skin it replaced.
+[A finger goes to pick the scab; the construction crew underneath looks up]
+So picking your scab? You're ripping the roof off a building site.
+
+Fact check:
+- People: a hand only (kitchen accident), per the owner's "people where needed" ruling.
+- Phases (haemostasis, inflammation, proliferation, remodelling); platelets plug, fibrin mesh, white blood cells clear germs and debris, fibroblasts lay collagen, new vessels form, remodelling can last up to 12 months: [StatPearls: Physiology, Wound Healing](https://www.ncbi.nlm.nih.gov/books/NBK535406/), [StatPearls: Wound Healing Phases](https://www.ncbi.nlm.nih.gov/books/NBK470443/)
+- Scab = dried clot of platelets, fibrin, red and white blood cells; protects the tissue underneath; picking it removes new tissue: [Cleveland Clinic: Scab](https://my.clevelandclinic.org/health/body/scab)
+- Skin cells grow in under the scab; scar tissue only about 80% as strong as the original skin: [Johns Hopkins: How Wounds Heal](https://www.hopkinsmedicine.org/health/treatment-tests-and-therapies/how-wounds-heal), [Cedars-Sinai: How Wounds Heal](https://www.cedars-sinai.org/health-topics/how-wounds-heal)
+
+---
+
+## 12. How sunlight makes your skin tan (~140 words, ~48 s)
+
+Status: v1 draft for owner review. Framing: a tan is a damage response (Cancer Council Australia's position); the video must not read as promoting tanning.
+[Sunny Australian beach; a person on a towel; UV drawn as arrows hitting their shoulder. Label: UV]
+A tan isn't your skin getting healthier. It's your skin putting up an emergency shield.
+[Zoom into the skin: a cell's DNA ladder; a UV arrow hits it and a rung snaps. Label: DNA DAMAGE]
+Sunlight carries ultraviolet, or UV. It gets into your skin cells and damages their DNA.
+[A guard protein spots the broken rung and sends out a signal. Label: P53]
+A guard protein called p53 spots the damage, and the cell sends out an alarm.
+[Deeper down, a cell with long arms picks up the signal and fills with dark grains. Label: MELANOCYTE]
+Deeper down, pigment cells called melanocytes pick up that alarm and start making melanin, a dark pigment.
+[The arms pass packets of pigment up into the skin cells around them. Label: MELANIN]
+They pass packets of it up their arms into the skin cells above.
+[In each cell the packets gather over the nucleus like an umbrella. Label: UMBRELLA]
+Inside each cell, the melanin gathers over the nucleus, like an umbrella over the DNA.
+[Calendar flips forward; the shoulder darkens. Label: DAYS LATER]
+That takes time, which is why a tan shows up days after the sun, not straight away.
+[The umbrella leaks: UV arrows still slip through. Label: WEAK SHIELD]
+But it's a leaky umbrella, far weaker than sunscreen.
+[Same person, now in a hat and shade, sunscreen on. Label: NO SAFE TAN]
+So a tan is really your skin's damage report. That's why Cancer Council says there's no such thing as a safe tan.
+
+Fact check:
+- People: one beachgoer (needed to show skin and the sun).
+- UV damages DNA in skin cells (keratinocytes); p53 switches on POMC, whose product alpha-MSH signals melanocytes (MC1R) to make melanin; mice lacking keratinocyte p53 did not tan: [Cui et al. 2007, Cell (PubMed)](https://pubmed.ncbi.nlm.nih.gov/17350568/), [Harvard Medical School news](https://hms.harvard.edu/news/famous-factor-triggers-tanning-response), [Scientific American](https://www.scientificamerican.com/article/protein-p53-fixes-dna-damage-promotes-tanning/)
+- Melanin is transferred from melanocytes to keratinocytes and forms a cap over the nucleus, thought to shield DNA: [PMC review](https://pmc.ncbi.nlm.nih.gov/articles/PMC5132026)
+- Delayed tan appears roughly 1 to 5 days after exposure (sources vary), so the script says "days after", not a number: [Technology Networks (Tel Aviv University study)](https://www.technologynetworks.com/proteomics/news/why-does-your-tan-appear-after-youve-left-the-beach-377170), [PMC review](https://pmc.ncbi.nlm.nih.gov/articles/PMC4333058)
+- Tan protection is modest (estimates around SPF 2 to 4, UVA tans below 1.5), so the script says "far weaker than sunscreen" and gives no number.
+- "No such thing as a safe tan"; any UV tanning causes skin damage: [Cancer Council Australia: Tanning](https://www.cancer.org.au/about-us/policy-and-advocacy/prevention/uv-radiation/related-resources/tanning), [Better Health Victoria](https://www.betterhealth.vic.gov.au/health/ConditionsAndTreatments/skin-cancer-tanning)
