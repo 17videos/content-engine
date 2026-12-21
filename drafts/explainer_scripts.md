@@ -186,7 +186,7 @@ No battery. Powered by the thing it's paying.
 Fact check:
 - Contactless cards (ISO/IEC 14443) have no battery, are powered by the reader's 13.56 MHz field through a coil antenna, range up to ~10 cm: [Wikipedia: ISO/IEC 14443](https://en.wikipedia.org/wiki/ISO/IEC_14443), [Wikipedia: ISO/IEC 15693](https://en.wikipedia.org/wiki/ISO/IEC_15693), [Gummeson et al. arXiv 2302.08992](https://arxiv.org/pdf/2302.08992)
 - Card replies by load modulation (changing how much it draws from the field): [Wikipedia: Near-field communication](https://en.wikipedia.org/wiki/Near-field_communication)
-- One-time code: EMV cards generate an application cryptogram for each transaction: [Wikipedia: EMV](https://en.wikipedia.org/wiki/EMV). TO VERIFY before production (read the EMV page directly).
+- One-time code: EMV cards generate an application cryptogram per transaction from a transaction counter plus a terminal-supplied unpredictable number, so a recorded code can't be reused: [Wikipedia: EMV](https://en.wikipedia.org/wiki/EMV), counter-based replay protection described in [US11763287](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/11763287). VERIFIED (21 Dec).
 
 ---
 
@@ -215,10 +215,8 @@ Fact check:
 
 ## 9. EVOLUTION: How a gas lamp became Sydney's smart traffic lights (~170 words, ~58 s)
 
-People: one Victorian police officer (L1) and a Detroit officer (L3), per the owner's "people where needed" ruling.
-
 [LEVEL 1 · 1868. London, outside Parliament: a tall signal post with arms and a gas lamp, a police officer working a handle. Label: GAS]
-Level one, London, eighteen sixty-eight. The first traffic signal: arms by day, a gas lamp by night, worked by hand by a police officer.
+Level one, London, eighteen sixty-eight: the first traffic signal. A gas lamp, worked by hand by a police officer.
 [It bursts into flame. FLAW: IT EXPLODED]
 A few weeks later, the gas leaked, and it exploded, injuring the officer.
 [LEVEL 2 · 1914. Cleveland street corner: an electric red and green light. Label: ELECTRIC]
@@ -226,19 +224,20 @@ Level two, Cleveland, nineteen fourteen: electric red and green. No gas, no fire
 [Green snaps to red; a car slams its brakes. FLAW: NO WARNING]
 The flaw: it switched with no warning.
 [LEVEL 3 · 1920. Detroit: a four-way tower with three colours. Label: AMBER]
-Level three, Detroit, nineteen twenty: police officer William Potts adds a third colour, amber. Now drivers know a change is coming.
+Level three, Detroit, nineteen twenty: police officer William Potts adds amber, so drivers know a change is coming.
 [LEVEL 4. A light on a fixed timer, an empty street, one car waiting at red. Label: TIMER. FLAW: IT'S BLIND]
-Level four: automatic timers, no officer needed. The flaw: they're blind. You sit at red on an empty street.
+Level four: automatic timers. The flaw: they're blind. You sit at red on an empty street.
 [LEVEL 5 · 1960s. X-ray of the road: a loop of wire cut into the asphalt; a car rolls over it and its field wobbles. Label: LOOP]
 Level five: a loop of wire cut into the road. Your car's metal changes its magnetic field, so the light knows you're there.
 [Two neighbouring lights out of sync; a queue backs up. FLAW: EVERY LIGHT ALONE]
 The flaw: each light only knows about its own corner.
 [LEVEL 6 · 1970s · POLISHED. Aerial Sydney: every intersection linked by glowing lines to a computer; timings reshuffle as traffic flows. Label: SCATS]
-Level six, Sydney, the nineteen seventies. Engineers link every intersection to a computer. It counts the cars at each one and reshuffles the timing across the whole city, all day long.
+Level six, Sydney, the nineteen seventies. Engineers link every intersection to a computer. It counts the cars at each one and reshuffles the timing across the whole city.
 [Globe with lights popping on across the world. Label: 65,000+ INTERSECTIONS]
 Today, that Sydney system runs over sixty thousand intersections around the world.
 
 Fact check:
+- People: a Victorian-era London police officer (L1) and a Detroit officer (L3), per the owner's "people where needed" ruling.
 - London, Dec 1868, gas-lit semaphore outside the Houses of Parliament, worked by police; exploded Jan 1869 from a gas leak, injuring the officer: [Wikipedia: History of traffic lights](https://en.wikipedia.org/wiki/History_of_traffic_lights), [Smithsonian](https://www.smithsonianmag.com/innovation/brief-history-stoplight-180968734/), [Live Science](https://www.livescience.com/57231-who-invented-the-traffic-light.html)
 - Cleveland electric red/green signal, 5 Aug 1914 (Euclid Ave & 105th St): same sources. Not claimed: who invented it (disputed between Hoge and Wire).
 - William Potts, Detroit police officer, four-way three-colour tower, Oct 1920: [Wikipedia: William Potts](https://en.wikipedia.org/wiki/William_Potts_(inventor)). Some sources say he devised amber in 1917; the script dates the tower (1920), which all sources agree on.
@@ -263,11 +262,11 @@ Level five, Adelaide, around nineteen eighty. At a company called Caroma, engine
 [LEVEL 6 · POLISHED. X-ray of a modern cistern: the half button releases only part of the tank. Labels: 4.5 L / 3 L]
 Level six: refine it. Today's versions use about four and a half litres, or just three.
 [Map of Australia lights up; then the world. Label: AUSTRALIAN INVENTION]
-Australia made them standard, and now they're everywhere. So next time you pick the small button, that's Aussie engineering.
+Australian states made them standard, and now they're used around the world. So next time you pick the small button, that's Aussie engineering.
 
 Fact check:
 - Alexander Cumming, watchmaker, 1775 first UK patent for a flushing water closet with the S-shaped trap that keeps water in the pipe to block sewer gas; modern toilets still use a trap: [UK National Archives](https://www.nationalarchives.gov.uk/explore-the-collection/explore-by-topic/business-finance-and-innovation/toilet-design/), [Science Museum blog](https://blog.sciencemuseum.org.uk/a-flushing-story/), [Wikipedia: Alexander Cumming](https://en.wikipedia.org/wiki/Alexander_Cumming)
 - Levels 1-2 have no era tag (no single verified date). Not claimed: Harington's 1596 design details (sources disagree).
 - Old single-flush cisterns ~11 L (some up to 12 L or more): [Hunter Water](https://www.hunterwater.com.au/documents/assets/src/uploads/documents/Fact-Sheets/Saving-Water/Saving-Water-in-Business/Fact-Sheet-Amenities.pdf), [Water Corporation WA](https://www.watercorporation.com.au/Help-and-advice/Waterwise/Bathroom/Why-you-dont-want-a-leaky-toilet), [Tweed Shire](https://www.tweed.nsw.gov.au/property-rates/water-wastewater/water-savings-restrictions/daily-water-use). Script says "up to eleven litres".
 - Bruce Thompson of Caroma (South Australia), two-button dual flush around 1980; Caroma launched it 1981 (some say 1982); 6/3 L in 1993-94; today 4.5/3 L: [State Library of SA](https://www.samemory.sa.gov.au/site/page.cfm?u=318), [DAAO: Bruce Thompson](https://daao.library.unsw.edu.au/bio/bruce-thompson/biography/), [Wikipedia: Dual flush toilet](https://en.wikipedia.org/wiki/Dual_flush_toilet), [Wikipedia: Caroma](https://en.wikipedia.org/wiki/Caroma). The script says "around nineteen eighty".
-- "Australia made them standard": all states except NSW legislated dual flush in new buildings (State Library of SA). TO VERIFY: soften to "Australian states made them standard" if needed. "Now they're everywhere" is a loose claim: consider "now they're used around the world".
+- "Australian states made them standard": all states except NSW legislated dual flush in new buildings (State Library of SA). Worded as "states", not "Australia", to match. "Used around the world": dual flush is sold internationally (Wikipedia: Dual flush toilet).
