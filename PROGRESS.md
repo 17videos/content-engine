@@ -155,3 +155,9 @@
   - Instagram https://www.instagram.com/reel/DhMP8UhBBbE/
   - TikTok https://tiktok.com/@see.inside.it/video/7721556004638313748
 - SCHEDULED in Buffer (all 3 channels, 18:00 AEDT): cockatoo 24 Dec, GPS 25 Dec, pump 26 Dec. Editable/deletable in Buffer until they go out.
+
+## Posting queue order (owner instruction 2026-12-21)
+1. Wounds (script 11), once produced and approved
+2. Tanning (script 12), once produced and approved
+3. Batch 2 (microwave, seatbelt, tap card, ANC, traffic lights, toilet), after owner approval
+Nothing is scheduled until the owner approves each video.
