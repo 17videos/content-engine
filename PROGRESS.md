@@ -177,3 +177,10 @@ Nothing is scheduled until the owner approves each video.
 - Toilet: green balls replaced by soft volumetric gas (new engine/renderer/world/fx.js, Points-based so AO can't turn it into boxes), buzzing flies, backyard + bathroom detail, globe with real coastlines.
 - Traffic: TIMER black box fixed (the sprite dial was hit by the AO pass; now a physical countdown timer on the pole). Added shopfronts and awnings, lamps, bins, pedestrians, a vintage car for 1914/1920, exhaust, map buildings and data pulses, real-coastline globe.
 - Rendering + mixing all four via engine/output/explainers/finish4.sh, then QC and send to owner for approval.
+
+## Round 2 fixes (owner feedback 2026-12-21)
+- Traffic: owner OK.
+- Wounds: fingers re-sculpted (knuckle domes, creases, pads, nails); the knife really slices the tomato, then comes down on the knuckle, the hand flinches, blood beads; ending uses a second hand picking a flat scab.
+- Tanning: sunbather replaced with the channel's toy-figure character (swimwear, on a rolled towel, tans over time); new flip-flops.
+- Toilet: droplet balls replaced by streaming water (pipe column, bowl sheet + swirl, cistern feed); narration re-voiced line by line (more conversational), "Aussie" respelled for the voice.
+- All three re-rendered (~-15 LUFS) and sent for approval. Nothing scheduled.
