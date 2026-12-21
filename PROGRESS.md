@@ -161,3 +161,11 @@
 2. Tanning (script 12), once produced and approved
 3. Batch 2 (microwave, seatbelt, tap card, ANC, traffic lights, toilet), after owner approval
 Nothing is scheduled until the owner approves each video.
+
+## Batch 2 review (owner, 2026-12-21)
+- 18 microwave: liked/approved. Spoon clipping found in a re-check and fixed; re-rendering.
+- 19 seatbelt: belt went through the seat. Fixed (belt now routes around the backrest and cushion edge); re-rendering for re-review.
+- 20 tap card: approved.
+- 21 headphones (ANC): SCRAPPED by owner.
+- 22 traffic, 23 toilet: owner asked for the IteraExplains evolution style. v2 scripts approved; new narration, era tag + keyword overlay (engine/renderer/world/evo.js), no level/flaw cards; re-rendering for re-review.
+- Wounds (11) and tanning (12): scenes built; rendering. Queue order: wounds 1st, tanning 2nd.
