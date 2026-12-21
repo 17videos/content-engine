@@ -35,7 +35,14 @@ SFX = {
                  ("thud", "off", 0.3), ("pop", "level:2", 0.3), ("pop", "snake", 0.25), ("pop", "level:3", 0.3), ("tick", "jam", 0.35), ("thud", "truck", 0.3),
                  ("pop", "level:4", 0.3), ("tick", "clip", 0.35), ("thud", "forget", 0.3), ("pop", "level:5", 0.3), ("ding", "gravity", 0.3), ("whoosh", "tips", 0.25),
                  ("tick", "swings", 0.3), ("thud", "falls", 0.35), ("whoosh", "flip:2", 0.25), ("tick", "locks", 0.4), ("ding", "bird", 0.3)],
-
+    "microwave": [("whoosh", "magnetron", 0.25), ("pop", "molecules", 0.25), ("whoosh", "soak", 0.2, -0.3), ("tick", "spins", 0.35), ("thud", "door", 0.3), ("ding", "watch", 0.25), ("tick", "stir", 0.35)],
+    "seatbelt": [("whoosh", "yank", 0.3), ("thud", "locks", 0.4), ("tick", "teeth", 0.3), ("tick", "grabs", 0.4), ("thud", "brakes", 0.4), ("tick", "pushes", 0.4), ("pop", "chips", 0.3), ("ding", "trip", 0.25)],
+    "tapcard": [("pop", "coil", 0.3), ("whoosh", "field", 0.25), ("ding", "wake", 0.25), ("tick", "code", 0.35), ("whoosh", "away", 0.25), ("cash", "paying", 0.3)],
+    "anc": [("whoosh", "sound:1", 0.25), ("pop", "microphone", 0.3), ("whoosh", "flips", 0.25), ("pop", "cancel", 0.3), ("ding", "sudden", 0.3), ("thud", "cushions", 0.3), ("pop", "making", 0.3)],
+    "traffic": [("pop", "level:0", 0.3), ("pop", "level:1", 0.3), ("pop", "level:2", 0.3), ("pop", "level:3", 0.3), ("pop", "level:4", 0.3), ("pop", "level:5", 0.3), ("thud", "exploded", 0.55), ("whoosh", "exploded", 0.3), ("thud", "warning", 0.4), ("ding", "amber", 0.25),
+                ("tick", "timers", 0.35), ("pop", "loop", 0.3), ("ding", "knows", 0.25), ("whoosh", "link", 0.25), ("ding", "world", 0.3)],
+    "toilet": [("pop", "level:0", 0.3), ("pop", "level:1", 0.3), ("pop", "level:2", 0.3), ("pop", "level:3", 0.3), ("pop", "level:4", 0.3), ("pop", "level:5", 0.3), ("whoosh", "wash", 0.3), ("whoosh", "bends", 0.25), ("pop", "seals", 0.3), ("tick", "flush", 0.35), ("whoosh", "flush", 0.35, 0.1),
+               ("tick", "big:1", 0.35), ("whoosh", "big:1", 0.35, 0.1), ("tick", "small", 0.35), ("whoosh", "small", 0.2, 0.1), ("ding", "australian", 0.3), ("tick", "small:1", 0.35), ("ding", "engineering", 0.3)],
 }
 
 if __name__ == "__main__":
