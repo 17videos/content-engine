@@ -5,6 +5,9 @@ import * as THREE from 'three';
 import { TL, scene, camera, canvasTex, rnd, mat, label, showLabel, run, cue, span, ease, easeOut, smooth, lerp, usePost, setFocus, setVignette, post, aimShadow } from '../base.js';
 import { makeEvo } from '../evo.js';
 import { V, box, cyl, rbox, TX, clouds, ground, camPath, gumTree } from '../kit.js';
+import { makeSmoke, drift, makeFly, flyUpdate } from '../fx.js';
+import { LAND } from '../geo_land.js';
+import { sweep, blobGeo } from '../anat.js';
 usePost({ ao: true, aoRadius: 0.12, bloom: 0.3, bloomThreshold: 2.0, dof: true });
 
 // ---------------- L1: backyard ----------------
@@ -23,8 +26,37 @@ const HOLE = V(1.0, 0, 0.6);
   const mound = new THREE.Mesh(new THREE.SphereGeometry(0.45, 20, 12), mat({ color: '#7a5636', roughness: 1 })); mound.scale.set(1, 0.4, 0.8); mound.position.copy(HOLE).add(V(0.85, 0, -0.3)); mound.castShadow = true; scene.add(mound);
   const sh = new THREE.Group(); sh.position.copy(HOLE).add(V(0.9, 0.5, -0.3)); sh.rotation.z = -0.25; scene.add(sh);
   cyl(0.02, 0.02, 0.9, mat({ color: '#8a6440' }), 0, 0.25, 0, sh); box(0.22, 0.28, 0.02, mat({ color: '#9aa3ab', metalness: 0.8, roughness: 0.35 }), 0, -0.3, 0, sh); }
-const squigT = canvasTex(128, 256, (c, w, h) => { c.strokeStyle = '#7fd650'; c.lineWidth = 12; c.lineCap = 'round'; c.beginPath(); for (let y = 240; y > 16; y -= 4) c.lineTo(64 + Math.sin(y / 22) * 34, y); c.stroke(); });
-const squig = Array.from({ length: 3 }, (_, i) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: squigT, transparent: true, opacity: 0, depthWrite: false })); s.scale.set(0.35, 0.7, 1); scene.add(s); return s; });
+// rim of trampled mud, stones and weeds around the hole
+{ const rimM = mat({ color: '#5a3f28', roughness: 1 });
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.47, 0.07, 10, 40), rimM); rim.rotation.x = -Math.PI / 2; rim.scale.z = 0.35; rim.position.copy(HOLE).add(V(0, 0.01, 0)); rim.receiveShadow = true; scene.add(rim);
+  const stoneM = mat({ color: '#8d8a80', roughness: 0.95 });
+  for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2 + rnd() * 0.3, r = 0.56 + rnd() * 0.12; const st = new THREE.Mesh(blobGeo(0.05 + rnd() * 0.05, 2, 0.25, 2.5, i), stoneM); st.scale.y = 0.55; st.position.copy(HOLE).add(V(Math.cos(a) * r, 0.02, Math.sin(a) * r)); st.castShadow = st.receiveShadow = true; scene.add(st); }
+  const weedM = mat({ color: '#5f7a32', roughness: 0.9, side: THREE.DoubleSide });
+  for (let i = 0; i < 26; i++) { const a = rnd() * Math.PI * 2, r = 0.7 + rnd() * 0.5; const b = new THREE.Mesh(new THREE.ConeGeometry(0.012, 0.18 + rnd() * 0.16, 4), weedM); b.position.copy(HOLE).add(V(Math.cos(a) * r, 0.08, Math.sin(a) * r)); b.rotation.set((rnd() - 0.5) * 0.6, 0, (rnd() - 0.5) * 0.6); scene.add(b); }
+  // planks thrown across one side + bucket + lantern on a post
+  const plankM = mat({ color: '#7a5a3c', roughness: 0.9 });
+  [[-0.15, 0.25], [0.05, 0.1]].forEach(([dz, ry]) => { const pl = box(1.1, 0.04, 0.16, plankM, 0, 0.03, 0, scene); pl.position.copy(HOLE).add(V(-0.05, 0.04, dz - 0.32)); pl.rotation.y = ry; pl.castShadow = pl.receiveShadow = true; });
+  const bucketM = mat({ color: '#8f969b', metalness: 0.55, roughness: 0.45, envMapIntensity: 0.6 });
+  const bk = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.12, 0.28, 24, 1, true), bucketM); bk.material.side = THREE.DoubleSide; bk.position.copy(HOLE).add(V(-0.85, 0.14, 0.35)); bk.castShadow = true; scene.add(bk);
+  const hd = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.006, 6, 24, Math.PI), bucketM); hd.position.copy(bk.position).add(V(0, 0.14, 0)); hd.rotation.y = 0.4; scene.add(hd);
+  const post = cyl(0.03, 0.035, 1.5, mat({ color: '#6e4f33', roughness: 0.9 }), HOLE.x - 0.75, 0.75, HOLE.z - 0.55); post.castShadow = true;
+  const lan = new THREE.Group(); lan.position.set(HOLE.x - 0.66, 1.18, HOLE.z - 0.55); scene.add(lan);
+  const lanM = mat({ color: '#3d4448', metalness: 0.5, roughness: 0.5 });
+  cyl(0.06, 0.07, 0.02, lanM, 0, -0.12, 0, lan); cyl(0.03, 0.06, 0.05, lanM, 0, 0.1, 0, lan);
+  const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.18, 16), mat({ color: '#ffe2a8', emissive: '#ff9b3a', emissiveIntensity: 0.6, roughness: 0.2 })); lan.add(glass);
+  const hook = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.004, 6, 16), lanM); hook.position.y = 0.16; lan.add(hook); }
+// rotary clothesline with flapping sheets (behind the hole)
+const sheets = [];
+{ const CL = V(2.3, 0, -2.6), clM = mat({ color: '#b9bec2', metalness: 0.5, roughness: 0.4, envMapIntensity: 0.5 });
+  cyl(0.03, 0.03, 2.2, clM, CL.x, 1.1, CL.z);
+  for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + 0.3; const arm = cyl(0.012, 0.012, 1.5, clM, CL.x + Math.cos(a) * 0.72, 2.1, CL.z + Math.sin(a) * 0.72); arm.rotation.set(0, -a, Math.PI / 2 - 0.12); }
+  const cols = ['#f4f1e8', '#d9e6ef', '#f0d9d2'];
+  for (let k = 0; k < 3; k++) { const a = k * 0.9 - 0.4; const g = new THREE.PlaneGeometry(0.55, 0.75, 12, 12); g.translate(0, -0.375, 0);
+    const m = new THREE.Mesh(g, mat({ color: cols[k], roughness: 0.9, side: THREE.DoubleSide })); m.position.set(CL.x + Math.cos(a) * 0.55, 2.12, CL.z + Math.sin(a) * 0.55); m.rotation.y = -a + Math.PI / 2; m.castShadow = true; scene.add(m);
+    m.userData.base = g.attributes.position.array.slice(); m.userData.k = k; sheets.push(m); } }
+// gas plume out of the hole (soft puffs) + flies
+const plume = makeSmoke(90, { colors: ['#a7a43c', '#8c8f34', '#b3a04a', '#7e7a30'] });
+const flies = Array.from({ length: 7 }, () => { const f = makeFly(1.6); scene.add(f); return f; });
 
 // ---------------- bathroom cutaway diorama (far off, in its own pale room) ----------------
 const D = V(0, 40, 0);
@@ -56,8 +88,32 @@ const sealC = new THREE.CatmullRomCurve3([P(0.0, -0.36), P(0.04, -0.5), P(0.22, 
 const sealM = new THREE.MeshStandardMaterial({ color: '#3aa0e0', roughness: 0.1, transparent: true, opacity: 0, emissive: '#1a6fae', emissiveIntensity: 0.4 });
 const seal = new THREE.Mesh(new THREE.TubeGeometry(sealC, 40, 0.058, 12), sealM); BG.add(seal);
 // stink + flush particles
-const stinkM = new THREE.MeshBasicMaterial({ color: '#8fe05a', transparent: true, opacity: 0, depthWrite: false, toneMapped: false });
-const stink = Array.from({ length: 14 }, (_, i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.05 + rnd() * 0.03, 10, 8), stinkM); m.userData.o = i / 14; BG.add(m); return m; });
+const gas = makeSmoke(110, { colors: ['#7f8a2c', '#6b7428', '#8f8232', '#5e6624'], parent: BG });
+const bflies = Array.from({ length: 3 }, () => { const f = makeFly(1.0); BG.add(f); return f; });
+// bathroom detail: skirting, window, towel rail + towel, toilet-roll holder, bath mat, vent pipe, soil stones
+{ box(3.6, 0.12, 0.03, mat({ color: '#b9c3c8', roughness: 0.3 }), 0, 0.16, -1.225, BG);
+  const win = new THREE.Group(); win.position.set(-1.05, 1.75, -1.23); BG.add(win);
+  box(0.62, 0.72, 0.04, mat({ color: '#f2f2ee', roughness: 0.4 }), 0, 0, 0, win);
+  box(0.54, 0.64, 0.02, mat({ color: '#cfe9ff', emissive: '#bfe3ff', emissiveIntensity: 0.9, roughness: 0.1 }), 0, 0, 0.02, win);
+  box(0.54, 0.025, 0.03, mat({ color: '#f2f2ee' }), 0, 0, 0.035, win); box(0.025, 0.64, 0.03, mat({ color: '#f2f2ee' }), 0, 0, 0.035, win);
+  box(0.7, 0.04, 0.12, mat({ color: '#f2f2ee', roughness: 0.4 }), 0, -0.38, 0.05, win);
+  const chromeM = mat({ color: '#d6dade', metalness: 0.7, roughness: 0.2, envMapIntensity: 0.5 });
+  const rail = cyl(0.012, 0.012, 0.62, chromeM, 1.15, 1.25, -1.15, BG); rail.rotation.z = Math.PI / 2;
+  [-0.3, 0.3].forEach(dx => cyl(0.012, 0.012, 0.1, chromeM, 1.15 + dx, 1.25, -1.19, BG).rotation.x = Math.PI / 2);
+  const tg = new THREE.PlaneGeometry(0.5, 0.7, 10, 14); const tp = tg.attributes.position; for (let i = 0; i < tp.count; i++) { const y = tp.getY(i), x = tp.getX(i); tp.setZ(i, 0.025 * Math.sin(x * 22) * (0.5 - y / 0.7)); }
+  tg.computeVertexNormals(); const towel = new THREE.Mesh(tg, mat({ color: '#5aa6a0', roughness: 1, side: THREE.DoubleSide })); towel.position.set(1.15, 0.9, -1.12); BG.add(towel);
+  const towT = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.5, 12), towel.material); towT.rotation.z = Math.PI / 2; towT.position.set(1.15, 1.25, -1.15); BG.add(towT);
+  const hold = cyl(0.008, 0.008, 0.16, chromeM, -0.62, 0.62, -1.17, BG); hold.rotation.z = Math.PI / 2;
+  cyl(0.015, 0.015, 0.06, chromeM, -0.7, 0.62, -1.2, BG).rotation.x = Math.PI / 2;
+  const roll = cyl(0.065, 0.065, 0.11, mat({ color: '#fbfbf7', roughness: 0.95 }), -0.62, 0.62, -1.17, BG); roll.rotation.z = Math.PI / 2;
+  const sheet = box(0.11, 0.16, 0.004, roll.material, -0.62, 0.52, -1.105, BG);
+  const matG = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.015, 40), mat({ color: '#7d8fb3', roughness: 1 })); matG.scale.z = 0.55; matG.position.set(0, 0.108, 0.3); BG.add(matG);
+  const vent = cyl(0.045, 0.045, 3.6, mat({ color: '#c3ccd2', roughness: 0.4 }), 1.55, 0.2, -1.12, BG);
+  const soilStM = mat({ color: '#6e5640', roughness: 1 });
+  for (let i = 0; i < 40; i++) { const st = new THREE.Mesh(blobGeo(0.03 + rnd() * 0.06, 2, 0.3, 2.5, i + 40), i % 3 ? soilStM : mat({ color: '#8b8579', roughness: 0.9 }));
+    st.scale.y = 0.6; st.position.set(-1.75 + rnd() * 3.5, -0.15 - rnd() * 1.5, -0.55); BG.add(st); }
+  box(3.6, 0.05, 0.01, mat({ color: '#5c4430', roughness: 1 }), 0, -0.55, -0.555, BG);
+  [-1.2, -0.4, 0.4, 1.2].forEach(x => { const j = cyl(0.15, 0.15, 0.08, mat({ color: '#6c7880', roughness: 0.5 }), x, -1.45, -0.6, BG); j.rotation.z = Math.PI / 2; }); }
 const flushM = new THREE.MeshBasicMaterial({ color: '#4fb3ff', transparent: true, opacity: 0, depthWrite: false, toneMapped: false });
 const drops = Array.from({ length: 16 }, (_, i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), flushM); m.userData.o = i / 16; BG.add(m); return m; });
 // cistern: shell (ghosted in x-ray), water block inside, flush pipe to the bowl, buttons
@@ -80,11 +136,18 @@ GG.add(new THREE.Mesh(new THREE.SphereGeometry(25, 32, 16), new THREE.MeshBasicM
 { const l = new THREE.PointLight('#ffffff', 60, 40); l.position.set(4, 6, 14); GG.add(l); }
 const AUS = [[113.5, -22], [114, -26], [115, -34], [117.5, -35], [124, -33.5], [129, -31.5], [131, -31.5], [135, -34.5], [138, -35.5], [140, -38], [144, -38.5], [146.5, -39], [150, -37.5], [151, -34], [153, -31], [153.5, -28], [153, -25], [150.5, -22.5], [146, -19], [145.5, -15], [143.5, -11], [142, -11.5], [141.5, -15], [140, -17.5], [137, -16], [136.5, -12.5], [132.5, -11.5], [130, -13], [129, -15], [126, -14], [122, -17], [121, -19.5], [117, -20.5]];
 const gTex = canvasTex(2048, 1024, () => {}); const gC = gTex.image;
+const inPoly = (poly, [x, y]) => { let ins = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) ins = !ins; } return ins; };
+const AUSI = LAND.map((p, i) => (inPoly(p, [134, -25]) || inPoly(p, [146.6, -42]) ? i : -1)).filter(i => i >= 0);
 function drawGlobe(ausK) { const c = gC.getContext('2d'), w = 2048, h = 1024; c.fillStyle = '#163552'; c.fillRect(0, 0, w, h); c.strokeStyle = 'rgba(120,170,220,0.22)'; c.lineWidth = 3;
   for (let i = 1; i < 12; i++) { c.beginPath(); c.moveTo(0, i * h / 12); c.lineTo(w, i * h / 12); c.stroke(); } for (let i = 0; i < 24; i++) { c.beginPath(); c.moveTo(i * w / 24, 0); c.lineTo(i * w / 24, h); c.stroke(); }
   const X = (lo) => (lo + 180) / 360 * w, Y = (la) => (90 - la) / 180 * h;
-  c.fillStyle = `rgba(255,165,31,${0.25 + 0.75 * ausK})`; c.beginPath(); AUS.forEach(([lo, la], i) => i ? c.lineTo(X(lo), Y(la)) : c.moveTo(X(lo), Y(la))); c.closePath(); c.fill();
-  c.beginPath(); c.ellipse(X(146.6), Y(-42), 14, 12, 0, 0, 7); c.fill(); gTex.needsUpdate = true; }
+  const path = (poly) => { c.beginPath(); poly.forEach(([lo, la], i) => i ? c.lineTo(X(lo), Y(la)) : c.moveTo(X(lo), Y(la))); c.closePath(); };
+  c.fillStyle = '#3d6b5a'; c.strokeStyle = 'rgba(190,230,210,0.5)'; c.lineWidth = 2;
+  LAND.forEach((poly, i) => { if (AUSI.includes(i)) return; path(poly); c.fill(); c.stroke(); });
+  const o = new THREE.Color('#3d6b5a').lerp(new THREE.Color('#FFA51F'), ausK);
+  c.fillStyle = '#' + o.getHexString(); c.strokeStyle = `rgba(255,236,190,${0.4 + 0.6 * ausK})`; c.lineWidth = 3;
+  AUSI.forEach(i => { path(LAND[i]); c.fill(); c.stroke(); }); gTex.needsUpdate = true; }
+let globeK = -1; const drawGlobeQ = (k) => { const q = Math.round(k * 20) / 20; if (q !== globeK) { globeK = q; drawGlobe(q); } };
 const gSph = new THREE.Mesh(new THREE.SphereGeometry(4, 64, 32), mat({ map: gTex, roughness: 0.6, emissive: '#ffffff', emissiveMap: gTex, emissiveIntensity: 0.35 })); GG.add(gSph);
 const CITIES = [[51.5, -0.1], [48.9, 2.3], [52.5, 13.4], [40.4, -3.7], [41.9, 12.5], [40.7, -74], [34, -118.2], [43.7, -79.4], [19.4, -99.1], [-23.5, -46.6], [-34.6, -58.4], [35.7, 139.7], [37.6, 127], [31.2, 121.5], [22.3, 114.2], [1.3, 103.8], [13.7, 100.5], [28.6, 77.2], [25.2, 55.3], [30, 31.2], [-26.2, 28], [6.5, 3.4], [-1.3, 36.8], [55.8, 37.6], [59.3, 18.1], [-36.8, 174.8], [-41.3, 174.8], [14.6, 121], [-6.2, 106.8], [21, 105.8]];
 const AUSC = [[-33.9, 151.2], [-37.8, 145], [-27.5, 153], [-31.9, 115.9], [-34.9, 138.6], [-35.3, 149.1], [-42.9, 147.3], [-12.5, 130.8]];
@@ -145,8 +208,15 @@ const cam = camPath([
 const update = (t) => {
   const L = lvl(t), inG = t > T.aus - 0.2 && t < T.so - 0.2, inD = L >= 2 && !inG;
   // ---- L1 stink lines ----
-  squig.forEach((s, i) => { const u = ((t - T.flaw1 + 0.4) * 0.6 + i / 3) % 1; const on = L === 1 && t > T.flaw1 - 0.4; s.visible = on; s.material.opacity = on ? Math.sin(u * Math.PI) * 0.9 : 0;
-    s.position.copy(HOLE).add(V((i - 1) * 0.25, 0.4 + u * 1.0, 0)); });
+  { const on = L === 1 ? 0.3 + 0.7 * smooth(span(t, T.flaw1 - 0.8, T.flaw1)) : 0;
+    for (let i = 0; i < plume.n; i++) { if (!on) { plume.hide(i); continue; } const u = (t * 0.2 + i / plume.n + 0.37 * (i % 3)) % 1;
+      const p = HOLE.clone().add(V(u * 0.35, 0.05 + u * 1.25, -u * 0.1)).add(drift(i, u, t, 0.1 + 0.4 * u));
+      plume.set(i, p, 0.3 + 0.75 * u, on * 0.8 * Math.sin(Math.PI * Math.min(1, u * 1.15)) ** 1.3 * Math.min(1, u * 6), i * 1.3 + t * (0.25 + (i % 5) * 0.05)); }
+    plume.commit();
+    flies.forEach((f, i) => { f.visible = L === 1; if (f.visible) flyUpdate(f, t + i * 3.1, HOLE.clone().add(V(0.05, 0.55, 0)), 0.6, 0.28, 0.45, i); });
+    if (L === 1) sheets.forEach(m => { const a = m.geometry.attributes.position, b = m.userData.base, k = m.userData.k;
+      for (let i = 0; i < a.count; i++) { const x = b[i * 3], y = b[i * 3 + 1]; a.setZ(i, (-y / 0.75) * (0.09 * Math.sin(x * 7 + t * 3.2 + k * 2 - y * 4) + 0.12)); }
+      a.needsUpdate = true; m.geometry.computeVertexNormals(); }); }
   // ---- pipes ----
   const sOn = L >= 3 ? smooth(span(t, T.bends - 0.1, T.bends + 0.4)) : 0;
   straight.visible = L === 2 || (L === 3 && sOn < 0.5); sbend.visible = L >= 3 && sOn >= 0.5; sbend.scale.y = 1;
@@ -156,11 +226,13 @@ const update = (t) => {
   const xray = (L === 2 || L === 3) ? 1 : 0; ceramic.opacity = 1 - 0.55 * xray; bowl.userData.seat.material.opacity = 1 - 0.55 * xray; ceramic.depthWrite = !xray;
   // ---- stink: climbs from the sewer; L2 straight out of the bowl, L3 stops at the water ----
   const stOn = L === 2 ? smooth(span(t, T.flaw2 - 0.2, T.sewer)) : L === 3 ? smooth(span(t, T.water3, T.water3 + 0.4)) * (1 - smooth(span(t, T.toilet, T.toilet + 0.5))) : 0;
-  stinkM.opacity = stOn * 0.75;
-  stink.forEach(m => { m.visible = stOn > 0.01; if (!m.visible) return; const u = ((t * 0.35 + m.userData.o) % 1);
-    if (L === 2) { const s = 1 - u; if (u < 0.75) m.position.copy(straightC.getPoint(Math.max(0, 1 - u / 0.75))); else { const k = (u - 0.75) / 0.25; m.position.copy(P(Math.sin(m.userData.o * 20) * 0.15 * k, 0.22 + k * 0.8, 0)).add(V(0, 0, BOWL.z * 0 )); m.position.z = BOWL.z; } }
-    else { const sStop = 0.58; m.position.copy(sC.getPoint(1 - u * (1 - sStop))); if (u > 0.85) m.position.x += Math.sin(t * 9 + m.userData.o * 30) * 0.02; }
-    m.scale.setScalar(1 + 0.3 * Math.sin(t * 4 + m.userData.o * 9)); });
+  for (let i = 0; i < gas.n; i++) { if (stOn < 0.01) { gas.hide(i); continue; } const u = (t * 0.28 + i / gas.n + 0.31 * (i % 4)) % 1; const j = drift(i, u, t, 0.035); let p, sz, a;
+    if (L === 2) { if (u < 0.5) { p = straightC.getPoint(1 - u / 0.5).add(V(j.x, 0, j.z)); sz = 0.2 + 0.03 * Math.sin(i); a = 0.95; }
+      else { const k = (u - 0.5) / 0.5; p = P(0, 0.3 + k * 1.0, 0.05).add(drift(i + 50, k, t, 0.06 + 0.4 * k)); sz = 0.16 + 0.45 * k; a = 0.9 * (1 - k) ** 0.7; } }
+    else { const sStop = 0.58, v = 1 - (1 - u) ** 2.2; p = sC.getPoint(1 - v * (1 - sStop)).add(V(j.x, 0, j.z)); sz = 0.19 + 0.06 * v; a = 0.95 * Math.min(1, u * 5) * (1 - 0.25 * v); if (u > 0.8) p.x += Math.sin(t * 9 + i * 3) * 0.012; }
+    gas.set(i, p, sz, a * stOn, i * 0.9 + t * 0.4); }
+  gas.commit();
+  bflies.forEach((f, i) => { f.visible = L === 2 && t > T.sewer - 0.3; if (f.visible) flyUpdate(f, t + i * 2.3, P(0, 0.85, 0), 0.32, 0.18, 0.25, i + 3); });
   // ---- flush water: L2 wash, L4/L5 flushes ----
   const flushes = [[T.wash, T.pipe], [T.flush4, T.flush4 + 1.6], [T.big, T.big + 1.3], [T.small, T.small + 1.0], [T.small2, T.small2 + 1.0]];
   const fl = flushes.find(([a, b]) => t > a && t < b + 0.6); flushM.opacity = fl ? 0.85 * (1 - span(t, fl[1], fl[1] + 0.6)) : 0;
@@ -183,7 +255,7 @@ const update = (t) => {
   btnBig.position.y = 0.27 - press(T.big) - (L === 4 ? press(T.flush4) : 0); btnSmall.position.y = 0.27 - press(T.small) - press(T.small2);
   btnRing.material.opacity = (L === 5 ? smooth(span(t, T.two, T.two + 0.3)) * (1 - span(t, T.big - 0.3, T.big)) : 0) + (t > T.so - 0.2 ? smooth(span(t, T.so, T.so + 0.4)) : 0); btnRing.visible = btnRing.material.opacity > 0.01;
   // ---- globe ----
-  GG.visible = inG; const ausK = smooth(span(t, T.aus - 0.1, T.aus + 0.6)); drawGlobe(ausK);
+  GG.visible = inG; const ausK = smooth(span(t, T.aus - 0.1, T.aus + 0.6)); if (inG) drawGlobeQ(ausK);
   gSph.rotation.set(-0.44, AUS_ROTY + Math.max(0, t - T.now + 0.3) * 0.35, 0);
   ausPins.forEach(p => { const k = smooth(span(t, T.aus + 0.2 + p.userData.i * 0.12, T.aus + 0.4 + p.userData.i * 0.12)); p.visible = k > 0.01; p.scale.setScalar(Math.max(0.001, k)); });
   pins.forEach(p => { const k = smooth(span(t, T.now + p.userData.i * 0.05, T.now + 0.2 + p.userData.i * 0.05)); p.visible = k > 0.01; p.scale.setScalar(Math.max(0.001, k) * (1 + 0.2 * Math.sin(t * 5 + p.userData.i))); });
