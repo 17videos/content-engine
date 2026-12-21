@@ -43,6 +43,10 @@ SFX = {
                 ("tick", "timers", 0.35), ("pop", "loop", 0.3), ("ding", "knows", 0.25), ("whoosh", "link", 0.25), ("ding", "world", 0.3)],
     "toilet": [("pop", "level:0", 0.3), ("pop", "level:1", 0.3), ("pop", "level:2", 0.3), ("pop", "level:3", 0.3), ("pop", "level:4", 0.3), ("pop", "level:5", 0.3), ("whoosh", "wash", 0.3), ("whoosh", "bends", 0.25), ("pop", "seals", 0.3), ("tick", "flush", 0.35), ("whoosh", "flush", 0.35, 0.1),
                ("tick", "big:1", 0.35), ("whoosh", "big:1", 0.35, 0.1), ("tick", "small", 0.35), ("whoosh", "small", 0.2, 0.1), ("ding", "australian", 0.3), ("tick", "small:1", 0.35), ("ding", "engineering", 0.3)],
+    "wounds": [("whoosh", "slice", 0.3), ("pop", "platelets", 0.3), ("tick", "plug", 0.35), ("whoosh", "threads", 0.2), ("thud", "scab", 0.3), ("pop", "germs", 0.3), ("tick", "collagen", 0.3),
+               ("pop", "meet", 0.3), ("whoosh", "falls", 0.3), ("ding", "eighty", 0.25), ("thud", "ripping", 0.3)],
+    "tan": [("whoosh", "ultraviolet", 0.25), ("thud", "dna", 0.35), ("pop", "p53", 0.3), ("ding", "alarm", 0.25), ("pop", "melanin", 0.3), ("whoosh", "pass", 0.2), ("tick", "umbrella", 0.3),
+            ("tick", "days", 0.3), ("whoosh", "leaky", 0.25), ("ding", "safe", 0.3)],
 }
 
 if __name__ == "__main__":
