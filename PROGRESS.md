@@ -150,3 +150,8 @@
 - uploads.buffer.com added to the content-engine environment allowlist (owner approved).
 - Approved videos uploaded to Buffer as assets (status ready, 1080x1920): lock 6b2878b93bc763acbf48ef9c, cockatoo 6b2878ec7d05501a253ced91, gps 6b2878ec3bc763acbf48efba, pump 6b2878eccbd811272168b4f1.
 - Nothing scheduled yet — awaiting owner confirmation of dates/times.
+- PUBLISHED 2026-12-21 ~12:00 AEDT (owner approved "post lock now"): lock video
+  - YouTube https://www.youtube.com/shorts/AUctd5NKCCU
+  - Instagram https://www.instagram.com/reel/DhMP8UhBBbE/
+  - TikTok https://tiktok.com/@see.inside.it/video/7721556004638313748
+- SCHEDULED in Buffer (all 3 channels, 18:00 AEDT): cockatoo 24 Dec, GPS 25 Dec, pump 26 Dec. Editable/deletable in Buffer until they go out.
