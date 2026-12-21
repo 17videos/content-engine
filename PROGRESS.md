@@ -184,3 +184,8 @@ Nothing is scheduled until the owner approves each video.
 - Tanning: sunbather replaced with the channel's toy-figure character (swimwear, on a rolled towel, tans over time); new flip-flops.
 - Toilet: droplet balls replaced by streaming water (pipe column, bowl sheet + swirl, cistern feed); narration re-voiced line by line (more conversational), "Aussie" respelled for the voice.
 - All three re-rendered (~-15 LUFS) and sent for approval. Nothing scheduled.
+
+## Posting cadence reference (owner shared 2026-12-21: TubeBuddy Short "How Many Shorts Should You Post a Day?")
+- The study behind it (OverseerOS, 16,815 Shorts): days with one Short had the highest median views per Short (~28.5k), versus ~19.7k for two, ~25.4k for three and ~18.3k for four or more. Correlation, not cause; YouTube sets no daily limit.
+- What we do: keep one polished Short per day at 18:00 AEDT. Only test two a day once the backlog allows, and compare views per Short in Buffer analytics before changing.
+- Source: https://www.overseeros.com/blog/how-many-youtube-shorts-per-day
