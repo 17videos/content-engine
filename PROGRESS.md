@@ -169,3 +169,11 @@ Nothing is scheduled until the owner approves each video.
 - 21 headphones (ANC): SCRAPPED by owner.
 - 22 traffic, 23 toilet: owner asked for the IteraExplains evolution style. v2 scripts approved; new narration, era tag + keyword overlay (engine/renderer/world/evo.js), no level/flaw cards; re-rendering for re-review.
 - Wounds (11) and tanning (12): scenes built; rendering. Queue order: wounds 1st, tanning 2nd.
+
+## Detail pass (owner feedback 2026-12-21: wounds/tanning "too simple", toilet stink lazy, traffic too plain, traffic timer black box)
+- Seatbelt: owner OK, unchanged.
+- Wounds: full rebuild. Detailed kitchen + hand (new anatomy toolkit engine/renderer/world/anat.js), cross-section skin with vessels, follicles, glands, fat; RBCs, platelets, fibrin, scab, germs, white cells, collagen, new vessels, new skin.
+- Tanning: full rebuild. Beach + sunbather, UV wave packets, skin cells, melanocyte with dendrites passing melanin caps, DNA helix with a thymine dimer, p53 alarm.
+- Toilet: green balls replaced by soft volumetric gas (new engine/renderer/world/fx.js, Points-based so AO can't turn it into boxes), buzzing flies, backyard + bathroom detail, globe with real coastlines.
+- Traffic: TIMER black box fixed (the sprite dial was hit by the AO pass; now a physical countdown timer on the pole). Added shopfronts and awnings, lamps, bins, pedestrians, a vintage car for 1914/1920, exhaust, map buildings and data pulses, real-coastline globe.
+- Rendering + mixing all four via engine/output/explainers/finish4.sh, then QC and send to owner for approval.
