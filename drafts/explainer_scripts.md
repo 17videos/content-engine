@@ -275,7 +275,7 @@ Fact check:
 
 ## 11. How a cut heals itself (~150 words, ~50 s)
 
-Status: v1 draft for owner review.
+Status: APPROVED by owner 2026-12-21.
 [Sunny kitchen: a knife slips while slicing tomatoes; a small cut on a fingertip. Label: CUT]
 You slice your finger. Within seconds, your body starts a repair job.
 [Zoom inside the cut: torn blood vessel; tiny discs rush in and stick to the edges. Label: PLATELETS]
@@ -303,7 +303,7 @@ Fact check:
 
 ## 12. How sunlight makes your skin tan (~140 words, ~48 s)
 
-Status: v1 draft for owner review. Framing: a tan is a damage response (Cancer Council Australia's position); the video must not read as promoting tanning.
+Status: APPROVED by owner 2026-12-21. Framing: a tan is a damage response (Cancer Council Australia's position); the video must not read as promoting tanning.
 [Sunny Australian beach; a person on a towel; UV drawn as arrows hitting their shoulder. Label: UV]
 A tan isn't your skin getting healthier. It's your skin putting up an emergency shield.
 [Zoom into the skin: a cell's DNA ladder; a UV arrow hits it and a rung snaps. Label: DNA DAMAGE]
