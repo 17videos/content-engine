@@ -114,8 +114,20 @@ const bflies = Array.from({ length: 3 }, () => { const f = makeFly(1.0); BG.add(
     st.scale.y = 0.6; st.position.set(-1.75 + rnd() * 3.5, -0.15 - rnd() * 1.5, -0.55); BG.add(st); }
   box(3.6, 0.05, 0.01, mat({ color: '#5c4430', roughness: 1 }), 0, -0.55, -0.555, BG);
   [-1.2, -0.4, 0.4, 1.2].forEach(x => { const j = cyl(0.15, 0.15, 0.08, mat({ color: '#6c7880', roughness: 0.5 }), x, -1.45, -0.6, BG); j.rotation.z = Math.PI / 2; }); }
-const flushM = new THREE.MeshBasicMaterial({ color: '#4fb3ff', transparent: true, opacity: 0, depthWrite: false, toneMapped: false });
-const drops = Array.from({ length: 16 }, (_, i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), flushM); m.userData.o = i / 16; BG.add(m); return m; });
+// flowing water: streaked translucent column inside the pipe (head/tail revealed), swirl in the bowl, sheet down the bowl wall
+const streakT = canvasTex(512, 128, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#2f8fd8'); g.addColorStop(0.5, '#6cc4f4'); g.addColorStop(1, '#2f8fd8'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+  for (let i = 0; i < 260; i++) { const x = rnd() * w, y = rnd() * h, l = 20 + rnd() * 90; c.strokeStyle = `rgba(255,255,255,${0.25 + rnd() * 0.55})`; c.lineWidth = 1 + rnd() * 3; c.beginPath(); c.moveTo(x, y); c.bezierCurveTo(x + l * 0.3, y + (rnd() - 0.5) * 6, x + l * 0.7, y + (rnd() - 0.5) * 6, x + l, y); c.stroke(); }
+  for (let i = 0; i < 120; i++) { c.fillStyle = 'rgba(255,255,255,0.7)'; c.beginPath(); c.arc(rnd() * w, rnd() * h, 1 + rnd() * 2.5, 0, 7); c.fill(); } }, [5, 1]);
+const flowM = new THREE.MeshStandardMaterial({ map: streakT, transparent: true, opacity: 0, roughness: 0.05, emissive: '#1a6fae', emissiveIntensity: 0.35, depthWrite: false, side: THREE.DoubleSide });
+const flowTubes = [[straightC, 80], [sC, 180]].map(([c, n]) => { const m = new THREE.Mesh(new THREE.TubeGeometry(c, n, 0.056, 16), flowM); m.userData.n = n; m.renderOrder = 2; BG.add(m); return m; });
+const sheetT = canvasTex(256, 256, (c, w, h) => { c.clearRect(0, 0, w, h); for (let i = 0; i < 160; i++) { const x = rnd() * w, y = rnd() * h, l = 30 + rnd() * 90; c.strokeStyle = `rgba(255,255,255,${0.3 + rnd() * 0.6})`; c.lineWidth = 1 + rnd() * 3; c.beginPath(); c.moveTo(x, y); c.lineTo(x + (rnd() - 0.5) * 8, y + l); c.stroke(); }
+  c.fillStyle = 'rgba(90,170,230,0.35)'; c.fillRect(0, 0, w, h); }, [6, 1]);
+const sheetM = new THREE.MeshStandardMaterial({ map: sheetT, transparent: true, opacity: 0, roughness: 0.05, depthWrite: false, side: THREE.DoubleSide });
+const swirlT = canvasTex(256, 256, (c, w, h) => { c.fillStyle = '#5db8ec'; c.fillRect(0, 0, w, h); c.translate(128, 128);
+  for (let k = 0; k < 5; k++) { c.strokeStyle = 'rgba(255,255,255,0.75)'; c.lineWidth = 5; c.beginPath(); for (let a = 0; a < 7; a += 0.05) { const r = 120 - a * 16; c.lineTo(Math.cos(a + k * 1.25) * r, Math.sin(a + k * 1.25) * r); } c.stroke(); } });
+const swirlM = new THREE.MeshStandardMaterial({ map: swirlT, roughness: 0.08, transparent: true, opacity: 0, depthWrite: false });
+const swirl = new THREE.Mesh(new THREE.CircleGeometry(0.135, 40), swirlM); swirl.rotation.x = -Math.PI / 2; swirl.position.y = 0.245; swirl.scale.y = 1.25; swirl.renderOrder = 3; bowl.add(swirl);
+const sheet = (() => { const pr = [[0.06, 0.15], [0.11, 0.255], [0.19, 0.37], [0.235, 0.395]].map(([r, y]) => new THREE.Vector2(r, y)); const m = new THREE.Mesh(new THREE.LatheGeometry(pr, 48), sheetM); m.scale.set(0.97, 1, 1.25 * 0.97); m.renderOrder = 3; bowl.add(m); return m; })();
 // cistern: shell (ghosted in x-ray), water block inside, flush pipe to the bowl, buttons
 const CIS = V(0, 1.0, -1.08);
 const cis = new THREE.Group(); cis.position.copy(CIS); BG.add(cis);
@@ -124,7 +136,8 @@ const shell = rbox(0.72, 0.52, 0.3, 0.04, cisM, 0, 0, 0, cis);
 const waterM = new THREE.MeshStandardMaterial({ color: '#3aa0e0', roughness: 0.1, transparent: true, opacity: 0, emissive: '#1a6fae', emissiveIntensity: 0.35, depthWrite: false });
 const water = box(0.64, 0.44, 0.22, waterM, 0, 0, 0, cis); water.geometry.translate(0, 0.22, 0); water.position.y = -0.24;
 const halfLine = box(0.68, 0.006, 0.26, new THREE.MeshBasicMaterial({ color: '#FFA51F', transparent: true, opacity: 0, toneMapped: false }), 0, -0.02, 0, cis);
-const feed = cyl(0.04, 0.04, 0.55, mat({ color: '#e9ecee', roughness: 0.3 }), 0, -0.52, 0.1, cis);
+const feed = cyl(0.04, 0.04, 0.55, mat({ color: '#e9ecee', roughness: 0.3, transparent: true, opacity: 0.45, depthWrite: false }), 0, -0.52, 0.1, cis);
+const feedW = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.55, 16, 1, true), sheetM.clone()); feedW.material.map = streakT.clone(); feedW.material.map.repeat.set(2, 1); feedW.material.map.rotation = Math.PI / 2; feedW.position.set(0, -0.52, 0.1); feedW.renderOrder = 3; cis.add(feedW);
 const btnM = mat({ color: '#c9ced3', metalness: 0.8, roughness: 0.25 }), btnSM = mat({ color: '#c9ced3', metalness: 0.8, roughness: 0.25 });
 const btnBig = cyl(0.07, 0.07, 0.025, btnM, -0.06, 0.27, 0, cis), btnSmall = cyl(0.045, 0.045, 0.025, btnSM, 0.1, 0.27, 0, cis);
 const btnRing = new THREE.Mesh(new THREE.RingGeometry(0.06, 0.075, 32), new THREE.MeshBasicMaterial({ color: '#FFA51F', transparent: true, opacity: 0, toneMapped: false, depthTest: false })); btnRing.rotation.x = -Math.PI / 2; btnRing.position.set(0.1, 0.29, 0); btnRing.renderOrder = 5; cis.add(btnRing);
@@ -235,9 +248,16 @@ const update = (t) => {
   bflies.forEach((f, i) => { f.visible = L === 2 && t > T.sewer - 0.3; if (f.visible) flyUpdate(f, t + i * 2.3, P(0, 0.85, 0), 0.32, 0.18, 0.25, i + 3); });
   // ---- flush water: L2 wash, L4/L5 flushes ----
   const flushes = [[T.wash, T.pipe], [T.flush4, T.flush4 + 1.6], [T.big, T.big + 1.3], [T.small, T.small + 1.0], [T.small2, T.small2 + 1.0]];
-  const fl = flushes.find(([a, b]) => t > a && t < b + 0.6); flushM.opacity = fl ? 0.85 * (1 - span(t, fl[1], fl[1] + 0.6)) : 0;
-  const curve = L === 2 ? straightC : sC;
-  drops.forEach(m => { m.visible = !!fl && flushM.opacity > 0.01; if (!m.visible) return; const u = ((t - fl[0]) * 0.9 + m.userData.o) % 1; m.position.copy(curve.getPoint(u)); });
+  const fl = flushes.find(([a, b]) => t > a && t < b + 0.8);
+  const fk = fl ? span(t, fl[0], fl[1] + 0.8) : 0, fOn = fl ? smooth(span(t, fl[0], fl[0] + 0.15)) * (1 - smooth(span(t, fl[1] + 0.2, fl[1] + 0.8))) : 0;
+  flowM.opacity = 0.82 * fOn; streakT.offset.x = -t * 2.4;
+  flowTubes.forEach((m, i) => { const mine = (L === 2 ? 0 : 1) === i; m.visible = mine && fOn > 0.01; if (!m.visible) return; const n = m.userData.n, rs = 16 * 6;
+    const head = Math.floor(n * smooth(Math.min(1, fk * 2.2))), tail = Math.floor(n * smooth(Math.max(0, (fk - 0.55) * 2.2)));
+    m.geometry.setDrawRange(tail * rs, Math.max(0, head - tail) * rs); });
+  sheetM.opacity = 0.9 * fOn * (1 - smooth(span(fk, 0.5, 0.8))); sheet.visible = sheetM.opacity > 0.01; sheetT.offset.y = t * 2.2;
+  swirlM.opacity = 0.9 * fOn; swirl.visible = swirlM.opacity > 0.01; swirl.rotation.z = -t * 5;
+  bowlWater.position.y = 0.24 - 0.07 * Math.sin(Math.PI * Math.min(1, fk * 1.3)) * (fl ? 1 : 0); swirl.position.y = bowlWater.position.y + 0.004;
+  feedW.material.opacity = (L >= 4 || t > T.so - 0.2) && fl ? 0.85 * fOn * (1 - smooth(span(fk, 0.45, 0.7))) : 0; feedW.visible = feedW.material.opacity > 0.01; feedW.material.map.offset.x = t * 3;
   // ---- cistern ----
   const cisOn = L >= 4 ? smooth(span(t, T.l4 - 0.2, T.tank)) : 0; cis.visible = cisOn > 0.01; cis.scale.set(1, L >= 6 ? 0.85 : 1, L >= 6 ? 0.7 : 1); cis.position.y = CIS.y + (1 - cisOn) * 0.4;
   cisM.opacity = L >= 4 ? 1 - 0.6 * smooth(span(t, T.tank, T.tank + 0.4)) : 1; cisM.depthWrite = cisM.opacity > 0.9; waterM.opacity = cisOn * smooth(span(t, T.tank, T.tank + 0.4)) * 0.8;

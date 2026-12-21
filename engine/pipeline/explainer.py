@@ -45,6 +45,28 @@ def narrate(num, out_dir, voice="af_heart", speed=1.05, lead=0.35, gap=0.22, par
     (out / "timing.json").write_text(json.dumps(timing))
     print(f"{num}: {len(v) / audio.SR:.1f}s, {len(timing)} words -> {out}")
 
+# phonetic respellings for the voice only (captions keep the real word); one word in, one word out
+RESPELL = {"Aussie": "Ozzie", "Caroma": "Kuhroma"}
+
+def narrate_lines(num, out_dir, voice="af_heart", speed=1.0, lead=0.35, para_gap=0.32, tail=0.8):
+    """Conversational read: each script line (1-3 sentences) is voiced in one pass, so intonation
+    carries across sentences instead of resetting at every full stop."""
+    out = Path(out_dir); out.mkdir(parents=True, exist_ok=True)
+    clips, timing, t = [np.zeros(int(lead * audio.SR))], [], lead
+    for line in spoken_lines(num):
+        real = line.split()
+        def sp(w):
+            core = w.rstrip(".,!?:;"); return RESPELL.get(core, core) + w[len(core):]
+        say = " ".join(sp(w) for w in real)
+        a, words = audio.narrate(say, voice, "en-us", speed)
+        assert len(words) == len(real)
+        clips.append(a); timing += [(rw, round(t + a0, 3), round(t + a1, 3)) for rw, (w, a0, a1) in zip(real, words)]
+        t += len(a) / audio.SR; clips.append(np.zeros(int(para_gap * audio.SR))); t += para_gap
+        print(f"  {t:6.2f}s  {line}", flush=True)
+    clips.append(np.zeros(int(tail * audio.SR)))
+    v = np.concatenate(clips); audio.write(out / "voice.wav", v); (out / "timing.json").write_text(json.dumps(timing))
+    print(f"{num}: {len(v) / audio.SR:.1f}s, {len(timing)} words -> {out}")
+
 if __name__ == "__main__":
     for num, name in [(int(a.split(":")[0]), a.split(":")[1]) for a in sys.argv[1:]]:
         narrate(num, ROOT / "engine" / "output" / "explainers" / name)
