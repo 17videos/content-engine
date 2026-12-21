@@ -196,3 +196,11 @@ Nothing is scheduled until the owner approves each video.
 - Buffer asset ids: wounds 6b29a38e85bf86588155eacf, tan 6b29a38eb6c0f3aa62ee72ee, microwave 6b29a38e7bc81f01d113a95e, seatbelt 6b29a38f2c2725a38c571684, tapcard 6b29a38f7bc81f01d113a95f, traffic 6b29a38f7bc81f01d113a960, toilet 6b29a3906752b10e69b1d967.
 - REORDERED (owner request): wounds moved to first. Final queue, 18:00 AEDT, all 3 channels: 24 Dec wounds, 25 cockatoo, 26 GPS, 27 pump, 28 tanning, 29 microwave, 30 seatbelt, 31 tap card, 1 Jan traffic, 2 Jan toilet. Verified in Buffer (30 posts).
 - Note: Buffer allows only 1 scheduled YouTube post per day, so a reorder has to move posts through a free day.
+
+## Dashboard (2026-12-22)
+- Live dashboard: https://claude.ai/artifact/Ek5W82DvWUb9CurzhCsLK1 (private to owner). Built on the Data artifact type.
+- Live from Buffer (runs on the viewer's own Buffer connection): published posts with views/likes, plus the queue.
+- Saved rows: data/snapshots/daily (one per Sydney day), data/videos/list (Buffer asset id -> video name; add new videos here when scheduled), data/insights/notes (why-notes), data/pipeline/items, data/money/entries (AUD, entered on the page).
+- Instagram/TikTok follower counts can't be read automatically (blocked hosts; Buffer has none), so they're typed in on the page.
+- Daily scheduled task "See Inside It: daily dashboard snapshot" (trig_01W9RAXen43SyyT4tZqG8myF) at 22:47 Sydney time: saves YouTube subs plus Buffer totals and writes why-notes. Cost $0. It currently stores no connectors: the owner must add Buffer (and Artifacts) at claude.ai/code/routines.
+- Monetisation targets shown: YPP 500 subs/3M Shorts views (90 days) and 1,000/10M; TikTok Creator Rewards 10k followers/100k views (30 days), videos must be at least 1 minute long (ours are 38–52 s); Instagram Gifts 500, Subscriptions 10k.
