@@ -109,24 +109,43 @@ export function buildHand({ skinM, nailM, flex = [[0.2, 0.3, 0.2], [0.2, 0.3, 0.
   { const pg = new THREE.SphereGeometry(1, 48, 32); const p = pg.attributes.position; const sp = (a, e) => Math.sign(a) * Math.pow(Math.abs(a), e);
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
       let X = sp(x, 0.55) * 0.05, Y = sp(y, 0.8) * (y > 0 ? 0.016 : 0.011), Z = sp(z, 0.6) * 0.043; Y += 0.004 * (1 - Math.min(1, Math.abs(Z) / 0.043)) * (y > 0 ? 1 : 0); Z *= 1 + 0.08 * (X / 0.05);
+      if (y > 0) for (const fz of [0.031, 0.011, -0.009, -0.028]) { const dz = Z - fz * 0.95; Y += 0.0042 * Math.exp(-(((X - 0.038) / 0.009) ** 2) - (dz / 0.0075) ** 2) * Math.pow(Math.max(0, y), 0.5);
+        Y += 0.0016 * Math.exp(-((dz / 0.0028) ** 2)) * Math.max(0, Math.min(1, (X + 0.035) / 0.03)) * Math.max(0, Math.min(1, (0.036 - X) / 0.01)) * Math.pow(Math.max(0, y), 0.5); }
       p.setXYZ(i, X, Y, Z); }
     pg.computeVertexNormals(); const palm = new THREE.Mesh(pg, skinM); palm.position.set(0, 0.012, 0); g.add(palm); }
   const fingers = [{ z: 0.031, L: [0.046, 0.027, 0.021], r: 0.0094 }, { z: 0.011, L: [0.05, 0.031, 0.022], r: 0.0096 }, { z: -0.009, L: [0.047, 0.029, 0.021], r: 0.0091 }, { z: -0.028, L: [0.037, 0.022, 0.019], r: 0.0081 }];
   const tips = [], joints = [], dirs = [];
+  const fM = skinM.clone(); fM.vertexColors = true;
   fingers.forEach((f, i) => {
-    const K = V3(0.04, 0.014, f.z); let ang = 0; const sz = (i - 1.2) * spread; const pts = [V3(0.018, 0.013, f.z * 0.92), K.clone()]; const J = [K.clone()]; let P = K.clone();
+    const K = V3(0.04, 0.014, f.z); let ang = 0; const sz = (i - 1.2) * spread; const pts = [V3(0.012, 0.013, f.z * 0.92), V3(0.028, 0.014, f.z * 0.96), K.clone()]; const J = [K.clone()]; let P = K.clone();
+    const segD = [];
     for (let s = 0; s < 3; s++) { ang += flex[i][s]; const d = V3(Math.cos(ang) * Math.cos(sz), -Math.sin(ang), Math.cos(ang) * Math.sin(sz)); const Q = P.clone().addScaledVector(d, f.L[s]);
-      pts.push(P.clone().lerp(Q, 0.5)); pts.push(Q.clone()); J.push(Q.clone()); P = Q; dirs[i] = d; }
-    // radius profile with knuckle bulges; total length for parameter mapping
-    const Ltot = 0.024 + f.L[0] + f.L[1] + f.L[2]; const at = [0.024 / Ltot, (0.024 + f.L[0]) / Ltot, (0.024 + f.L[0] + f.L[1]) / Ltot];
-    const rad = (u) => { let r = f.r * (1.08 - 0.2 * u); for (const a of at) r *= 1 + 0.1 * Math.exp(-(((u - a) / 0.035) ** 2)); return r; };
-    const geo = sweep(pts, rad, { up: V3(0, 0, 1), ell: [1.08, 0.9], seg: 90, sides: 20, capEnd: 0.07 });
-    const m = new THREE.Mesh(geo, skinM); g.add(m);
-    // nail: a shell on the dorsal side of the last segment
-    const d = dirs[i], dors = V3(-d.y * Math.cos(sz), d.x, -d.y * Math.sin(sz)).normalize(); const nl = f.L[2] * 0.62;
-    const ng = new THREE.CylinderGeometry(f.r * 0.92, f.r * 0.92, nl, 20, 1, true, -0.95, 1.9);
+      pts.push(P.clone().addScaledVector(d, f.L[s] * 0.22)); pts.push(P.clone().addScaledVector(d, f.L[s] * 0.78)); pts.push(Q.clone()); J.push(Q.clone()); P = Q; dirs[i] = d; segD.push(d); }
+    const L0 = K.distanceTo(pts[0]); const Ltot = L0 + f.L[0] + f.L[1] + f.L[2]; const at = [L0 / Ltot, (L0 + f.L[0]) / Ltot, (L0 + f.L[0] + f.L[1]) / Ltot];
+    // phalanges taper and narrow slightly between joints; joints are a touch wider
+    const rad = (u) => { let r = f.r * (1.1 - 0.22 * u); for (const a of at) r *= 1 + 0.07 * Math.exp(-(((u - a) / 0.03) ** 2)); for (let k = 0; k < 2; k++) { const m = (at[k] + at[k + 1]) / 2; r *= 1 - 0.05 * Math.exp(-(((u - m) / 0.06) ** 2)); } return r; };
+    const geo = sweep(pts, rad, { up: V3(0, 0, 1), ell: [1.1, 0.88], seg: 170, sides: 28, capEnd: 0.085 });
+    // sculpt: dorsal knuckle domes + wrinkles, palmar creases + fingertip pad, warmer knuckles and tip
+    { const S = V3(-Math.sin(sz), 0, Math.cos(sz)).normalize(); const p = geo.attributes.position, uvA = geo.attributes.uv, n = geo.attributes.normal; const cols = new Float32Array(p.count * 3);
+      const T = V3(), D = V3(), N = V3(), g2 = (x, w) => Math.exp(-((x / w) ** 2));
+      for (let k = 0; k < p.count; k++) { const u = uvA.getX(k); geo.userData.curve.getTangentAt(Math.min(1, Math.max(0, u)), T); D.crossVectors(S, T).normalize(); N.fromBufferAttribute(n, k);
+        const dd = N.dot(D), dorsal = Math.max(0, dd), palm = Math.max(0, -dd);
+        let disp = 0, red = 0, dark = 0;
+        at.forEach((a, j) => { const kn = j === 0 ? 0.1 : 0.065; disp += f.r * kn * g2(u - a, 0.04) * dorsal ** 1.5; disp -= f.r * 0.06 * g2(u - a - 0.005, 0.01) * palm;
+          red += 0.55 * g2(u - a, 0.035) * dorsal;
+          if (j > 0) for (const o of [-0.016, -0.006, 0.006, 0.016]) dark += 0.45 * g2(u - a - o, 0.0035) * Math.max(0, dd - 0.45) * (1 - Math.abs(o) * 25); });
+        disp += f.r * 0.1 * g2(u - (at[2] + 1) / 2 - 0.04, 0.07) * palm; red += 0.7 * g2(u - 0.97, 0.06) + 0.25 * g2(u - (at[2] + 1) / 2, 0.08) * palm;
+        p.setXYZ(k, p.getX(k) + N.x * disp, p.getY(k) + N.y * disp, p.getZ(k) + N.z * disp);
+        const c = [1 - 0.04 * red - 0.22 * dark, 1 - 0.16 * red - 0.3 * dark, 1 - 0.15 * red - 0.3 * dark]; cols.set(c, k * 3); }
+      geo.setAttribute('color', new THREE.BufferAttribute(cols, 3)); geo.computeVertexNormals(); }
+    const m = new THREE.Mesh(geo, fM); g.add(m);
+    // nail: a curved plate on the dorsal side of the last segment, with a soft cuticle fold behind it
+    const d = dirs[i], dors = V3(-d.y * Math.cos(sz), d.x, -d.y * Math.sin(sz)).normalize(); const nl = f.L[2] * 0.6;
+    const ng = new THREE.CylinderGeometry(f.r * 0.86, f.r * 0.86, nl, 24, 1, true, -0.9, 1.8);
     const nail = new THREE.Mesh(ng, nailM); const X = V3().crossVectors(d, dors).normalize(); nail.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, d, dors));
-    nail.position.copy(P).addScaledVector(d, -nl / 2 - f.r * 0.32).addScaledVector(dors, f.r * 0.12); g.add(nail);
+    nail.position.copy(P).addScaledVector(d, -nl / 2 - f.r * 0.28).addScaledVector(dors, f.r * 0.06); g.add(nail);
+    const cut = new THREE.Mesh(new THREE.TorusGeometry(f.r * 0.82, f.r * 0.09, 6, 20, 1.8), skinM); cut.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, dors, d)); cut.rotateZ(Math.PI / 2 - 0.9);
+    cut.position.copy(P).addScaledVector(d, -nl - f.r * 0.28).addScaledVector(dors, -f.r * 0.02); g.add(cut);
     tips.push(P.clone()); joints.push(J); f.dors = dors;
   });
   // thumb: from the palm's +z side, toward +x and down
@@ -136,7 +155,7 @@ export function buildHand({ skinM, nailM, flex = [[0.2, 0.3, 0.2], [0.2, 0.3, 0.
     const geo = sweep([V3(-0.03, 0.008, 0.02), B0, B0.clone().lerp(P1, 0.5), P1, P1.clone().lerp(P2, 0.5), P2, P3], (u) => 0.0118 * (1.25 - 0.4 * u), { up: V3(0, 1, 0), ell: [0.85, 1.1], seg: 70, sides: 20, capEnd: 0.08 });
     g.add(new THREE.Mesh(geo, skinM)); const nl = 0.014; const dors = V3(0, 1, 0).addScaledVector(d2, -d2.y).normalize();
     const nail = new THREE.Mesh(new THREE.CylinderGeometry(0.0108, 0.0108, nl, 20, 1, true, -0.95, 1.9), nailM); const X = V3().crossVectors(d2, dors).normalize();
-    nail.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, d2, dors)); nail.position.copy(P3).addScaledVector(d2, -nl / 2 - 0.004).addScaledVector(dors, 0.0015); g.add(nail); }
+    nail.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, d2, dors)); nail.position.copy(P3).addScaledVector(d2, -nl / 2 - 0.004).addScaledVector(dors, 0.0004); g.add(nail); }
   // wrist + forearm (+ sleeve)
   { const geo = sweep([V3(0.0, 0.011, 0), V3(-0.05, 0.013, 0), V3(-0.12, 0.02, 0), V3(-forearm, 0.03, 0)], (u) => 0.026 + 0.012 * u, { up: V3(0, 1, 0), ell: [0.62, 1.22], seg: 30, sides: 24 });
     g.add(new THREE.Mesh(geo, skinM));

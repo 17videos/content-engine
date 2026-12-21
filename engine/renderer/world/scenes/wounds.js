@@ -47,7 +47,7 @@ rbox(0.46, 0.022, 0.3, 0.008, phys({ map: woodT, roughness: 0.55, clearcoat: 0.2
 const BT = 0.942;   // board top
 // the hand (left, claw grip) and the tomato under its fingertips
 const skinM = phys({ color: '#e2a487', map: skinTone(), roughness: 0.5, sheen: 0.6, sheenRoughness: 0.4, sheenColor: new THREE.Color('#ffd2bd'), bumpMap: skinBump(), bumpScale: 0.6, clearcoat: 0.08 });
-const nailM = phys({ color: '#e7a496', roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.08, side: THREE.DoubleSide });
+const nailM = phys({ color: '#e8b8a8', roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.08, side: THREE.DoubleSide });
 const sleeveM = mat({ color: '#2d4f7c', roughness: 0.85 });
 const HL = buildHand({ skinM, nailM, sleeveM, flex: [[0.55, 1.0, 0.45], [0.5, 1.05, 0.45], [0.5, 1.0, 0.45], [0.5, 0.95, 0.4]], thumb: [0.6, 0.4], spread: 0.05 });
 const tipAvg = HL.tips.reduce((a, b) => a.add(b), V(0, 0, 0)).multiplyScalar(0.25);
@@ -70,23 +70,49 @@ const knife = new THREE.Group(); scene.add(knife);
   rbox(0.006, 0.03, 0.014, 0.003, phys({ color: '#c6cbcf', metalness: 1, roughness: 0.25 }), 0, -0.022, -0.006, knife);
   const hd = rbox(0.016, 0.028, 0.12, 0.008, phys({ color: '#1f1b1a', roughness: 0.35, clearcoat: 0.6 }), 0, -0.02, -0.07, knife); hd.castShadow = true;
   for (const z of [-0.035, -0.07, -0.105]) { const rv = cyl(0.0035, 0.0035, 0.0172, phys({ color: '#d0d4d8', metalness: 1, roughness: 0.2 }), 0, -0.02, z, knife, 12); rv.rotation.z = Math.PI / 2; } }
-// the cut and the blood bead: on the index fingertip, on the side facing the camera
+// ---- slicing set-up: the tomato is already part-sliced (clipped at the cut plane, with a seeded cut face); one more slice falls away
+const tomBody = tom.children[0]; const R2 = TR;
+const X1 = tom.position.x + 0.012;                                   // last good slice plane
+{ tomBody.geometry = tomBody.geometry.clone(); const p = tomBody.geometry.attributes.position, lx = X1 - tom.position.x;   // real cut: flatten everything past the plane
+  for (let i = 0; i < p.count; i++) if (p.getX(i) > lx) p.setX(i, lx); tomBody.geometry.computeVertexNormals(); }
+const faceR = Math.sqrt(R2 * R2 - (X1 - tom.position.x) ** 2) * 1.03;
+const faceM = phys({ map: sliceT, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.05 });
+{ const f = new THREE.Mesh(new THREE.CircleGeometry(faceR, 48), faceM); f.rotation.y = Math.PI / 2; f.scale.y = 0.84; f.position.set(X1 + 0.0002, tom.position.y, tom.position.z); scene.add(f); }
+const slab = new THREE.Group(); scene.add(slab);                     // the falling slice (pivot = its bottom-right edge)
+{ const r = Math.sqrt(R2 * R2 - (X1 + 0.005 - tom.position.x) ** 2) * 1.03; const g = new THREE.CylinderGeometry(r, r * 0.97, 0.009, 44); g.rotateZ(-Math.PI / 2);
+  const m = new THREE.Mesh(g, [mat({ color: '#d42b1e', roughness: 0.3 }), faceM, faceM]); m.scale.set(1, 0.84, 1); m.position.set(0.0045, r * 0.84, 0); m.castShadow = m.receiveShadow = true; slab.add(m); slab.userData.r = r; }
+slab.position.set(X1, BT, tom.position.z);
+// ---- where the blade meets the hand: scan the plane x = XS from above; the highest skin it meets is where it bites
+scene.updateMatrixWorld(true);
 const idx = HL.joints[0];
-const CC = idx[2].clone().lerp(idx[3], 0.5).add(HP), dI = idx[3].clone().sub(idx[2]).normalize(), nZ = V(0, 0, 1), bI = V(0, 0, 0).crossVectors(dI, nZ).normalize();
-const RS = HL.fingers[0].r * 0.94;
-const TIP = CC.clone().addScaledVector(nZ, RS);
+const XS = idx[2].clone().lerp(idx[3], 0.3).add(HP).x;
+const ray = new THREE.Raycaster(); const handMeshes = [HL.group.children[1], HL.group.children[2]];   // index finger + its nail
+const hitAt = (x, z) => { ray.set(V(x, 1.4, z), V(0, -1, 0)); return ray.intersectObjects(handMeshes, false)[0]; };
+let best = null; for (let z = -0.06; z <= 0.13; z += 0.0008) { const h = hitAt(XS, z); if (h && (!best || h.point.y > best.point.y)) best = h; }
+const TIP = best.point.clone(); const nZ = best.face.normal.clone().transformDirection(best.object.matrixWorld).normalize();
+const dI = V(1, 0, 0).addScaledVector(nZ, -nZ.x).normalize(), bI = V(0, 0, 1);
+const CC = TIP.clone(), RS = 0.009;
+// ---- the wound lives in a group that moves with the hand when it flinches
+const woundG = new THREE.Group(); scene.add(woundG);
 const cutM = phys({ color: '#6e0710', roughness: 0.25, clearcoat: 1, transparent: true, opacity: 0 });
-const cutPts = []; for (let i = 0; i <= 12; i++) { const a = -0.6 + 1.2 * i / 12; cutPts.push(CC.clone().addScaledVector(nZ, Math.cos(a) * RS * 0.985).addScaledVector(bI, Math.sin(a) * RS * 0.985).addScaledVector(dI, 0.00025 * Math.sin(i * 1.3))); }
-const cutLine = new THREE.Mesh(sweep(cutPts, (u) => 0.00055 * Math.pow(Math.sin(Math.PI * u), 0.6) + 0.0001, { seg: 40, sides: 8 }), cutM); scene.add(cutLine);
+const cutPts = []; for (let i = 0; i <= 14; i++) { const z = TIP.z - 0.0035 + 0.007 * i / 14; const h = hitAt(XS + 0.0002 * Math.sin(i * 1.7), z); if (h && Math.abs(h.point.y - TIP.y) < 0.006) cutPts.push(h.point.clone().addScaledVector(h.face.normal.clone().transformDirection(h.object.matrixWorld), 0.00015)); }
+const cutLine = new THREE.Mesh(sweep(cutPts, (u) => 0.00035 * Math.pow(Math.sin(Math.PI * u), 0.7) + 0.00006, { seg: 40, sides: 8, up: V(1, 0, 0) }), cutM); woundG.add(cutLine);
 const bloodM = phys({ color: '#9a0c14', roughness: 0.05, clearcoat: 1, clearcoatRoughness: 0.02 });
-const drop = new THREE.Mesh(new THREE.SphereGeometry(0.0022, 24, 16), bloodM); scene.add(drop);
-const trickle = new THREE.Mesh(sweep([0, 0.25, 0.5, 0.75, 1].map(k => CC.clone().addScaledVector(dI, 0.0075 * k).addScaledVector(nZ, Math.cos(0.1 * k) * RS * (1.0 - 0.1 * k * k)).addScaledVector(bI, 0.0006 * Math.sin(k * 3))), (u) => 0.0007 * (1 - 0.3 * u) + 0.0003, { seg: 24, sides: 8, capEnd: 0.2, capStart: 0.1 }), bloodM); scene.add(trickle);
+const drop = new THREE.Mesh(new THREE.SphereGeometry(0.0022, 24, 16), bloodM); woundG.add(drop);
+// trickle: let a bead run downhill over the skin (project gravity onto the surface, re-snap each step)
+const flow = [TIP.clone()]; { let p = TIP.clone(), n = nZ.clone(); const back = new THREE.Raycaster();
+  for (let i = 0; i < 9; i++) { const g = V(0, -1, 0).addScaledVector(n, n.y).normalize(); const q = p.clone().addScaledVector(g, 0.0014); back.set(q.clone().addScaledVector(n, 0.004), n.clone().negate());
+    const h = back.intersectObjects(handMeshes, false)[0]; if (!h || h.distance > 0.007) break; n = h.face.normal.clone().transformDirection(h.object.matrixWorld).normalize(); p = h.point.clone(); flow.push(p.clone().addScaledVector(n, 0.0005)); } }
+const trickle = new THREE.Mesh(sweep(flow, (u) => 0.0008 * (1 - 0.35 * u) + 0.0003, { seg: 30, sides: 8, capEnd: 0.25, capStart: 0.1 }), bloodM); woundG.add(trickle);
 // ending props: tiny crusted scab on the fingertip, a picking finger, a road-works barrier
-const scabTip = new THREE.Mesh(blobGeo(0.004, 3, 0.25, 3, 2, [1.6, 0.8, 0.35]), phys({ color: '#5a1e14', roughness: 0.85, clearcoat: 0.2 })); scabTip.position.copy(TIP).add(V(0, 0, 0.0004)); scene.add(scabTip);
-const H2 = new THREE.Group(); scene.add(H2);
-{ const g = sweep([V(0.11, 0.02, 0.01), V(0.06, 0.008, 0.004), V(0.03, 0.003, 0.001), V(0, 0, 0)], (u) => 0.0095 * (1.1 - 0.25 * u), { seg: 50, sides: 18, capEnd: 0.12, up: V(0, 1, 0), ell: [0.9, 1.08] }); H2.add(new THREE.Mesh(g, skinM));
-  const nail = new THREE.Mesh(new THREE.CylinderGeometry(0.0088, 0.0088, 0.013, 20, 1, true, -0.95, 1.9), nailM); nail.rotation.set(-Math.PI / 2, Math.PI / 2, 0, 'YXZ'); nail.position.set(0.0095, 0.0012, 0); H2.add(nail); }
-{ const X = V(0.8, 0.42, 0.25).normalize(), c = V(0.06, 0.05, 0.11).normalize(); const Y = c.clone().addScaledVector(X, -c.dot(X)).normalize(); H2.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, Y, V(0, 0, 0).crossVectors(X, Y))); H2.userData.X = X; }
+const scabTip = new THREE.Mesh(blobGeo(0.003, 3, 0.2, 3, 2, [1.5, 0.75, 0.28]), phys({ color: '#5e2116', roughness: 0.9, clearcoat: 0.1 }));
+{ const Xc = V(0, 0, 1).addScaledVector(nZ, -nZ.z).normalize(); scabTip.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(Xc, V(0, 0, 0).crossVectors(nZ, Xc), nZ)); }
+scabTip.position.copy(TIP).addScaledVector(nZ, 0.0003); scene.add(scabTip);
+// the other hand reaches in, index finger out, to pick at the scab
+const HR = buildHand({ skinM, nailM, sleeveM: mat({ color: '#7d3b3b', roughness: 0.85 }), flex: [[0.05, 0.12, 0.08], [1.1, 1.5, 0.9], [1.15, 1.5, 0.9], [1.1, 1.4, 0.85]], thumb: [0.9, 0.6], spread: 0.03 });
+const H2 = new THREE.Group(); H2.add(HR.group); scene.add(H2);
+{ const A = V(-0.75, -0.42, -0.5).normalize(); const Y = V(0, 1, 0).addScaledVector(A, -A.y).normalize(); const Z = V(0, 0, 0).crossVectors(A, Y);
+  H2.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(A, Y, Z)); HR.group.position.copy(HR.tips[0]).negate(); H2.userData.X = A.clone().negate(); }
 const sign = new THREE.Group(); scene.add(sign);
 { const st = canvasTex(128, 32, (c, w, h) => { for (let i = -2; i < 12; i++) { c.fillStyle = i % 2 ? '#1d1d1f' : '#FFA51F'; c.beginPath(); c.moveTo(i * 12, 0); c.lineTo(i * 12 + 12, 0); c.lineTo(i * 12 + 24, h); c.lineTo(i * 12 + 12, h); c.fill(); } });
   box(0.016, 0.004, 0.0008, new THREE.MeshBasicMaterial({ map: st, toneMapped: false }), 0, 0.009, 0, sign); for (const s of [1, -1]) { box(0.0009, 0.009, 0.0009, mat({ color: '#eee' }), s * 0.006, 0.0045, 0, sign); box(0.004, 0.0008, 0.003, mat({ color: '#333' }), s * 0.006, 0.0004, 0, sign); }
@@ -308,10 +334,13 @@ const IN0 = T.tiny - 0.3, IN1 = T.so - 0.25;
 const Wp = (x, y, z) => W0.clone().add(V(x, y, z));
 const C = 0.012;
 const cam = camPath([
-  { t: 0, pos: V(0.2, 1.2, 0.36), look: V(-0.03, 0.975, 0.02), fov: 30, drift: 0.05 },
-  { t: T.slice + 0.5, pos: V(0.16, 1.14, 0.3), look: TIP.clone().add(V(0.02, -0.005, 0)), fov: 30 },
-  { t: T.within + 0.4, pos: TIP.clone().add(V(0.07, 0.07, 0.17)), look: TIP.clone(), fov: 30 },
-  { t: IN0, pos: TIP.clone().add(V(0.022, 0.022, 0.07)), look: TIP.clone(), fov: 30 },
+  { t: 0, pos: V(X1 + 0.12, 1.08, 0.36), look: V(X1 - 0.03, 0.975, 0.03), fov: 30, drift: 0.03 },
+  { t: 0.42, pos: V(X1 + 0.1, 1.07, 0.33), look: V(X1 - 0.035, 0.98, 0.035), fov: 30 },
+  { t: 0.55, pos: V(X1 + 0.09, 1.065, 0.32), look: V(X1 - 0.035, 0.98, 0.035), fov: 30 },
+  { t: 0.55 + C, pos: V(0.1, 1.17, 0.38), look: V(-0.02, 0.99, 0.04), fov: 30, drift: 0.02 },
+  { t: 1.15, pos: V(0.09, 1.16, 0.355), look: V(-0.02, 0.99, 0.04), fov: 30 },
+  { t: T.within + 0.3, pos: TIP.clone().add(V(0.06, 0.08, 0.18)), look: TIP.clone().add(V(0, -0.008, 0)), fov: 30 },
+  { t: IN0, pos: TIP.clone().add(V(0.025, 0.035, 0.07)), look: TIP.clone(), fov: 30 },
   { t: IN0 + C, pos: Wp(0.9, -0.2, 7.6), look: Wp(0, -0.85, 0), fov: 34, drift: 0.06 },
   { t: T.plat - 0.1, pos: Wp(0.7, -0.3, 6.6), look: Wp(0, -0.8, 0) },
   { t: T.plat + 0.7, pos: Wp(0.55, -0.55, 2.6), look: Wp(-0.3, -0.8, 0), drift: 0.05 },
@@ -338,8 +367,8 @@ const cam = camPath([
   { t: T.patch + 0.2, pos: Wp(0.1, 0.3, 4.1), look: Wp(0, -0.2, 0) },
   { t: T.scar, pos: Wp(0.5, -0.4, 7.2), look: Wp(0, -0.9, 0), drift: 0.04 },
   { t: IN1, pos: Wp(0.45, -0.4, 7.4), look: Wp(0, -0.9, 0) },
-  { t: IN1 + C, pos: TIP.clone().add(V(0.06, 0.05, 0.11)), look: TIP.clone().add(V(0.012, 0.002, 0)), fov: 30, drift: 0.03 },
-  { t: T.end, pos: TIP.clone().add(V(0.05, 0.045, 0.1)), look: TIP.clone().add(V(0.012, 0.002, 0)), fov: 30 },
+  { t: IN1 + C, pos: TIP.clone().add(V(0.04, 0.12, 0.21)), look: TIP.clone().add(V(0.015, -0.005, 0)), fov: 30, drift: 0.03 },
+  { t: T.end, pos: TIP.clone().add(V(0.035, 0.11, 0.19)), look: TIP.clone().add(V(0.015, -0.005, 0)), fov: 30 },
 ]);
 const o3 = new THREE.Object3D(), tmpV = V(0, 0, 0);
 // neutrophil schedule (stateless): germ j belongs to cell j%3, eaten at fixed times
@@ -356,16 +385,29 @@ const update = (t) => {
   const inside = t > IN0 && t < IN1, Wy = W0.y;
   SG.visible = inside;
   // ---------------- kitchen ----------------
-  const chop = t < T.slice - 0.35 ? 0.5 + 0.5 * Math.cos(t * 6.5) : 0; const slip = smooth(span(t, T.slice - 0.28, T.slice + 0.02)); const back = smooth(span(t, T.slice + 0.15, T.slice + 0.75));
-  const kx0 = tom.position.x + 0.014, kx1 = TIP.x + 0.002;
-  knife.position.set(lerp(lerp(kx0, kx1, slip), kx0 + 0.05, back), BT + 0.047 + 0.032 * chop + lerp(0, TIP.y - BT - 0.045 + 0.004, slip) * (1 - back) + 0.05 * back, tom.position.z - 0.105);
-  knife.rotation.set(0.1 + 0.08 * chop, 0.12 * slip * (1 - back), 0.05 * back);
-  const cutK = smooth(span(t, T.slice - 0.05, T.slice + 0.1)) * (t < IN1 ? 1 : 0); cutM.opacity = cutK; cutLine.visible = cutK > 0.01;
-  const dk = easeOut(span(t, T.slice + 0.15, T.within + 1.2)) * (t < IN1 ? 1 : 0); drop.visible = dk > 0.01; drop.scale.set(Math.max(0.01, dk * 0.85), Math.max(0.01, dk * 0.85), Math.max(0.01, dk * 0.5)); drop.position.copy(TIP).addScaledVector(nZ, 0.0007 * dk).addScaledVector(dI, 0.0008 * dk);
-  const tk = smooth(span(t, T.within + 0.8, IN0)) * (t < IN1 ? 1 : 0); trickle.visible = tk > 0.01; grow(trickle, tk);
+  // knife: finishes a slice (0-0.3s), lifts and drifts left, comes down on the finger (contact ~0.95s), bites, then the hand flinches
+  const KZ = TIP.z - 0.15, ka = 0.07, zl = TIP.z - KZ, edgeOff = 0.045 * Math.cos(ka) + zl * Math.sin(ka);
+  const tC = T.slice + 0.17, tA = 0.3, tB = 0.55;
+  const yTop = BT + 0.1, yBoard = BT + 0.0015 + 0.045 * Math.cos(ka) + (tom.position.z - KZ) * Math.sin(ka);
+  let kx, ky, kr = 0;
+  if (t < tA) { kx = X1; ky = lerp(yBoard + 0.03, yBoard, smooth(span(t, 0, tA))); }
+  else if (t < tB) { const u = smooth(span(t, tA, tB)); kx = lerp(X1, XS + 0.004, u); ky = lerp(yBoard, yTop + edgeOff, u); }
+  else if (t < tC + 0.12) { const u = span(t, tB, tC); kx = XS + 0.004 * (1 - u); ky = lerp(yTop + edgeOff, TIP.y + edgeOff, u * u) - 0.0012 * smooth(span(t, tC, tC + 0.08)); }
+  else { const u = easeOut(span(t, tC + 0.12, tC + 0.55)); kx = XS + 0.04 * u; ky = TIP.y + edgeOff - 0.0012 + 0.07 * u; kr = 0.15 * u; }
+  knife.position.set(kx, ky, KZ + 0.012 * Math.sin(t * 9) * (t < tA ? 1 : 0)); knife.rotation.set(ka, 0, kr);
+  knife.visible = t < IN1 && t < tC + 1.2;
+  // slice falls over to the right
+  const fall = easeOut(span(t, 0.22, 0.6)); slab.rotation.z = -fall * (Math.PI / 2 - 0.05); slab.position.x = X1 + 0.009 + fall * 0.004 - 0.009 * (1 - fall); slab.visible = t < IN0;
+  // flinch: the hand jerks back and up, then settles back down
+  const fl = smooth(span(t, tC + 0.04, tC + 0.2)) * (1 - smooth(span(t, tC + 0.45, T.within + 0.3)));
+  const off = V(-0.03 * fl, 0.018 * fl, 0.004 * fl); HL.group.position.copy(HP).add(off); woundG.position.copy(off);
+  const cutK = smooth(span(t, tC, tC + 0.06)) * (t < IN1 ? 1 : 0); cutM.opacity = cutK; cutLine.visible = cutK > 0.01;
+  const dk = easeOut(span(t, tC + 0.25, T.within + 1.2)) * (t < IN1 ? 1 : 0); drop.visible = dk > 0.01; drop.scale.set(Math.max(0.01, dk * 0.95), Math.max(0.01, dk * 0.8), Math.max(0.01, dk * 0.45)); drop.position.copy(TIP).addScaledVector(nZ, 0.0005 * dk);
+  drop.quaternion.setFromUnitVectors(V(0, 0, 1), nZ);
+  trickle.visible = false;
   scabTip.visible = t > IN1;
   const appr = smooth(span(t, T.so + 0.2, T.ripping)) * (1 - smooth(span(t, T.ripping + 0.4, T.ripping + 1.2)) * 0.7);
-  H2.visible = t > IN1; H2.position.copy(TIP).addScaledVector(H2.userData.X, 0.0035 + 0.035 * (1 - appr)).addScaledVector(nZ, 0.004);
+  H2.visible = t > IN1; H2.position.copy(TIP).addScaledVector(H2.userData.X, 0.004 + 0.05 * (1 - appr)).addScaledVector(nZ, 0.006);
   const sk = easeOut(span(t, T.ripping + 0.3, T.ripping + 0.6)); sign.visible = t > IN1 && sk > 0.01; sign.scale.setScalar(Math.max(0.001, sk)); sign.position.copy(TIP).add(V(0.002, 0.0035, 0.002)); sign.rotation.y = 0.2;
   // ---------------- inside ----------------
   if (inside) {
@@ -433,7 +475,7 @@ const update = (t) => {
   if (inside) aimShadow([W0.x, W0.y - 0.6, 0], 3.2); else aimShadow([TIP.x, TIP.y, TIP.z], 0.3);
   setFocus(cs.dist, inside ? 0.0012 : 0.00045); setVignette(inside ? 0.5 : 0.18); if (post.bloom) post.bloom.enabled = !inside;
   const vis = (a, b, f = 0.25) => span(t, a, a + f) * (1 - span(t, b - f, b));
-  showLabel('cut', TIP, [240, -300], vis(T.slice + 0.2, IN0 - 0.1));
+  showLabel('cut', TIP.clone().add(woundG.position), [240, -300], vis(T.slice + 0.2, IN0 - 0.1));
   showLabel('art', Wp(xw(VY) + 0.25, VY + 0.12, 0.05), [120, -420], vis(IN0 + 0.4, T.plat - 0.15));
   showLabel('plat', PL[0].m.position.clone().add(W0), [-60, -420], vis(T.plat, T.plug - 0.15));
   showLabel('plug', Wp(-0.05, VY + 0.05, 0.1), [200, 380], vis(T.plug - 0.1, T.release + 0.1));

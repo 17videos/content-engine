@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { TL, scene, camera, sun, canvasTex, rnd, mat, label, showLabel, run, cue, span, ease, easeOut, smooth, lerp, usePost, setFocus, setVignette, post, aimShadow, speckle } from '../base.js';
 import { V, cyl, rbox, clouds, camPath } from '../kit.js';
 import { sweep, blobGeo, skinBump, skinTone, phys, fbm3, noise3 } from '../anat.js';
+import { makeCharacter } from '../../toy.js';
 usePost({ ao: true, aoRadius: 0.1, bloom: 0.45, bloomThreshold: 1.6, dof: true });
 
 // =============================== BEACH ===============================
@@ -36,44 +37,43 @@ const flagT = canvasTex(64, 64, (c, w, h) => { c.fillStyle = '#e02b20'; c.fillRe
 const flags = [[-4.5, -9.2], [5.5, -9.6]].map(([x, z]) => { cyl(0.025, 0.03, 2.4, mat({ color: '#f0f0f0' }), x, 1.2, z); const g = new THREE.PlaneGeometry(0.7, 0.5, 12, 6); g.translate(0.35, 0, 0);
   const m = new THREE.Mesh(g, mat({ map: flagT, side: THREE.DoubleSide, roughness: 0.8 })); m.position.set(x, 2.15, z); m.castShadow = true; scene.add(m); m.userData.base = Float32Array.from(g.attributes.position.array); return m; });
 { const shM = phys({ color: '#f4e2d0', roughness: 0.4, clearcoat: 0.5 }); for (let i = 0; i < 9; i++) { const s = new THREE.Mesh(new THREE.SphereGeometry(0.03, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), shM); s.scale.set(1, 0.4, 1.2); s.position.set(-2 + rnd() * 4.5, 0.0, 1.2 + rnd() * 1.5); s.rotation.y = rnd() * 3; scene.add(s); }
-  const thM = phys({ color: '#ff5a7a', roughness: 0.5 }); for (const [x, z, r] of [[0.95, 0.75, 0.3], [1.1, 0.68, 0.1]]) { const s = new THREE.Shape(); s.absellipse(0, 0, 0.045, 0.12, 0, Math.PI * 2);
-    const m = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: 0.015, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.004 }), thM); m.rotation.set(-Math.PI / 2, 0, r); m.position.set(x, 0.01, z); m.castShadow = true; scene.add(m);
-    const st = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.006, 6, 16, Math.PI), mat({ color: '#ffffff' })); st.position.set(x, 0.03, z); st.rotation.set(0, r + Math.PI / 2, 0); scene.add(st); }
+  // flip-flops: foot-shaped two-layer EVA sole (pink top, white base) with a Y strap from the toe post
+  const fs = new THREE.Shape(); fs.moveTo(0, -0.125); fs.bezierCurveTo(0.042, -0.125, 0.046, -0.07, 0.04, -0.02); fs.bezierCurveTo(0.036, 0.03, 0.05, 0.07, 0.048, 0.1);
+  fs.bezierCurveTo(0.046, 0.135, 0.015, 0.15, -0.006, 0.148); fs.bezierCurveTo(-0.035, 0.146, -0.05, 0.12, -0.048, 0.085); fs.bezierCurveTo(-0.046, 0.04, -0.038, 0.0, -0.04, -0.04); fs.bezierCurveTo(-0.044, -0.1, -0.035, -0.125, 0, -0.125);
+  const topM = phys({ color: '#ff6b8b', roughness: 0.75 }), baseM = phys({ color: '#f6f2ea', roughness: 0.8 }), strapM = phys({ color: '#2a7fd0', roughness: 0.45, clearcoat: 0.6 });
+  for (const [x, z, r, mir] of [[0.98, 0.72, 0.35, 1], [1.12, 0.64, 0.05, -1]]) { const g = new THREE.Group(); g.position.set(x, 0.0, z); g.rotation.y = r; g.scale.x = mir; scene.add(g);
+    const lay = (d, y, m) => { const e = new THREE.Mesh(new THREE.ExtrudeGeometry(fs, { depth: d, bevelEnabled: true, bevelThickness: 0.003, bevelSize: 0.003, bevelSegments: 2, curveSegments: 24 }), m); e.rotation.x = -Math.PI / 2; e.position.y = y; e.castShadow = e.receiveShadow = true; g.add(e); };
+    lay(0.008, 0.003, baseM); lay(0.007, 0.014, topM);
+    const post = V(0.0, 0.024, -0.095), Lp = V(0.044, 0.024, 0.0), Rp = V(-0.043, 0.024, 0.005);
+    for (const end of [Lp, Rp]) { const mid = post.clone().lerp(end, 0.5).add(V(0, 0.035, 0)); const m = new THREE.Mesh(sweep([post, mid, end], () => 0.006, { seg: 24, sides: 8, ell: [1, 0.5], capStart: 0.3, capEnd: 0.3 }), strapM); m.castShadow = true; g.add(m); }
+    const nub = new THREE.Mesh(new THREE.SphereGeometry(0.008, 10, 8), strapM); nub.position.copy(post); g.add(nub); }
   const wb = new THREE.Mesh(new THREE.LatheGeometry([[0, 0], [0.035, 0], [0.036, 0.17], [0.02, 0.2], [0.015, 0.22], [0, 0.22]].map(([a, b]) => new THREE.Vector2(a, b)), 24), phys({ color: '#9fd8ff', roughness: 0.05, clearcoat: 1, transparent: true, opacity: 0.7 }));
   wb.rotation.z = Math.PI / 2; wb.position.set(0.85, 0.04, -0.55); wb.castShadow = true; scene.add(wb); }
 const towelT = canvasTex(512, 256, (c, w, h) => { for (let i = 0; i < 9; i++) { c.fillStyle = ['#e6533c', '#f4f1ea', '#1f8fae'][i % 3]; c.fillRect(i * w / 9, 0, w / 9, h); } speckle(c, w, h, 6000, ['rgba(0,0,0,0.25)', 'rgba(255,255,255,0.4)'], 2); });
 { const g = new THREE.PlaneGeometry(1.95, 0.95, 60, 30); g.rotateX(-Math.PI / 2); const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, 0.018 + 0.006 * fbm3(p.getX(i) * 2, p.getZ(i) * 2, 1)); g.computeVertexNormals();
   const tw = new THREE.Mesh(g, phys({ map: towelT, roughness: 0.95, sheen: 1, sheenColor: new THREE.Color('#ffffff') })); tw.position.x = 0.25; tw.receiveShadow = true; scene.add(tw);
   for (const s of [-1, 1]) for (let k = 0; k < 40; k++) { const f = cyl(0.003, 0.003, 0.04, mat({ color: '#f4f1ea' }), 0.25 + s * 0.985, 0.019, -0.46 + k * 0.0236, scene, 4); f.rotation.z = Math.PI / 2 + (rnd() - 0.5) * 0.4; f.castShadow = false; } }
-const skinCol = new THREE.Color('#e4ad88'), tanCol = new THREE.Color('#b8754a');
-const skinM = phys({ color: skinCol.clone(), map: skinTone(), bumpMap: skinBump(), bumpScale: 0.4, roughness: 0.48, sheen: 0.5, sheenColor: new THREE.Color('#ffd8c4'), clearcoat: 0.15, clearcoatRoughness: 0.4 });
+const skinCol = new THREE.Color('#e4ad88'), tanCol = new THREE.Color('#c98c62');
+const skinM = mat({ color: skinCol.clone(), roughness: 0.62 });
 const shortsT = canvasTex(256, 256, (c, w, h) => { c.fillStyle = '#1f6fa8'; c.fillRect(0, 0, w, h); for (let i = 0; i < 18; i++) { c.fillStyle = 'rgba(255,255,255,0.85)'; const x = rnd() * w, y = rnd() * h; c.beginPath(); for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2; c.ellipse(x + Math.cos(a) * 7, y + Math.sin(a) * 7, 5, 3, a, 0, 7); } c.fill(); c.fillStyle = '#ffd21f'; c.beginPath(); c.arc(x, y, 3, 0, 7); c.fill(); } }, [3, 2]);
 const shortsM = phys({ map: shortsT, roughness: 0.7, sheen: 0.6 });
 const hairT = canvasTex(256, 256, (c, w, h) => { c.fillStyle = '#4a2c1a'; c.fillRect(0, 0, w, h); for (let i = 0; i < 1600; i++) { c.strokeStyle = ['#2e1a0f', '#6b4428', '#3a2213', '#80563a'][(rnd() * 4) | 0]; c.globalAlpha = 0.6; c.lineWidth = 1; c.beginPath(); const x = rnd() * w; c.moveTo(x, 0); c.bezierCurveTo(x + 6, h * 0.3, x - 6, h * 0.6, x + (rnd() - 0.5) * 10, h); c.stroke(); } c.globalAlpha = 1; }, [2, 1]);
 const hairM = phys({ map: hairT, bumpMap: hairT, bumpScale: 1.5, roughness: 0.45, sheen: 1, sheenColor: new THREE.Color('#a0704a') });
+// sunbather: the channel's toy-figure character, lying on her back on the towel (head on a rolled towel)
 const P = new THREE.Group(); scene.add(P);
 const Y0 = 0.13;
-const torsoR = (u) => { const pts = [[0, 0.165], [0.18, 0.15], [0.36, 0.135], [0.55, 0.17], [0.75, 0.195], [0.86, 0.18], [0.93, 0.08], [1, 0.055]]; for (let i = 1; i < pts.length; i++) if (u <= pts[i][0]) { const [a, ra] = pts[i - 1], [b, rb] = pts[i]; const k = (u - a) / (b - a); return lerp(ra, rb, k * k * (3 - 2 * k)); } return 0.055; };
-const spine = [V(0.36, Y0, 0), V(0.2, Y0 + 0.005, 0), V(0.0, Y0 + 0.01, 0), V(-0.2, Y0 + 0.015, 0), V(-0.36, Y0 + 0.01, 0), V(-0.44, Y0 + 0.0, 0), V(-0.5, Y0 - 0.01, 0)];
-P.add(new THREE.Mesh(sweep(spine, torsoR, { up: V(0, 1, 0), ell: [0.6, 1.0], seg: 120, sides: 36, capStart: 0.08, wob: 0.03, wobF: 6 }), skinM));
-{ const su = 0.66; const sp2 = [spine[3].clone().add(V(0.03, 0, 0)), spine[3].clone().add(V(-0.03, 0, 0))]; P.add(new THREE.Mesh(sweep(sp2, () => torsoR(su) + 0.004, { up: V(0, 1, 0), ell: [0.62, 1.01], seg: 4, sides: 40 }), shortsM)); }
-P.add(new THREE.Mesh(sweep(spine.slice(0, 3), (u) => torsoR(u * 0.33) * 1.06 + 0.004, { up: V(0, 1, 0), ell: [0.64, 1.02], seg: 30, sides: 36, wob: 0.05, wobF: 10 }), shortsM));
-const head = new THREE.Mesh(blobGeo(1, 4, 0.04, 1.5, 2), skinM); head.scale.set(0.1, 0.095, 0.085); head.position.set(-0.62, Y0 + 0.02, 0.0); P.add(head);
-const hair = new THREE.Mesh(blobGeo(1, 4, 0.06, 3, 4), hairM); hair.scale.set(0.108, 0.1, 0.092); hair.position.set(-0.635, Y0 + 0.032, -0.012); P.add(hair);
-const bun = new THREE.Mesh(blobGeo(1, 3, 0.15, 4, 6), hairM); bun.scale.setScalar(0.045); bun.position.set(-0.68, Y0 + 0.12, -0.02); P.add(bun);
-{ const ear = new THREE.Mesh(new THREE.TorusGeometry(0.018, 0.008, 8, 16), skinM); ear.position.set(-0.6, Y0 + 0.03, 0.084); ear.scale.set(1, 1.3, 0.6); P.add(ear); }
-const limb = (pts, rr, ell = [0.85, 1]) => { const m = new THREE.Mesh(sweep(pts, rr, { up: V(0, 1, 0), ell, seg: 70, sides: 22, capEnd: 0.06, capStart: 0.04 }), skinM); P.add(m); return m; };
-for (const s of [-1, 1]) {
-  limb([V(-0.37, Y0 + 0.02, s * 0.19), V(-0.25, Y0 - 0.02, s * 0.245), V(-0.08, Y0 - 0.05, s * 0.255), V(0.06, Y0 - 0.07, s * 0.255), V(0.2, Y0 - 0.085, s * 0.25), V(0.3, Y0 - 0.095, s * 0.245)],
-    (u) => 0.05 * (1 - 0.45 * u) * (1 + 0.12 * Math.exp(-(((u - 0.18) / 0.1) ** 2))) * (1 + 0.08 * Math.exp(-(((u - 0.55) / 0.08) ** 2))));
-  const hd = new THREE.Mesh(blobGeo(1, 3, 0.05, 2, s + 3), skinM); hd.scale.set(0.055, 0.016, 0.035); hd.position.set(0.355, Y0 - 0.105, s * 0.24); P.add(hd);
-  limb([V(0.3, Y0 - 0.005, s * 0.08), V(0.5, Y0 - 0.03, s * 0.095), V(0.72, Y0 - 0.06, s * 0.1), V(0.92, Y0 - 0.07, s * 0.105), V(1.1, Y0 - 0.08, s * 0.11), V(1.15, Y0 - 0.075, s * 0.11)],
-    (u) => 0.088 * (1 - 0.62 * u) * (1 + 0.1 * Math.exp(-(((u - 0.62) / 0.08) ** 2))) * (1 + 0.08 * Math.exp(-(((u - 0.45) / 0.05) ** 2))), [0.8, 1]);
-  P.add(new THREE.Mesh(sweep([V(0.3, Y0 - 0.005, s * 0.08), V(0.42, Y0 - 0.02, s * 0.09), V(0.5, Y0 - 0.03, s * 0.095)], (u) => 0.09 * (1 - 0.1 * u) + 0.006, { up: V(0, 1, 0), ell: [0.82, 1.02], seg: 16, sides: 22, wob: 0.06, wobF: 8 }), shortsM));
-  limb([V(1.12, Y0 - 0.08, s * 0.11), V(1.17, Y0 - 0.05, s * 0.115), V(1.2, Y0 - 0.0, s * 0.12), V(1.205, Y0 + 0.035, s * 0.12)], (u) => 0.034 * (1 + 0.3 * u), [0.6, 1.1]);
-}
-P.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-const SHOULDER = V(-0.3, Y0 + 0.115, 0.1);
+const ch = makeCharacter({ type: 'woman', id: 'sunbather', colors: { body: '#1f8fae', pants: '#e6533c', sleeves: 'none', shorts: true, skin: '#e4ad88', hair: 'bun', hairColor: '#4a2c1a', shoe: '#e4ad88' } });
+ch.matrixAutoUpdate = true; ch.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(0, 0, -1), V(-1, 0, 0), V(0, 1, 0))); ch.position.set(1.2, 0.185, 0.0); P.add(ch);
+const CP = ch.userData.parts; CP.setExpr('happy');
+CP.head.rotation.x = 0.5; CP.arms.forEach((a, i) => { a.sh.rotation.z = (i ? -1 : 1) * 0.14; a.el.rotation.x = -0.15; }); CP.legs.forEach((l, i) => { l.rotation.z = (i ? -1 : 1) * 0.05; }); CP.ankles.forEach(a => { a.rotation.x = -0.35; });
+const skinHeadM = mat({ color: skinCol.clone(), flatShading: true, roughness: 0.72 });
+ch.traverse(o => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = true; const c = o.material.color && o.material.color.getHexString();
+  if (c === 'e4ad88') o.material = o.material.flatShading ? skinHeadM : skinM; });
+CP.ankles.forEach(a => a.traverse(o => { if (o.isMesh) o.material = skinM; }));
+{ const pil = new THREE.Mesh(new THREE.CapsuleGeometry(0.07, 0.42, 6, 18), phys({ map: towelT, roughness: 0.95, sheen: 1 })); pil.rotation.x = Math.PI / 2; pil.position.set(-0.72, 0.085, 0); pil.castShadow = pil.receiveShadow = true; scene.add(pil); }
+scene.updateMatrixWorld(true);
+const SHOULDER = (() => { const v = V(0, 0, 0); CP.arms[1].sh.getWorldPosition(v); const rc = new THREE.Raycaster(v.clone().add(V(0.04, 1, 0)), V(0, -1, 0)); const h = rc.intersectObject(ch, true)[0]; return h ? h.point.clone() : v.add(V(0, 0.06, 0)); })();
+const HEADC = (() => { const v = V(0, 0, 0); CP.head.children[0].getWorldPosition(v); return v; })();
 const umbG = new THREE.Group(); scene.add(umbG);
 { const sd = sun.position.clone().normalize(); umbG.position.set(-0.2 + sd.x / sd.y * 1.9, 0, sd.z / sd.y * 1.9); }
 { cyl(0.018, 0.018, 2.15, phys({ color: '#f2f2f2', roughness: 0.3, clearcoat: 1 }), 0, 1.07, 0, umbG);
@@ -260,9 +260,9 @@ const update = (t) => {
     foams.forEach((f, i) => { const k = ((t * 0.18 + i / 3) % 1); f.position.set(0, 0.02 + 0.02 * (1 - k), SHORE + 0.6 - k * 4.5 + 1.0 * Math.sin(t * 0.8 + i)); f.material.opacity = Math.sin(Math.PI * k) * 0.9; });
     flags.forEach((f, j) => { const p2 = f.geometry.attributes.position, b = f.userData.base; for (let i = 0; i < p2.count; i++) { const x = b[i * 3]; p2.setZ(i, 0.06 * x / 0.7 * Math.sin(x * 9 - t * 7 + j)); } p2.needsUpdate = true; f.geometry.computeVertexNormals(); });
   }
-  const tanK = smooth(span(t, T.takes, T.days + 0.8)); skinM.color.copy(skinCol).lerp(tanCol, tanK);
+  const tanK = smooth(span(t, T.takes, T.days + 0.8)); skinM.color.copy(skinCol).lerp(tanCol, tanK); skinHeadM.color.copy(skinM.color);
   const shade = t > T.so - 0.2; umbG.visible = shade; hat.visible = shade; bottle.visible = shade;
-  hat.position.set(-0.64, Y0 + 0.105, -0.01); hat.rotation.set(0.15, 0, 0.3);
+  hat.scale.setScalar(2.9); hat.rotation.set(0, 0, Math.PI / 2 - 0.5); hat.position.copy(HEADC).add(V(-Math.cos(0.5), Math.sin(0.5), 0).multiplyScalar(0.12));
   const uvOn = (W === 'beach' && t < T.gets) ? smooth(span(t, T.sun - 0.4, T.ultra)) : 0;
   beachUV.forEach(a => { const u = (t * 0.9 + a.userData.o) % 1; a.visible = uvOn > 0.01;
     a.position.copy(SHOULDER).add(V(a.userData.dx, 0, a.userData.dz)).addScaledVector(UVD, 0.3 + 0.7 * (1 - u)); a.quaternion.setFromUnitVectors(V(0, -1, 0), UVD.clone().negate()); a.scale.setScalar(Math.max(0.001, uvOn * Math.min(1, (1 - u) * 6))); });
