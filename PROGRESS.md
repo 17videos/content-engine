@@ -267,3 +267,4 @@ Next: town name, then characters and look, then workflow. Still no new videos or
 - Owner picked Pam 2 (grand), Kevin 1 (pure scream) and Kevin 2 (speaking). Saved in `engine/assets/voices/cast/`.
 - `engine/pipeline/lipsync.py` times every letter in a recording and gives the mouth shape for it. Needs /opt/tts/w2v (facebook/wav2vec2-base-960h). Words must be spelled out in its WORDS list.
 - Test scene 2: same story, plus Kevin saying "The knee! The knee moved!" to Pam before he screams, and gestures for Pam. Run `test_scene.py` with /opt/tts/v/bin/python. Bodies move at 12 poses a second, mouths at 24.
+- Test scene 2 rendered and checked (17.4 s, -15 LUFS): `engine/output/dunnowhere-test-2.mp4` (not in git). Sent to the owner, waiting for a verdict. A speech checker hears Kevin's first word as "pick/big" instead of "the".
