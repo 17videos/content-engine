@@ -231,3 +231,9 @@ Next: user picks the secret (what he is building), then thief design, then workf
 ## Concept changed (2026-12-22): ABSURD TOWN (replaces The Part Thief)
 User's decision: one absurd town where impossible things happen and nobody minds. No educational content. All story ideas live here: local news headlines, wrong hires (horse, goose judge), Brian the soup man, the knee in the lake, etc. Bright, silly and visual; keep clear of Welcome to Night Vale (dark, spooky town radio).
 Next: town name, then characters and look, then workflow. Still no new videos or Buffer changes.
+
+## Town name chosen (2026-12-22): DUNNOWHERE
+- YouTube @dunnowhere is taken; @welcometodunnowhere, @dunnowherenews and @dunnowheretown returned 404 (look free, not confirmed). Instagram and TikTok can't be checked from here.
+- A music artist releases as DUNNOWHERE. Use "Welcome to Dunnowhere" as the channel name to stay distinct. No trademark search done.
+- Similar in spirit: Inside Bitsville (animated surreal town), Welcome to Night Vale, Radio Skyline. Keep our own characters and look.
+- Proposed core cast, awaiting user's choice: newsreader, The Horse, Kevin, Brian (soup), Mayor Fog, the Knee.
