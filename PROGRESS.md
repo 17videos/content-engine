@@ -241,5 +241,5 @@ Next: town name, then characters and look, then workflow. Still no new videos or
 ## Dunnowhere cast built (22 Dec 2026)
 - Owner approved the six residents as ideas and asked for them as library assets.
 - Built in `engine/renderer/dunnowhere/`: Pam, Kevin, The Horse, Brian, Mayor Fog, The Knee, plus news desk, mug, spoon and badges. Poses, moods, horse jobs and Brian's soup level are settings. Look: handmade clay miniature.
-- Status: the DESIGNS are waiting for the owner's approval. No videos made, Buffer queue untouched.
-- Next after approval: one short test scene to prove movement and talking, then the town set.
+- Status: all six DESIGNS APPROVED by the owner (22 Dec 2026) and locked. No videos made, Buffer queue untouched.
+- Next: storyboard, then (with the owner's go-ahead) one short test scene to prove movement and talking, then the town set.

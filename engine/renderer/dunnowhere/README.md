@@ -1,5 +1,5 @@
 # Dunnowhere residents (asset library)
-Status: DRAFT, waiting for the owner's approval. Do not use in a video before that.
+Status: APPROVED by the owner, 22 Dec 2026. Do not change a design without asking.
 
 Look: handmade clay miniature. Everyone has half-shut eyes except Kevin.
 
