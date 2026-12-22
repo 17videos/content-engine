@@ -223,3 +223,7 @@ User wants an ORIGINAL concept instead of generic "how it works"; a full account
 - Source: transcript of "Stop Making Shorts Like Ricks Clips" (mr miro), pasted by user. His rules: niche in a few words, 30 episodes in 10 minutes, one repeatable idea, own look and voice, title that opens a question and never answers it, "muted with the name hidden, would they know it's yours?". His channel figures are unverified.
 - Warning: Ricks Clips copies use 2D bean heads in an inked 3D world, so styles D and E risk looking like copies. Earlier recommendation of E is withdrawn until the concept is chosen.
 - Pitched: (1) The Part Thief, "He stole one part from a ___" (recommended), (2) Object Court, (3) First Day Inside. AWAITING USER'S CHOICE. Quick web searches found no direct match, but YouTube itself could not be searched.
+
+## Concept chosen (2026-12-22): The Part Thief, with a bigger mystery
+User approved the thief plus an ongoing mystery. Each episode stands alone; a larger story builds behind it. Silent thief, dry narrator. Vary the story type so it is not templated (YouTube's 2026 guidance excludes templated storylines from earning).
+Next: user picks the secret (what he is building), then thief design, then workflow. The ending is kept OUT of this repo while it is public; it is in the chat of 2026-12-22.
