@@ -217,3 +217,9 @@ User's order: fix batch approval, review videos 1 and 2, assess quality, then a 
 - **Topic 1 (character)**: seven styles A-G published for the user to choose from. Recommended E (simple face, real proportions, jointed hands) with B's hands for anatomy close-ups. AWAITING THE USER'S CHOICE.
 - **Later topics, one at a time**: movement, composition, lighting/textures, pacing, consistency; then anatomy and prop samples, asset library, permanent style guide, QC stage, storyboard previews.
 - **Batch approval.** Buffer's connector edits one post per call, so each asks separately. Allow-rules or Auto mode would also approve unlisted changes, so rejected. Plan: a fixed batch file plus a script that shows the summary, then runs only those edits through Buffer's API under one approval and reports each result. Buffer docs confirm `editPost` accepts `dueAt`; free plan includes an API key and 600 requests/day. Needs `api.buffer.com` allowed and a key saved through the secure form. NOT built or tested yet.
+
+## Concept reset (2026-12-22): idea first, then character, then workflow
+User wants an ORIGINAL concept instead of generic "how it works"; a full account flip is allowed. Style choice A-G is paused.
+- Source: transcript of "Stop Making Shorts Like Ricks Clips" (mr miro), pasted by user. His rules: niche in a few words, 30 episodes in 10 minutes, one repeatable idea, own look and voice, title that opens a question and never answers it, "muted with the name hidden, would they know it's yours?". His channel figures are unverified.
+- Warning: Ricks Clips copies use 2D bean heads in an inked 3D world, so styles D and E risk looking like copies. Earlier recommendation of E is withdrawn until the concept is chosen.
+- Pitched: (1) The Part Thief, "He stole one part from a ___" (recommended), (2) Object Court, (3) First Day Inside. AWAITING USER'S CHOICE. Quick web searches found no direct match, but YouTube itself could not be searched.
