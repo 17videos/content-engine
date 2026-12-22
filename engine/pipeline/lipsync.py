@@ -2,7 +2,7 @@
 align(wav, script) -> [(viseme, start, end)], [(word, start, end)]. script: 'word' entries spelled as groups, see WORDS."""
 import numpy as np,soundfile as sf,torch,torchaudio.functional as AF
 WORDS={k:[tuple(p.split(':')) for p in v.split()] for k,v in {
-'good':'g:K oo:UW d:L','evening':'e:IY v:FV e:IH n:L i:IH ng:K','dunnowhere':'d:L u:AA nn:L o:OW w:UW here:EH','the':'th:TH e:EH','horse':'h:AO or:AO se:SZ','has':'h:EH a:AE s:SZ','been':'b:MBP ee:IH n:L','promoted':'p:MBP r:R o:OW m:MBP o:OW t:L e:IH d:L','and':'a:AE nd:L','knee':'kn:L ee:IY','in':'i:IH n:L','lake':'l:L a:EH ke:K','bent':'b:MBP e:EH nt:L','officials':'o:AA ff:FV i:IH ci:SH a:AA l:L s:SZ','say':'s:SZ a:EH y:IY','this':'th:TH i:IH s:SZ','is':'i:IH s:SZ','fine':'f:FV i:AA n:L e:L','moved':'m:MBP o:UW v:FV ed:L'}.items()}
+'good':'g:K oo:UW d:L','evening':'e:IY v:FV e:IH n:L i:IH ng:K','dunnowhere':'d:L u:AA nn:L o:OW w:UW here:EH','the':'th:TH e:EH','horse':'h:AO or:AO se:SZ','has':'h:EH a:AE s:SZ','been':'b:MBP ee:IH n:L','promoted':'p:MBP r:R o:OW m:MBP o:OW t:L e:IH d:L','and':'a:AE nd:L','knee':'kn:L ee:IY','in':'i:IH n:L','lake':'l:L a:EH ke:K','bent':'b:MBP e:EH nt:L','officials':'o:AA ff:FV i:IH ci:SH a:AA l:L s:SZ','say':'s:SZ a:EH y:IY','this':'th:TH i:IH s:SZ','is':'i:IH s:SZ','fine':'f:FV i:AA n:L e:L','welcome':'w:UW e:EH l:L c:K o:AA me:MBP','to':'t:L o:UW','population':'p:MBP o:AA p:MBP u:UW l:L a:EH ti:SH o:IH n:L','roughly':'r:R ou:AA gh:FV l:L y:IY',"where's":"wh:UW ere:EH 's:SZ","there's":"th:TH ere:EH 's:SZ",'there':'th:TH ere:EH','number':'n:L u:AA m:MBP b:MBP er:R','six':'s:SZ i:IH x:K','a':'a:AA','five':'f:FV i:AA ve:FV','seven':'s:SZ e:EH v:FV e:IH n:L','no':'n:L o:OW','moved':'m:MBP o:UW v:FV ed:L'}.items()}
 _m=None
 def align(path,text):
     global _m

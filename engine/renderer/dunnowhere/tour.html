@@ -1,0 +1,38 @@
+<!doctype html><meta charset=utf8><style>body{margin:0}canvas{display:block}</style><canvas id=c></canvas>
+<script type="importmap">{"imports":{"three":"/engine/node_modules/three/build/three.module.js","three/addons/":"/engine/node_modules/three/examples/jsm/"}}</script>
+<script type=module>
+// Town tour: the reveal, Kevin and number six, Pam. window.init(cfg), window.frame(t). Pure function of t.
+import * as THREE from 'three';import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import * as K from './cast.js';import * as W from './town.js';
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ss=(a,b,t)=>{t=cl((t-a)/(b-a));return t*t*(3-2*t);},mix=(a,b,t)=>Array.isArray(a)?a.map((v,i)=>v+(b[i]-v)*t):a+(b-a)*t;
+let S,cam,C,R,F,A={},T,sun,uT={value:0};
+const back=(a,b,t)=>{const x=cl((t-a)/(b-a))-1;return t<=a?0:1+2.4*x*x*x+1.4*x*x;}; // eases in with one small overshoot
+window.init=async f=>{F=f;T=f.t;await new FontFace('DunnoSign','url(/engine/renderer/fonts/DunnoSign.woff2)').load().then(x=>document.fonts.add(x));R=new THREE.WebGLRenderer({canvas:c,antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(1);R.setSize(f.w,f.h);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.82;R.debug.onShaderError=(gl,p,v,q)=>console.error(gl.getShaderInfoLog(q)||gl.getShaderInfoLog(v)||'link');
+ S=new THREE.Scene();S.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;S.environmentIntensity=.38;A.town=W.town();S.add(A.town);W.sky(S);
+ for(const n of['pam','kevin','knee']){A[n]=K.CAST[n]();S.add(A[n]);}const d=K.desk();d.position.z=.40;S.add(d);A.knee.position.set(-1.35,-.2,-7.5);A.knee.rotation.y=58*Math.PI/180;A.knee.scale.setScalar(1.75);A.knee.traverse(o=>{if(o.isMesh&&o.geometry.type==='CircleGeometry')o.visible=false;});
+ sun=new THREE.DirectionalLight('#ffe9cf',2.9);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);sun.shadow.radius=7;sun.shadow.normalBias=.035;sun.shadow.bias=-.0008;S.add(sun,sun.target);const rim=new THREE.DirectionalLight('#cfe0ff',1.5);rim.position.set(5,5.3,-5);S.add(rim);S.add(new THREE.HemisphereLight('#ffffff',W.TOWN.haze,.6));
+ cam=new THREE.PerspectiveCamera(26,f.w/f.h,.8,160);C=new EffectComposer(R,new THREE.WebGLRenderTarget(f.w,f.h,{type:THREE.HalfFloatType,samples:4}));C.setPixelRatio(1);C.setSize(f.w,f.h);C.addPass(new RenderPass(S,cam));const g=new GTAOPass(S,cam,f.w,f.h);g.blendIntensity=.8;g.updateGtaoMaterial({radius:.16,distanceExponent:1.4,thickness:1,scale:1.1,samples:12});C.addPass(g);C.addPass(new OutputPass());};
+const blink=(t,ts,open)=>{let v=open;for(const b of ts)v=Math.min(v,mix(0,open,cl(Math.abs(t-b)/.17)));return v;};
+// bodies hold each pose for two frames; mouths change on every frame
+const say=(L,t,k=1)=>{const[n,a]=L[Math.min(L.length-1,Math.round(t*F.fps))],o=[0,0,0,0,0,0,0];n.forEach((x,q)=>K.VIS[x].forEach((v,j)=>o[j]+=v*[.25,.5,.25][q]));const g=n[1]==='rest'?1:(.62+.6*a)*k;o[1]*=g;o[2]*=g;return o;},lerpV=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k);
+window.frame=tt=>{const t=Math.floor(tt*12+1e-6)/12,L=(l,x)=>l[Math.min(l.length-1,Math.round(x*F.fps))][1],amp=L(F.mouth,t),KA=L(F.kmouth,t),w=(a,b,c,d)=>ss(a,b,t)*(1-ss(c,d,t));A.town.userData.lake(t*2.2);
+ {const u=A.pam.userData,B=u.bones;u.pose('desk','normal');const pr=w(T.pop-.2,T.pop+.15,T.rough-.1,T.rough+.2),sh=w(T.rough-.05,T.rough+.18,T.rough+.65,T.rough+1),no=w(T.no-.25,T.no,T.no+.6,T.no+1.0);
+  B.head.rotation.x=.06*amp-.12*pr+.05*no;B.head.rotation.z=.11*sh-.05*no;B.head.rotation.y=.12*Math.sin((t-T.no+.25)*9)*no;B.chest.rotation.x=.012*Math.sin(t*2.1)-.03*pr;
+  const D={uR:[-.42,-1,.35],lR:[.75,-.22,1]},G={uR:[-.70,-.70,.35],lR:[-.55,.55,.7]};u.aim('R',mix(D.uR,G.uR,Math.max(pr,sh)),mix(D.lR,G.lR,Math.max(pr,sh)));u.rig.twist('R',.9*Math.max(pr,sh)+.55*Math.sin((t-T.rough)*11)*sh);u.set.grip('R',mix(.35,.02,Math.max(pr,sh)));
+  const o=blink(t,F.blinks,mix(.56,.44,Math.max(pr,no)));u.set.eyes.lid(o,o);u.set.eyes.look(0,0);u.set.talk(say(F.mouth,tt,1.3));}
+ {const g=A.kevin,u=g.userData;u.pose('stand','normal');const a5=back(T.five-.32,T.five+.05,t),a7=back(T.seven-.32,T.seven+.05,t),q0=w(T.say-.1,T.say+.2,T.five-.45,T.five-.15),dr=ss(T.sayEnd+.25,T.sayEnd+.6,t),l5=ss(T.five-.4,T.five-.1,t),l7=ss(T.seven-.4,T.seven-.1,t),l0=ss(T.seven+.45,T.seven+.75,t);
+  const yw=mix(mix(-24,-14,l5),12,l7)*(1-l0)+0*l0;g.position.set(-4.72,.05,-15.95);g.rotation.y=yw*Math.PI/180;
+  const rest={u:[.2,-1,0],l:[.07,-1,.22],g:.35,tw:.95},shr={u:[.45,-1,.25],l:[.75,.35,.8],g:.05,tw:-.6},pt={u:[1,.12,.15],l:[1,.32,.05],g:0,tw:.2},sag={u:[.85,-.35,.2],l:[.75,-.55,.35],g:.25,tw:.5},Lp=(a,b,k)=>Object.fromEntries(Object.keys(a).map(n=>[n,mix(a[n],b[n],k)])),m=v=>[-v[0],v[1],v[2]];
+  let r=Lp(Lp(rest,shr,q0),pt,a5),l=Lp(Lp(rest,shr,q0),pt,a7);r=Lp(r,sag,dr*.7);l=Lp(l,sag,dr*.7);const b=.08*KA;u.aim('R',m([r.u[0],r.u[1]+b,r.u[2]]),m(r.l));u.aim('L',[l.u[0],l.u[1]+b,l.u[2]],l.l);u.rig.twist('L',l.tw);u.rig.twist('R',-r.tw);u.set.grip('L',l.g);u.set.grip('R',r.g);
+  u.bones.head.rotation.y=(-.42*l5*(1-l7)+.42*l7*(1-l0)-.30*(1-l5));u.bones.head.rotation.x=.16*(1-ss(T.say-.3,T.say,t))-.10*KA+.06*dr;u.bones.head.rotation.z=.05*Math.sin(t*9)*KA+.10*dr;
+  u.set.eyes.lid(blink(t,[T.say-.35,T.sayEnd+.35],1.02));u.set.eyes.look(-.4*(1-l5)-.38*l5*(1-l7)+.38*l7*(1-l0),0);u.brow(mix(.6,1.35,Math.max(KA,l0)));let v=tt>=T.say&&tt<T.sayEnd+.05?say(F.kmouth,tt,1.4):K.VIS.rest;u.set.talk(lerpV(v,[.7,.06,.10,.4,0,0,-.18],ss(T.sayEnd,T.sayEnd+.2,tt)));}
+ {const u=A.knee.userData,b=u.bones;b.root.position.y=.30;b.thigh.rotation.x=-.16;b.shin.rotation.x=.14;u.boat.position.y=.105+.03*Math.sin(t*2.6);u.boat.rotation.z=.05*Math.sin(t*2.6+1);}
+ // cameras move on every frame so the glide stays smooth
+ const sh=tt<T.s2-1e-6?0:tt<T.s3-1e-6?1:tt<T.s4-1e-6?2:3,V=(...a)=>new THREE.Vector3(...a),lk=(p,q,f)=>{cam.fov=f;cam.updateProjectionMatrix();cam.position.copy(p);cam.lookAt(q);},lit=(x,y,z,r)=>{sun.target.position.set(x,y,z);sun.position.set(x-16,y+24,z+22);const s=sun.shadow.camera;Object.assign(s,{left:-r,right:r,top:r,bottom:-r,near:.1,far:75});s.updateProjectionMatrix();};
+ if(sh===0){const k=ss(.35,2.6,tt)*.94+.06*cl(tt/T.s2);lk(V(2.3,3.1,6.2).lerp(V(2.55,1.75,3.9),k),V(5.6,8.6,-17).lerp(V(5.2,1.72,-2.2),k),34);lit(5,2,-9,15);}
+ if(sh===1){const k=(tt-T.s2)*.02;lk(V(0,1.75,8.6-k*3),V(0,1.58,0),21);lit(0,2,-6,14);}
+ if(sh===2){const k=(tt-T.s3)*.05;lk(V(-5.0,1.7,-3.6-k*3),V(-5.02,1.42,-16),22);lit(-5,1.5,-16.5,6);}
+ if(sh===3){const k=(tt-T.s4)*.035;lk(V(-.05,1.62,5.7-k*2),V(.06,1.52,0),21);lit(0,2,-6,14);}
+ S.updateMatrixWorld(true);C.render();const er=R.getContext().getError();if(er||R.getContext().isContextLost())throw Error('GL '+er);};
+window.ready=true;
+</script>

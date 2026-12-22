@@ -268,3 +268,9 @@ Next: town name, then characters and look, then workflow. Still no new videos or
 - `engine/pipeline/lipsync.py` times every letter in a recording and gives the mouth shape for it. Needs /opt/tts/w2v (facebook/wav2vec2-base-960h). Words must be spelled out in its WORDS list.
 - Test scene 2: same story, plus Kevin saying "The knee! The knee moved!" to Pam before he screams, and gestures for Pam. Run `test_scene.py` with /opt/tts/v/bin/python. Bodies move at 12 poses a second, mouths at 24.
 - Test scene 2 rendered and checked (17.4 s, -15 LUFS): `engine/output/dunnowhere-test-2.mp4` (not in git). Sent to the owner, waiting for a verdict. A speech checker hears Kevin's first word as "pick/big" instead of "the".
+
+## The town (22 Dec 2026)
+- Owner said "Build the town next" after test scene 2. `engine/renderer/dunnowhere/town.js` is one connected set: news desk, lake and Knee, welcome sign, jetty, and Main Street (Bread Again, numbers 5, 7 and 8, the gap where 6 should be, Town Hall, Soup, Office, bus stop). Waiting for the owner's approval.
+- Use it in any scene: `import * as W from './town.js'; W.town(); W.sky(scene)`. Stills: `studio.html` with `town:1`. Sign font: Lilita One (OFL, free for commercial use).
+- `engine/pipeline/same_voice.py` speaks new lines in Pam's or Kevin's approved voice (needs /opt/tts/base = Qwen3-TTS-12Hz-1.7B-Base, Apache-2.0). Its match score is weak evidence; always listen.
+- `engine/pipeline/talk.py`: shared helpers for placing lines and making mouth tracks. `tour.py` + `tour.html`: the 15.5 s town tour, a good template for new scenes.
