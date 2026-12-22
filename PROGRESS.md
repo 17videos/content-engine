@@ -247,3 +247,10 @@ Next: town name, then characters and look, then workflow. Still no new videos or
 ## Account launch notes saved (22 Dec 2026)
 - `docs/account-launch-notes.md`: setup checklist from a video the owner shared. Parked: use it when recreating accounts and re-uploading, after ideation.
 - Test-scene storyboard shown to the owner; waiting for a go-ahead to animate it privately.
+
+## First Dunnowhere test scene (22 Dec 2026)
+- Owner approved animating the storyboard as a PRIVATE test, not for posting. Made: `engine/output/dunnowhere-test-1.mp4` (14 s, 1080x1920; not in git).
+- Rebuild: `test_scene.py OUT` (sound, timing, lip sync), `film.cjs OUT/cfg.json OUT/full 3` (about 8 min), then ffmpeg. All in `engine/renderer/dunnowhere/`.
+- Choices: 12 poses a second like stop-motion; Pam's voice is Kokoro `bf_emma` at 0.88 speed (flattest of eight measured).
+- Checked: every frame, cuts, loudness (-15.6 LUFS). Sound checked by measurement only, needs the owner's ears.
+- Waiting for the owner's verdict. Not yet: captions, town set. Buffer queue untouched.

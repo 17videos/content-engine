@@ -1,0 +1,43 @@
+<!doctype html><meta charset=utf8><style>body{margin:0}canvas{display:block}</style><canvas id=c></canvas>
+<script type="importmap">{"imports":{"three":"/engine/node_modules/three/build/three.module.js","three/addons/":"/engine/node_modules/three/examples/jsm/"}}</script>
+<script type=module>
+// First Dunnowhere test scene. window.init(cfg) then window.frame(t). Everything is a pure function of t.
+import * as THREE from 'three';import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import * as K from './cast.js';
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ss=(a,b,t)=>{t=cl((t-a)/(b-a));return t*t*(3-2*t);},mix=(a,b,t)=>Array.isArray(a)?a.map((v,i)=>v+(b[i]-v)*t):a+(b-a)*t;
+let S,cam,C,R,F,A={},T,sun,uT={value:0};
+const back=(a,b,t)=>{const x=cl((t-a)/(b-a))-1;return t<=a?0:1+2.4*x*x*x+1.4*x*x;}; // eases in with one small overshoot
+window.init=async f=>{F=f;T=f.t;R=new THREE.WebGLRenderer({canvas:c,antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(1);R.setSize(f.w,f.h);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.82;R.debug.onShaderError=(gl,p,v,q)=>console.error(gl.getShaderInfoLog(q)||gl.getShaderInfoLog(v)||'link');
+ const bg='#e8c98d';S=new THREE.Scene();S.background=new THREE.Color(bg);S.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;S.environmentIntensity=.38;S.fog=new THREE.Fog(bg,17,25);
+ const fl=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.MeshStandardMaterial({color:bg,roughness:1}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;S.add(fl);
+ for(const n of['pam','kevin','horse','knee']){A[n]=K.CAST[n]();S.add(A[n]);}const d=K.desk();d.position.z=.40;S.add(d);
+ A.knee.position.set(-1.35,-.2,-7.5);A.knee.rotation.y=58*Math.PI/180;A.knee.scale.setScalar(1.75);A.horse.userData.job('office');
+ A.knee.traverse(o=>{if(o.isMesh&&o.geometry.type==='CircleGeometry'){const p=o.material.onBeforeCompile;o.material.onBeforeCompile=s=>{p(s);s.uniforms.uT=uT;s.fragmentShader=s.fragmentShader.replace('varying vec2 wp;','varying vec2 wp;uniform vec3 uT3;uniform float uT;'.replace('uniform vec3 uT3;','')).replace('cos(a*34.)','cos(a*34.-uT)').replace('cos(b*30.)','cos(b*30.-uT)');};}});
+ sun=new THREE.DirectionalLight('#ffe9cf',2.9);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);sun.shadow.radius=7;sun.shadow.normalBias=.035;sun.shadow.bias=-.0008;sun.position.set(-4,7.3,5.5);sun.target.position.set(0,1.3,0);Object.assign(sun.shadow.camera,{left:-5.2,right:5.2,top:5.2,bottom:-5.2,near:.1,far:25});S.add(sun,sun.target);const rim=new THREE.DirectionalLight('#cfe0ff',1.5);rim.position.set(5,5.3,-5);rim.target=sun.target;S.add(rim);S.add(new THREE.HemisphereLight('#ffffff',bg,.6));
+ cam=new THREE.PerspectiveCamera(20,f.w/f.h,.1,100);C=new EffectComposer(R,new THREE.WebGLRenderTarget(f.w,f.h,{type:THREE.HalfFloatType,samples:4}));C.setPixelRatio(1);C.setSize(f.w,f.h);C.addPass(new RenderPass(S,cam));const g=new GTAOPass(S,cam,f.w,f.h);g.blendIntensity=.8;g.updateGtaoMaterial({radius:.16,distanceExponent:1.4,thickness:1,scale:1.1,samples:12});C.addPass(g);C.addPass(new OutputPass());};
+const blink=(t,ts,open)=>{let v=open;for(const b of ts)v=Math.min(v,mix(0,open,cl(Math.abs(t-b)/.17)));return v;};
+window.frame=t=>{const i=Math.round(t*12),vs=F.mouth[i]||'flat',amp=F.amp[i]||0;uT.value=t*5;
+ // Pam: tiny nods with her voice, slow blinks, one sideways look, one eyelid at the end
+ {const u=A.pam.userData;u.pose('desk','normal');const look=ss(T.horseIn+.55,T.horseIn+.8,t)*(1-ss(T.s3-.25,T.s3,t)),lift=ss(T.lid,T.lid+.17,t);u.bones.head.rotation.x=.05*amp+.04*ss(T.s5-.1,T.s5+.3,t);u.bones.head.rotation.y=-.16*look;u.bones.chest.rotation.x=.012*Math.sin(t*2.1);const o=blink(t,F.blinks,.56);u.set.eyes.lid(o+.17*lift,o);u.set.eyes.look(-.6*look,0);u.set.mouth(vs);}
+ // Horse: walks in, stands, flicks an ear, then lowers his head to eat
+ {const g=A.horse,u=g.userData,D=1.6,p=ss(T.horseIn,T.horseIn+1.35,t)*.35+cl((t-T.horseIn)/1.35)*.65,yaw=45*Math.PI/180,w=D*(p-1);u.pose('stand','normal');g.position.set(-1.15+w*Math.sin(yaw),0,-1.0+w*Math.cos(yaw));g.rotation.y=yaw;const mv=cl((1-p)*7)*cl(p*20),ph=p*D/1.15*Math.PI*2;
+  for(const[n,o]of[['BL',0],['FL',.25],['BR',.5],['FR',.75]]){const a=ph+o*Math.PI*2;u.bones['up'+n].rotation.x=.30*Math.cos(a)*mv;u.bones['lo'+n].rotation.x=Math.max(0,Math.sin(a+.3))*(n[0]==='F'?.75:.55)*mv;u.bones['hf'+n].rotation.x=Math.max(0,Math.sin(a+.3))*.35*mv;}
+  const gr=ss(T.graze,T.graze+.75,t),nod=.05*Math.sin(ph*2)*mv,ch=gr*Math.sin((t-T.graze)*7)*.035;u.bones.neck.rotation.x=1.25*gr+nod;u.bones.neck2.rotation.x=.62*gr;u.bones.head.rotation.x=-.25*gr+ch;const e=Math.sin(cl((t-T.ear)/.42)*Math.PI*2)*.45;u.bones.ear1.rotation.z=-e;u.bones.tail.rotation.z=.16*Math.sin(t*2.4);u.bones.tail2.rotation.z=.2*Math.sin(t*2.4-.7);u.lid(blink(t,[T.horseIn+1.7,T.s5+.5],.8));}
+ // Kevin
+ {const g=A.kevin,u=g.userData;u.pose('stand','normal');const D=1.15,p=cl((t-T.kevIn)/1.0),x=.68+D*(1-p),mv=cl((1-p)*7)*cl(p*12);let yaw=mix(-90,-42,ss(T.kevIn+.85,T.kevIn+1.2,t));yaw=mix(yaw,-8,ss(T.s3-.5,T.s3-.25,t));const tk=ss(T.notice,T.notice+.35,t),scr=ss(T.scream-.35,T.scream-.05,t);yaw=mix(yaw,-148,tk);yaw=mix(yaw,-8,scr);const sl=ss(T.slump,T.slump+.6,t);yaw=mix(yaw,-20,sl);
+  g.position.set(x,0,-.8);g.rotation.y=yaw*Math.PI/180;const ph=p*Math.PI*2*1.05;
+  if(mv>0){for(const[s,o]of[['L',0],['R',Math.PI]]){const a=ph+o,h=.40*Math.cos(a)*mv,k=Math.max(0,Math.sin(a+.25))*.75*mv,q=h-.0;u.leg(s,[0,-Math.cos(q),Math.sin(q)],[0,-Math.cos(q-k),Math.sin(q-k)]);u.bones['foot'+s].rotation.x=.0;}u.bones.root.position.y=.80-.022*Math.abs(Math.cos(ph))*mv;}
+  else if((tk>0&&tk<1)||(scr>0&&scr<1)){const q=.16*Math.sin(Math.PI*(scr>0?scr:tk));u.leg('L',[0,-1,q],[0,-1,-q]);}
+  const rest={uL:[.2,-1,0],lL:[.07,-1,.22],uR:[-.2,-1,0],lR:[-.07,-1,.22],g:.35,tw:.95},pt={uL:[.18,1.05,.7],lL:[.05,1.0,.75],uR:[-.3,-1,.1],lR:[-.1,-1,.3],g:0,tw:.2},pn={uL:[1,.1,.1],lL:[-.42,1,.1],uR:[-1,.1,.1],lR:[.42,1,.1],g:.7,tw:0},sp={uL:[.12,-1,.25],lL:[.02,-1,.25],uR:[-.12,-1,.25],lR:[-.02,-1,.25],g:.2,tw:.7};
+  const lerp=(a,b,k)=>Object.fromEntries(Object.keys(a).map(n=>[n,mix(a[n],b[n],k)]));let q=lerp(rest,pt,back(T.notice+.2,T.notice+.55,t));q=lerp(q,pn,ss(T.scream-.3,T.scream+.02,t));q=lerp(q,sp,sl);
+  const sw=.35*Math.cos(ph)*mv,sc=ss(T.scream-.05,T.scream+.1,t)*(1-ss(T.screamEnd-.1,T.screamEnd+.1,t)),tr=sc*Math.sin(i*2.6);if(mv>0){q.uL=[.2,-1,-sw];q.lL=[.07,-1,.3-sw];q.uR=[-.2,-1,sw];q.lR=[-.07,-1,.3+sw];}
+  q.uL=[q.uL[0],q.uL[1]+.10*tr,q.uL[2]];q.uR=[q.uR[0],q.uR[1]-.10*tr,q.uR[2]];u.aim('L',q.uL,q.lL);u.aim('R',q.uR,q.lR);u.rig.twist('L',q.tw);u.rig.twist('R',-q.tw);u.set.grip('L',q.g);u.set.grip('R',mix(.35,q.g,ss(T.scream-.3,T.scream,t)));
+  u.bones.head.rotation.y=.13*tr;u.bones.head.rotation.x=-.12*sc+.12*sl-.16*tk*(1-scr);u.bones.spine.rotation.x=.12*sl-.06*sc;u.bones.chest.rotation.x=.2*sl;
+  const star=ss(T.horseIn+.5,T.horseIn+.65,t)*(1-ss(T.s3-.5,T.s3-.35,t));u.set.eyes.lid(sl>0?mix(1.1,.72,sl):blink(t,[T.horseIn+1.15,T.horseIn+1.5],1));u.set.eyes.look(-.25*star,-.25*sl);u.brow(mix(.6,1.4,Math.max(star*.6,scr))-.2*sl);u.set.mouth(sc>.35?'scream':sl>.5?'wobble':star>.5||tk>.3?'small':'flat');}
+ // The Knee bends once, with one overshoot; the boat rides the wave
+ {const u=A.knee.userData,b=back(T.bend,T.bend+.95,t);u.bones.root.position.y=mix(.30,-.38,b);u.bones.thigh.rotation.x=mix(-.16,.20,b);u.bones.shin.rotation.x=mix(.14,-.22,b);const wv=.02+.11*ss(T.bend+.3,T.bend+.7,t)*Math.exp(-Math.max(0,t-T.bend-.7)*.9);u.boat.position.y=.105+wv*Math.sin(t*4.2);u.boat.rotation.z=wv*2.2*Math.sin(t*4.2+1);u.boat.rotation.x=wv*1.5*Math.cos(t*4.2);}
+ // Cameras, one per storyboard picture
+ const sh=t<T.s2?0:t<T.s3?1:t<T.s4?2:t<T.s5?3:4,V=[[0,1.3,2.8],[-.08,1.32,3.75],[-.05,1.45,3.8],[.17,1.36,3.25],[.13,1.45,1.98]][sh],st=[0,T.s2,T.s3,T.s4,T.s5][sh],k=sh===3?1-.05*(t-st):sh===4?1-.02*(t-st):1,sk=sh===2?.018*Math.exp(-Math.max(0,t-T.thud)*5)*(t>=T.thud?1:0)*Math.sin(i*2.9):0,h=V[2]*k,d=h/2/Math.tan(10*Math.PI/180),e=4*Math.PI/180,P=new THREE.Vector3(V[0],V[1]+sk,0);
+ cam.position.set(P.x,P.y+d*Math.sin(e),d*Math.cos(e));cam.lookAt(P);S.updateMatrixWorld(true);C.render();const er=R.getContext().getError();if(er||R.getContext().isContextLost())throw Error('GL '+er);};
+window.ready=true;
+</script>
