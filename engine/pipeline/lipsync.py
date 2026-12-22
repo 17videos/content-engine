@@ -1,0 +1,51 @@
+"""Time every letter of a known script in a recording (wav2vec2 CTC, Apache-2.0) and turn it into mouth shapes.
+align(wav, script) -> [(viseme, start, end)], [(word, start, end)]. script: 'word' entries spelled as groups, see WORDS."""
+import numpy as np,soundfile as sf,torch,torchaudio.functional as AF
+WORDS={k:[tuple(p.split(':')) for p in v.split()] for k,v in {
+'good':'g:K oo:UW d:L','evening':'e:IY v:FV e:IH n:L i:IH ng:K','dunnowhere':'d:L u:AA nn:L o:OW w:UW here:EH','the':'th:TH e:EH','horse':'h:AO or:AO se:SZ','has':'h:EH a:AE s:SZ','been':'b:MBP ee:IH n:L','promoted':'p:MBP r:R o:OW m:MBP o:OW t:L e:IH d:L','and':'a:AE nd:L','knee':'kn:L ee:IY','in':'i:IH n:L','lake':'l:L a:EH ke:K','bent':'b:MBP e:EH nt:L','officials':'o:AA ff:FV i:IH ci:SH a:AA l:L s:SZ','say':'s:SZ a:EH y:IY','this':'th:TH i:IH s:SZ','is':'i:IH s:SZ','fine':'f:FV i:AA n:L e:L','moved':'m:MBP o:UW v:FV ed:L'}.items()}
+_m=None
+def align(path,text):
+    global _m
+    if _m is None:
+        from transformers import AutoProcessor,Wav2Vec2ForCTC
+        _m=(AutoProcessor.from_pretrained('/opt/tts/w2v'),Wav2Vec2ForCTC.from_pretrained('/opt/tts/w2v').eval())
+    P,M=_m;a,sr=sf.read(path);b=AF.resample(torch.tensor(a,dtype=torch.float32),sr,16000);b=(b-b.mean())/(b.std()+1e-6)
+    with torch.no_grad(): lp=torch.log_softmax(M(b[None]).logits[0],-1).numpy()
+    V=P.tokenizer.get_vocab();seq=[];tag=[];W=text.lower().split()
+    for wi,w in enumerate(W):
+        assert ''.join(g for g,_ in WORDS[w])==w,w
+        if wi: seq.append(V['|']);tag.append(None)
+        for gi,(g,v) in enumerate(WORDS[w]):
+            for c in g: seq.append(V[c.upper()]);tag.append((wi,gi,v))
+    # plain CTC Viterbi with blanks between letters
+    S=[0]+[x for s in seq for x in (s,0)];T,N=len(lp),len(S);D=np.full((T,N),-1e9);B=np.zeros((T,N),int);D[0,0]=lp[0,0];D[0,1]=lp[0,S[1]]
+    for t in range(1,T):
+        for n in range(N):
+            c=[(D[t-1,n],n)]+([(D[t-1,n-1],n-1)] if n else [])+([(D[t-1,n-2],n-2)] if n>1 and S[n] and S[n]!=S[n-2] else []);q=max(c);D[t,n]=q[0]+lp[t,S[n]];B[t,n]=q[1]
+    n=N-1 if D[-1,N-1]>D[-1,N-2] else N-2;path=[n]
+    for t in range(T-1,0,-1): n=B[t,n];path.append(n)
+    path=path[::-1];h=len(b)/16000/T;on={}
+    for t,n in enumerate(path):
+        if n%2: on.setdefault((n-1)//2,[t,t])[1]=t
+    G=[]
+    for i,g in enumerate(tag):
+        if g is None or i not in on: continue
+        s,e=on[i][0]*h,(on[i][1]+1)*h
+        if G and G[-1][0][:2]==g[:2]: G[-1][2]=e
+        else: G.append([g,s,e])
+    # each shape holds until the next begins; long gaps between words close the mouth
+    hop=sr//100;env=np.array([np.sqrt((a[i:i+hop]**2).mean()) for i in range(0,len(a),hop)]);loud=env>env.max()*.05;vis=[];wd={}
+    for i,(g,s,e) in enumerate(G):
+        nx=G[i+1][1] if i+1<len(G) else len(a)/sr;end=nx
+        if nx-e>.12:
+            k=int(e*100)
+            while k<int(nx*100) and k<len(loud) and loud[k]: k+=1
+            end=min(nx,max(e,k/100));m=min(int(nx*100),len(loud))
+            while m>k and loud[m-1]: m-=1
+            if i+1<len(G) and m/100<nx: G[i+1][1]=max(end,m/100)   # the letter model fires late on long vowels: start where the voice starts
+        vis.append((g[2],round(s,3),round(end,3)));w=wd.setdefault(g[0],[W[g[0]],s,end]);w[2]=end
+    return vis,[tuple(x) for x in wd.values()],float(D[-1].max()/T)
+if __name__=='__main__':
+    R='/home/user/content-business/engine/assets/voices/cast/'
+    for f,t in (('pam-test1.wav','good evening dunnowhere the horse has been promoted and the knee in the lake has bent officials say this is fine'),('kevin-test1.wav','the knee the knee moved')):
+        v,w,q=align(R+f,t);print(f,'fit',round(q,3));print(' '.join(f'{a}[{b:.2f}-{c:.2f}]' for a,b,c in w));print(' '.join(f'{a}{b:.2f}' for a,b,c in v))

@@ -1,47 +1,57 @@
 """Sound and timing for the first Dunnowhere test scene. python3 test_scene.py OUTDIR
-All sounds are synthesised here or spoken by Kokoro (Apache-2.0)."""
+All sounds are synthesised here or acted by Qwen3-TTS VoiceDesign (Apache-2.0), see assets/voices/cast."""
 import sys,json,numpy as np,soundfile as sf
 from pathlib import Path
 E=Path(__file__).resolve().parents[2];sys.path.insert(0,str(E/'pipeline'))
-import audio as A
-O=Path(sys.argv[1]);SR=24000;FPS=12;rng=np.random.default_rng(3)
-def say(t,v='bf_emma',lang='en-gb',sp=.88):
-    a,_=A.kokoro().create(t,voice=v,speed=sp,lang=lang);a,_=A.trim(np.asarray(a,dtype=np.float32));return a*(.5/np.abs(a).max())
-L=[say(t) for t in ('Good evening, Dunnowhere.','The horse has been promoted.','And the knee in the lake... has bent.','Officials say this is fine.')]
-D=[len(a)/SR for a in L]
-# Kevin's scream: one steady "ah" from the voice model, held and bent upwards by overlapping single voice pulses
-def shout(d=1.28):
-    y,_=A.kokoro().create('ˈɑːː',voice='am_liam',speed=.6,lang='en-us',is_phonemes=True);y=np.asarray(y,float);best=None
-    for i in range(0,len(y)-2400,240):   # steadiest loud, voiced 100 ms
-        w=y[i:i+2400];c=np.correlate(w,w,'full')[2399:];lo,hi=SR//260,SR//75;k=lo+int(np.argmax(c[lo:hi]));q=c[k]/c[0]*np.sqrt((w**2).mean())
-        if best is None or q>best[0]: best=(q,i,k)
-    _,i,P=best;seg=y[max(0,i-P*2):i+2400+P*2];m=int(np.argmax(np.abs(seg[P:3*P])))+P;marks=[]
-    while m+P<len(seg): marks.append(m);m+=P;m=m-P//5+int(np.argmax(np.abs(seg[m-P//5:min(len(seg),m+P//5)]))) if m+P<len(seg) else m
-    n=int(d*SR);o=np.zeros(n+2*P);pos=float(P);r=np.random.default_rng(5);w=np.hanning(2*P)
-    while pos<n:
-        x=pos/n;f=250+130*np.sin(np.pi*min(1,x*1.25)**.7)+9*np.sin(2*np.pi*7*pos/SR);g=seg[(k:=marks[r.integers(len(marks))])-P:k+P]
-        if len(g)==2*P: o[int(pos)-P:int(pos)+P]+=g*w
-        pos+=SR/f
-    o=o[:n];t=np.arange(n)/n;o*=np.minimum(1,t/.04)*np.minimum(1,(1-t)/.22);return o/np.abs(o).max()*.55
-scream=shout()
-sp=A.speech_spans(L[2],.05);gaps=[(sp[i+1][0]-sp[i][1],sp[i+1][0]) for i in range(len(sp)-1)];bentAt=max(gaps)[1] if gaps else D[2]*.7
-q=lambda t:round(t*FPS)/FPS
-T={};T['l0']=.6;T['kevIn']=.95;T['s2']=q(T['l0']+D[0]+.25);T['horseIn']=T['s2']-.1;T['l1']=T['s2']+.3;T['ear']=T['s2']+1.6
-T['s3']=q(max(T['l1']+D[1]+.35,T['horseIn']+2.2));T['graze']=T['s3']-.65;T['l2']=T['s3']+.2;T['bend']=T['l2']+bentAt+.05;T['thud']=T['bend']+.68
-T['notice']=T['bend']+.55;T['s4']=q(T['notice']+1.15);T['scream']=T['s4']+.3;T['screamEnd']=T['scream']+len(scream)/SR;T['slump']=T['screamEnd']+.1
-T['s5']=q(T['screamEnd']+.55);T['l3']=T['s5']+.4;T['lid']=T['l3']+D[3]+.3;end=q(T['lid']+1.25)
-blinks=[T['s2']-.12,T['s4']+.95,T['l3']-.1]
-n=int(end*SR);mix=np.zeros(n);voice=np.zeros(n)
+import lipsync as LS
+O=Path(sys.argv[1]);O.mkdir(parents=True,exist_ok=True);SR=24000;FPS=24;rng=np.random.default_rng(3);C=E/'assets/voices/cast'
+def load(f,pk):
+    a,r=sf.read(C/f);assert r==SR;return a*(pk/np.sqrt(np.mean(a[np.abs(a)>.02]**2)))
+pam,kev,scream=load('pam-test1.wav',.13),load('kevin-test1.wav',.15),load('kevin-scream.wav',.15)
+pv,pw,_=LS.align(C/'pam-test1.wav','good evening dunnowhere the horse has been promoted and the knee in the lake has bent officials say this is fine')
+kv,kw,_=LS.align(C/'kevin-test1.wav','the knee the knee moved')
+W=lambda n,k=0:[w for w in pw if w[0]==n][k]
+cuts=[(0,W('dunnowhere')[2]+.12),(W('the')[1]-.08,W('promoted')[2]+.15),(W('and')[1]-.08,W('bent')[2]+.18),(W('officials')[1]-.08,len(pam)/SR)]
+q=lambda t:round(t*12)/12
+T={};T['l0']=.6;T['kevIn']=.95;T['s2']=q(T['l0']+cuts[0][1]+.15);T['horseIn']=T['s2']-.1;T['l1']=T['s2']+.3;T['ear']=T['s2']+1.7
+at=lambda l,t:T[f'l{l}']+t-cuts[l][0]
+T['prom']=at(1,W('promoted')[1]);T['s3']=q(max(at(1,cuts[1][1])+.2,T['horseIn']+2.2));T['graze']=T['s3']-.65;T['l2']=T['s3']+.2
+T['bend']=at(2,W('bent')[1])-.05;T['thud']=T['bend']+.68;T['notice']=T['bend']+.6;T['s4']=q(T['notice']+1.0)
+T['say']=T['s4']+.42;T['sayEnd']=T['say']+len(kev)/SR;T['scream']=T['sayEnd']+.5;T['screamEnd']=T['scream']+len(scream)/SR;T['slump']=T['screamEnd']+.1
+T['s5']=q(T['screamEnd']+.6);T['l3']=T['s5']+.35;T['say5']=at(3,W('say')[1]);T['fine']=at(3,W('fine')[1]);T['lid']=at(3,cuts[3][1])+.3;end=q(T['lid']+1.3)
+blinks=[T['s2']-.12,T['bend']-.45,T['sayEnd']+.12,T['say5']+.35]
+n=int(end*SR);mix=np.zeros(n);voice=np.zeros(n);kvoice=np.zeros(n)
 def put(b,a,t,g=1.):
     i=int(t*SR);m=min(len(a),n-i);b[i:i+m]+=a[:m]*g
-for i in range(4): put(voice,L[i],T[f'l{i}'])
-# lip sync from Pam's voice: closed / small / open / wide per pose
-mouth=[];amp=[];ref=np.percentile(np.abs(voice[np.abs(voice)>.02]),90)
-for f in range(int(round(end*FPS))+1):
-    s=voice[max(0,int((f/FPS-.01)*SR)):int((f/FPS+.075)*SR)];r=float(np.sqrt((s**2).mean()))/ref if len(s) else 0
-    c=0
-    if r>.05: X=np.abs(np.fft.rfft(s*np.hanning(len(s))))**2;fr=np.fft.rfftfreq(len(s),1/SR);k=(fr>250)&(fr<4500);c=(X[k]*fr[k]).sum()/X[k].sum()
-    mouth.append('flat' if r<.10 else 'wide' if c>1150 else 'open' if r>.52 else 'small');amp.append(round(min(1,r),3))
+def fade(a):
+    a=a.copy();k=int(.012*SR);a[:k]*=np.linspace(0,1,k);a[-k:]*=np.linspace(1,0,k);return a
+for l,(a,b) in enumerate(cuts): put(voice,fade(pam[int(a*SR):int(b*SR)]),T[f'l{l}'],1.28 if l==3 else 1.)
+put(kvoice,fade(kev),T['say'])
+# mouth shapes on the film's clock. Consonants are quick; the vowel after them takes the time
+def track(v,off):
+    o=[];FAST={'MBP','FV','L','K','TH','R'}
+    for k,(name,a,b) in enumerate(v):
+        if o and o[-1][3]: a=o[-1][2]
+        e=b;early=name in FAST and b-a>.11 and k+1<len(v) and abs(v[k+1][1]-b)<.01
+        if early: e=a+.11
+        o.append([name,a,e,early])
+    return [(x,a+off,b+off) for x,a,b,_ in o]
+tr=[]
+for l,(a,b) in enumerate(cuts): tr+=track([x for x in pv if a<=x[1]<b],T[f'l{l}']-a)
+f=[k for k,x in enumerate(tr) if x[0]=='AA'][-1];nm,a,b=tr[f];tr[f:f+1]=[(nm,a,a+(b-a)*.6),('IY',a+(b-a)*.6,b)]   # the long "i" in fine
+ktr=track(kv,T['say'])
+def shape(tr,t):
+    for x,a,b in tr:
+        if a<=t<b: return x
+    return 'rest'
+def lane(tr,sig):
+    ref=np.percentile(np.abs(sig[np.abs(sig)>.02]),92);o=[]
+    for fr in range(int(round(end*FPS))+1):
+        t=fr/FPS;w=sig[max(0,int((t-.03)*SR)):int((t+.05)*SR)];r=float(min(1,np.sqrt((w**2).mean())/ref*1.25)) if len(w) else 0
+        c=[shape(tr,t+d) for d in (-.005,.025,.055)];hit=[x for x in (shape(tr,t+d) for d in (.0,.015,.03)) if x in('MBP','FV')]
+        o.append([[hit[0]]*3 if hit else c,round(r,3)])
+    return o
+mouth,kmouth=lane(tr,voice),lane(ktr,kvoice)
 tt=lambda d:np.arange(int(d*SR))/SR
 def lp(x,a):
     y=np.zeros_like(x);v=0.
@@ -60,8 +70,10 @@ for i in range(3):
 t=tt(.6);cr=np.sign(np.sin(2*np.pi*np.cumsum(46+70*t)/SR))*np.exp(-((t-.32)/.2)**2);cr=lp(cr,.12);put(mix,cr/np.abs(cr).max(),T['bend']-.05,.14)
 t=tt(.7);put(mix,np.sin(2*np.pi*np.cumsum(48+50*np.exp(-t*18))/SR)*np.exp(-t*6),T['thud'],.36)
 t=tt(1.5);spl=lp(rng.standard_normal(len(t)),.35)*np.minimum(1,t/.05)*np.exp(-t*2.8);put(mix,spl/np.abs(spl).max(),T['thud']+.02,.20)
-put(mix,scream,T['scream'],.62)
+put(kvoice,fade(scream),T['scream'],1.0)
 t=tt(.07);put(mix,np.sin(2*np.pi*(1500+1500*t/.07)*t)*np.exp(-t*35),T['lid'],.05)  # the eyelid
-o=voice*1.0+mix;fi=int(.25*SR);o[-fi:]*=np.linspace(1,0,fi);o*=.92/np.abs(o).max();sf.write(O/'mix.wav',o,SR)
-cfg=dict(w=1080,h=1920,fps=FPS,frames=int(round(end*FPS)),t=T,mouth=mouth,amp=amp,blinks=blinks);json.dump(cfg,open(O/'cfg.json','w'))
-print('seconds',end,'frames',cfg['frames'],'bent at',round(bentAt,2),'of',round(D[2],2),'gaps',[(round(a,2),round(b,2)) for a,b in gaps]);print({k:round(v,2) for k,v in T.items()});print(' '.join(m[0]+m[1] for m in mouth))
+rv=np.zeros(n)
+for d,g in ((.031,.10),(.047,.07),(.071,.05)): rv[int(d*SR):]+=(voice+kvoice)[:-int(d*SR)]*g
+o=voice+kvoice+rv*.6+mix;fi=int(.25*SR);o[-fi:]*=np.linspace(1,0,fi);o*=.92/np.abs(o).max();sf.write(O/'mix.wav',o,SR)
+cfg=dict(w=1080,h=1920,fps=FPS,frames=int(round(end*FPS)),t=T,mouth=mouth,kmouth=kmouth,blinks=blinks);json.dump(cfg,open(O/'cfg.json','w'))
+print('seconds',round(end,2),'frames',cfg['frames']);print({k:round(v,2) for k,v in T.items()});print(' '.join(m[0][1] for m in mouth))

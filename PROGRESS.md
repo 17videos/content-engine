@@ -262,3 +262,8 @@ Next: town name, then characters and look, then workflow. Still no new videos or
 - To keep a chosen voice the same in every episode: feed our own chosen clip to the matching "Base" model (not tried yet).
 - New talking mouth in `cast.js` (`set.talk(VIS.xx)`): 18 shapes, teeth, tongue, moving jaw. Not yet wired into the test scene.
 - Next: owner picks voices, then match mouth shapes to the real sounds and re-render.
+
+## Voices chosen (22 Dec 2026)
+- Owner picked Pam 2 (grand), Kevin 1 (pure scream) and Kevin 2 (speaking). Saved in `engine/assets/voices/cast/`.
+- `engine/pipeline/lipsync.py` times every letter in a recording and gives the mouth shape for it. Needs /opt/tts/w2v (facebook/wav2vec2-base-960h). Words must be spelled out in its WORDS list.
+- Test scene 2: same story, plus Kevin saying "The knee! The knee moved!" to Pam before he screams, and gestures for Pam. Run `test_scene.py` with /opt/tts/v/bin/python. Bodies move at 12 poses a second, mouths at 24.
