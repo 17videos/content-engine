@@ -204,3 +204,8 @@ Nothing is scheduled until the owner approves each video.
 - Instagram/TikTok follower counts can't be read automatically (blocked hosts; Buffer has none), so they're typed in on the page.
 - Daily scheduled task "See Inside It: daily dashboard snapshot" (trig_01W9RAXen43SyyT4tZqG8myF) at 22:47 Sydney time: saves YouTube subs plus Buffer totals and writes why-notes. Cost $0. It currently stores no connectors: the owner must add Buffer (and Artifacts) at claude.ai/code/routines.
 - Monetisation targets shown: YPP 500 subs/3M Shorts views (90 days) and 1,000/10M; TikTok Creator Rewards 10k followers/100k views (30 days), videos must be at least 1 minute long (ours are 38–52 s); Instagram Gifts 500, Subscriptions 10k.
+
+## Queue gap fixed (2026-12-22)
+- 22–23 Dec had been left empty (from the original "24 25 26" instruction). "How a cut heals" posted on all three platforms at 18:50 on 22 Dec, and everything else moved two days earlier.
+- Queue: 23 cockatoo, 24 GPS, 25 pump, 26 tanning, 27 microwave, 28 seatbelt, 29 tap card, 30 traffic, 31 toilet. All at 18:00 AEDT. After 31 Dec the queue is empty, so new videos are needed by 1 Jan.
+- Rule: never leave a day empty. Check for gaps whenever the queue changes.
