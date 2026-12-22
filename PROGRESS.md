@@ -227,3 +227,7 @@ User wants an ORIGINAL concept instead of generic "how it works"; a full account
 ## Concept chosen (2026-12-22): The Part Thief, with a bigger mystery
 User approved the thief plus an ongoing mystery. Each episode stands alone; a larger story builds behind it. Silent thief, dry narrator. Vary the story type so it is not templated (YouTube's 2026 guidance excludes templated storylines from earning).
 Next: user picks the secret (what he is building), then thief design, then workflow. The ending is kept OUT of this repo while it is public; it is in the chat of 2026-12-22.
+
+## Concept changed (2026-12-22): ABSURD TOWN (replaces The Part Thief)
+User's decision: one absurd town where impossible things happen and nobody minds. No educational content. All story ideas live here: local news headlines, wrong hires (horse, goose judge), Brian the soup man, the knee in the lake, etc. Bright, silly and visual; keep clear of Welcome to Night Vale (dark, spooky town radio).
+Next: town name, then characters and look, then workflow. Still no new videos or Buffer changes.
