@@ -209,3 +209,11 @@ Nothing is scheduled until the owner approves each video.
 - 22–23 Dec had been left empty (from the original "24 25 26" instruction). "How a cut heals" posted on all three platforms at 18:50 on 22 Dec, and everything else moved two days earlier.
 - Queue: 23 cockatoo, 24 GPS, 25 pump, 26 tanning, 27 microwave, 28 seatbelt, 29 tap card, 30 traffic, 31 toilet. All at 18:00 AEDT. After 31 Dec the queue is empty, so new videos are needed by 1 Jan.
 - Rule: never leave a day empty. Check for gaps whenever the queue changes.
+
+## Production refinement brief (2026-12-22): NO new videos, NO Buffer changes until the look is agreed
+User's order: fix batch approval, review videos 1 and 2, assess quality, then a one-topic-at-a-time style discussion with visual samples. Nothing about the character is final without explicit approval.
+- **Review.** Lock (liked): one hero object, unbroken camera journey, only the narrated part moves. Weak: blank beige slab, flat light, same framing ~24 s, stray line, leftover "Linus Yale Jr." label. Wounds (disliked): ~3x the frame-to-frame change, hard jump at ~4.4 s with no zoom into skin, empty glitch frame at ~40.8 s, everything moving at once, pop-ins, rubbery hand, labels over busy detail.
+- **Root cause.** No storyboard; detail mistaken for quality; no automatic check for glitch frames, pop-ins or leftover labels.
+- **Topic 1 (character)**: seven styles A-G published for the user to choose from. Recommended E (simple face, real proportions, jointed hands) with B's hands for anatomy close-ups. AWAITING THE USER'S CHOICE.
+- **Later topics, one at a time**: movement, composition, lighting/textures, pacing, consistency; then anatomy and prop samples, asset library, permanent style guide, QC stage, storyboard previews.
+- **Batch approval.** Buffer's connector edits one post per call, so each asks separately. Allow-rules or Auto mode would also approve unlisted changes, so rejected. Plan: a fixed batch file plus a script that shows the summary, then runs only those edits through Buffer's API under one approval and reports each result. Buffer docs confirm `editPost` accepts `dueAt`; free plan includes an API key and 600 requests/day. Needs `api.buffer.com` allowed and a key saved through the secure form. NOT built or tested yet.
