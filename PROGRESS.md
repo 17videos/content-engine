@@ -274,3 +274,4 @@ Next: town name, then characters and look, then workflow. Still no new videos or
 - Use it in any scene: `import * as W from './town.js'; W.town(); W.sky(scene)`. Stills: `studio.html` with `town:1`. Sign font: Lilita One (OFL, free for commercial use).
 - `engine/pipeline/same_voice.py` speaks new lines in Pam's or Kevin's approved voice (needs /opt/tts/base = Qwen3-TTS-12Hz-1.7B-Base, Apache-2.0). Its match score is weak evidence; always listen.
 - `engine/pipeline/talk.py`: shared helpers for placing lines and making mouth tracks. `tour.py` + `tour.html`: the 15.5 s town tour, a good template for new scenes.
+- Town tour rendered, checked (15.5 s, -15 LUFS) and sent to the owner: `engine/output/dunnowhere-town-tour.mp4` (not in git). Private, not posted.
