@@ -254,3 +254,11 @@ Next: town name, then characters and look, then workflow. Still no new videos or
 - Choices: 12 poses a second like stop-motion; Pam's voice is Kokoro `bf_emma` at 0.88 speed (flattest of eight measured).
 - Checked: every frame, cuts, loudness (-15.6 LUFS). Sound checked by measurement only, needs the owner's ears.
 - Waiting for the owner's verdict. Not yet: captions, town set. Buffer queue untouched.
+
+## Voices redone (22 Dec 2026)
+- Owner rejected the Kokoro voices in test scene 1 (Pam dull, scream terrible) and said the mouth was too simple.
+- New voice tool: Qwen3-TTS 1.7B VoiceDesign (Apache-2.0, free, runs here on CPU, about 5 s per second of speech). Invents original voices from a written direction. Lives in /opt/tts (not in git; reinstall: venv, `pip install qwen-tts`, `apt-get install sox`, download Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign with HF_HUB_DISABLE_XET=1). Script: `engine/pipeline/act_voice.py jobs.json`.
+- Auditions and their directions: `engine/assets/voices/auditions/`. 3 Pams, 4 Kevins, waiting for the owner's pick.
+- To keep a chosen voice the same in every episode: feed our own chosen clip to the matching "Base" model (not tried yet).
+- New talking mouth in `cast.js` (`set.talk(VIS.xx)`): 18 shapes, teeth, tongue, moving jaw. Not yet wired into the test scene.
+- Next: owner picks voices, then match mouth shapes to the real sounds and re-render.
