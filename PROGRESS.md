@@ -286,3 +286,4 @@ Next: town name, then characters and look, then workflow. Still no new videos or
 - First full episode is being filmed. Its files are in `engine/output/episodes/` and stay out of this public repo.
 - `docs/monetisation-plan.md`: checked rules, episode checklist, and long episodes, approved for later. Shorts first.
 - Owner creative input so far: absurd town concept, the name Dunnowhere, cast approval, rejecting the first voices, picking Pam 2, Kevin 1+2, glum Brian.
+- Episode 1 finished and checked (27 s, 1080x1920, -16 LUFS, captions burned in): `engine/output/number-six.mp4`, not in git. Sent to the owner 23 Dec, waiting for approval. Not posted.
