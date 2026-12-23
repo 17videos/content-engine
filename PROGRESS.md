@@ -287,3 +287,11 @@ Next: town name, then characters and look, then workflow. Still no new videos or
 - `docs/monetisation-plan.md`: checked rules, episode checklist, and long episodes, approved for later. Shorts first.
 - Owner creative input so far: absurd town concept, the name Dunnowhere, cast approval, rejecting the first voices, picking Pam 2, Kevin 1+2, glum Brian.
 - Episode 1 finished and checked (27 s, 1080x1920, -16 LUFS, captions burned in): `engine/output/number-six.mp4`, not in git. Sent to the owner 23 Dec, waiting for approval. Not posted.
+
+## Episode 1 reworked after owner feedback (23 Dec 2026)
+Owner: Kevin stands for the viewer, so he must be calm, relatable and conversational. The old Kevin was too shocked, too animated and inconsistent.
+- **Kevin's rule from now on:** talks quietly like to a mate, small normal gestures, reacts with eyes first. No shouting or arm waving unless a story really needs it.
+- New Kevin voice: `engine/assets/voices/cast/kevin-calm.wav` (waiting for owner's OK). Record ALL his lines for an episode in one take, then cut them up, so the voice cannot drift.
+- `engine/renderer/dunnowhere/reach.js`: hands that hold real objects, feet that stay planted while he walks.
+- Movement now runs at 24 poses a second. 12 looked choppy.
+- Letterbox has a working flap. Show cause and effect: write, post, reply comes out, take it.
