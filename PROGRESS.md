@@ -296,8 +296,11 @@ Owner: Kevin stands for the viewer, so he must be calm, relatable and conversati
 - Movement now runs at 24 poses a second. 12 looked choppy.
 - Letterbox has a working flap. Show cause and effect: write, post, reply comes out, take it.
 
-## Dashboard: YouTube Studio numbers added (23 Dec 2026)
-- Buffer's YouTube stats were stale (0 views for the cut Short; YouTube's public page shows about 1.3K). YouTube now comes from the Studio export file dropped onto the dashboard; Instagram and TikTok still come from Buffer.
-- New section: stayed to watch vs swiped, % watched, average time, engaged views, subs per 1,000 views, watch hours, and a plain verdict per video.
-- Tested with a dummy file only. Column names must be confirmed with the owner's first real export.
-- The nightly snapshot task reports success but has saved nothing; subscribers are typed in for now.
+## Dashboard: live YouTube numbers through vidIQ (23 Dec 2026)
+- The owner rejected exporting Studio files by hand, so that upload box is gone. The owner connected vidIQ (free plan, 150 credits a month).
+- Free, on every open: subscribers, total views, credits left. On the Refresh button (5 credits): the per-video report. Per video picked (5 credits): the retention curve.
+- Buffer now feeds only Instagram and TikTok; its YouTube stats go stale.
+- The report starts at 1 Dec 2026, so the "last 90 days" goal needs a rolling start date from March 2027.
+- Exact stayed-to-watch vs swiped needs vidIQ's browser extension (report shorts_stayed_to_watch). Not installed yet.
+- The nightly snapshot task saves nothing; today's chart point is saved when Refresh is pressed.
+- First finding: the lock Short's biggest drop is from about 4 s to 8 s.
