@@ -12,7 +12,7 @@ From a creator video the owner shared on 23 Dec 2026, checked against YouTube's 
 Sources: support.google.com/youtube/answer/12843009, /answer/72851, /answer/13429240, /answer/1311392, blog.youtube/news-and-events/youtube-partner-program-updates-2027-new-opportunities-earn/
 
 ## What that means for us
-1. Shorts bring people in. Long episodes are the realistic way to ad money. PROPOSED, needs owner's OK: a long "Dunnowhere Evening News" in widescreen, with new linking story, not just Shorts glued together.
+1. Shorts bring people in. Long episodes are the realistic way to ad money. APPROVED FOR LATER (owner, 23 Dec: "later down the road"; Shorts first, ask before starting): a long "Dunnowhere Evening News" in widescreen, with new linking story, not just Shorts glued together.
 2. First money goal: fan funding at 500 subs. Do not rush to beat 1 February.
 3. One channel, one world. No "See Inside It" videos on the Dunnowhere channel.
 
