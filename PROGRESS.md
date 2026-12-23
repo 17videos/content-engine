@@ -350,3 +350,10 @@ Owner spotted Kevin's hand behind the bread roll. Before any film is shown: ever
 - Cause found: Kevin's direction asked for unscripted chat (hesitations, uneven rhythm, words running together, "not acting") with ums written into his lines. Brian's asked for drawn-out vowels and perfect comic timing on tidy sentences. Brian (about 151 Hz) also sat almost at Kevin's pitch (about 140 Hz).
 - **Voice recipe from now on:** direct every character as unscripted chat, write ums and half-starts into the lines, and keep each character's pitch clearly apart.
 - Six new Brian voices are on the voices page (gravelly, mumbly, soft, older, northern, Aussie). Waiting for the owner's pick. `brian-dry` is no longer approved. Raw takes and their directions: `engine/output/episodes/walk-home/voice/` (not in git).
+
+### The walk home: voices picked, filming (24 Dec 2026)
+- Owner chose the **gravelly** Brian (`brian-gravel`) and asked for the finished video by morning, which approves the storyboard. Nothing may be posted before the owner has watched and approved it.
+- Mayor Fog and the baker: the owner let us pick for now and will decide after watching. In use: `fog-drifty` and `baker-gran`. Two other options for each are on the voices page. Swapping one means re-recording two lines and re-rendering those shots.
+- New film lives in `engine/output/episodes/walk-home/` (not in git): `lines.json` (words), `ep.py` (timing, sound, captions), `film.html` (every shot), `voice/final/` (chosen takes).
+- `lipsync.py` now spells unknown words by itself, so new scripts no longer need every word added by hand.
+- Order that works: record, check every take with speech recognition, build timeline, small draft of the whole film, fix, full render, final checks.
