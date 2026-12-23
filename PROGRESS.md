@@ -314,3 +314,5 @@ Owner: Kevin stands for the viewer, so he must be calm, relatable and conversati
 - Owner shelved "Number Six" (jokes unclear) and approved the one-minute "Brian Is Fine" script. Brian's soup level rises slowly across the series.
 - Lines recorded: three takes each for Kevin (`kevin-calm` in `same_voice.py`) and Brian. WAITING: owner picks a take each.
 - All voices are on a private page, "Dunnowhere voices". Page work moves to its own session; this one builds the office sets.
+- Owner feedback on the first recordings: lines too short, Brian should sound camp, Kevin sounded like AI. Script now has full sentences; three new voices each being made for Kevin and Brian. WAITING: owner picks.
+- Office, corridor and lunch room built (`engine/renderer/dunnowhere/office.js`); nine test stills posed.

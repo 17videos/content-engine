@@ -20,3 +20,4 @@ Every character: `g.userData.pose(poseName, mood)`; bones in `g.userData.bones`.
 
 Rules: the horse never talks or gestures. Nobody but Kevin opens their eyes wide. Brian's soup level only goes up.
 All shapes are our own; no outside models or textures.
+- `office.js`: `office({notes,signs,board})`, one long room: photocopier at x 0, corridor 5 to 12, lunch room at 18.
