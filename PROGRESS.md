@@ -328,3 +328,11 @@ Owner spotted Kevin's hand behind the bread roll. Before any film is shown: ever
 - Every episode needs one loud, shocking moment from a side character (here the Horse) to set off the calm Kevin and Brian chat. The two of them stay calm.
 - Small face expressions (eyebrows, eyelids, mouth corners) matched to each line. Gentle, never exaggerated.
 - `engine/renderer/dunnowhere/chaos.js`: reusable horse scream face, bursting walls, plaster, dust and splashes.
+
+### Brian Is Fine, version 2 (23 Dec 2026): sent for approval, not posted
+- `engine/output/brian-is-fine-v2.mp4`, 89.4 s, 1080x1920. Version 1 is kept beside it.
+- User on the new sounds: loves Brian's new takes and the horse neighs. First line re-recorded: no gap before a name ("soup, Kevin"), pause after it.
+- **Voice rule:** never stretch pauses inside an approved take. What the user approved on the voices page is exactly what goes in the video. Pauses go between lines, not in the middle of a phrase.
+- Horse neighs are real recordings, CC0 (see `engine/assets/sfx/SOURCES.md`).
+- Saves time: when one line changes, later shots only shift by whole frames, so render just the changed shot and reuse the rest.
+- Next: user approval, then title and description for approval. Nothing goes to Buffer before that.
