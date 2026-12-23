@@ -301,6 +301,7 @@ Owner: Kevin stands for the viewer, so he must be calm, relatable and conversati
 - Free, on every open: subscribers, total views, credits left. On the Refresh button (5 credits): the per-video report. Per video picked (5 credits): the retention curve.
 - Buffer now feeds only Instagram and TikTok; its YouTube stats go stale.
 - The report starts at 1 Dec 2026, so the "last 90 days" goal needs a rolling start date from March 2027.
-- Exact stayed-to-watch vs swiped needs vidIQ's browser extension (report shorts_stayed_to_watch). Not installed yet.
+- Stayed-to-watch vs swiped comes from Studio through vidIQ's browser extension (report shorts_stayed_to_watch, 5 credits), so it only updates on the owner's computer. Refresh now costs 10 credits.
+- First readings: lock 60.8% stayed, cut 63.6%. The rule-of-thumb aim is 70%.
 - The nightly snapshot task saves nothing; today's chart point is saved when Refresh is pressed.
 - First finding: the lock Short's biggest drop is from about 4 s to 8 s.
