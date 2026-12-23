@@ -309,3 +309,8 @@ Owner: Kevin stands for the viewer, so he must be calm, relatable and conversati
 ## Episode 1 "Number Six" v2 finished (23 Dec 2026)
 - 36.0 s, 1080x1920, 24 fps, -16.1 LUFS, every spoken line heard by the speech checker, only planned cuts.
 - AWAITING OWNER APPROVAL: Kevin's calmer voice, Pam's new line. Not posted or scheduled.
+
+## New first episode: "Brian Is Fine" (23 Dec 2026)
+- Owner shelved "Number Six" (jokes unclear) and approved the one-minute "Brian Is Fine" script. Brian's soup level rises slowly across the series.
+- Lines recorded: three takes each for Kevin (`kevin-calm` in `same_voice.py`) and Brian. WAITING: owner picks a take each.
+- All voices are on a private page, "Dunnowhere voices". Page work moves to its own session; this one builds the office sets.
