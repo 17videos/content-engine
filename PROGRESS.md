@@ -336,3 +336,8 @@ Owner spotted Kevin's hand behind the bread roll. Before any film is shown: ever
 - Horse neighs are real recordings, CC0 (see `engine/assets/sfx/SOURCES.md`).
 - Saves time: when one line changes, later shots only shift by whole frames, so render just the changed shot and reuse the rest.
 - Next: user approval, then title and description for approval. Nothing goes to Buffer before that.
+
+### Feedback on Brian Is Fine v2 (23 Dec 2026): not approved for posting, hook needs work
+- User: the calm base story is good, but it needs something that catches and keeps attention. Friends: too random. The horse being the manager doesn't make sense in a first episode; maybe episode 2.
+- Research (vidIQ, 30 credits, 25 left until 23 Jan): breakouts this month are animated people whose bodies are food, and one character with one problem, a day counter and viewer votes. Two were studied beat by beat (109 s and 95 s): one question in the first line, every scene pushes the same question, answer held to the end.
+- Working rule: one strange thing per episode, one question, and don't answer it early. Awaiting the user's pick of direction before any script or filming.
