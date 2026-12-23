@@ -8,6 +8,7 @@ from pathlib import Path
 from qwen_tts import Qwen3TTSModel
 C=Path(__file__).resolve().parents[1]/'assets/voices/cast'
 CAST={'pam':('pam-test1.wav','Good evening, Dunnowhere. The horse has been promoted. And the knee in the lake... has bent. Officials say this is fine.'),
+      'brian':('brian-test1.wav',"Oh, I'm fine. Just a bit warm. ... Hi, Mum."),
       'kevin':('kevin-test1.wav','THE KNEE! THE KNEE MOVED!')}
 torch.set_num_threads(int(os.environ.get('TH','2')))
 m=Qwen3TTSModel.from_pretrained('/opt/tts/base',device_map='cpu',dtype=torch.bfloat16)

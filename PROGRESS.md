@@ -280,3 +280,9 @@ Next: town name, then characters and look, then workflow. Still no new videos or
 - Owner approved the town ("loving the town so far continue cooking").
 - Scripts and 12 storyboard pictures are on a private page, "First three episodes". Stories stay out of this repo while it is public. Waiting for the owner to pick which to film and a voice for Brian (auditions in `engine/assets/voices/auditions/brian-*.flac`).
 - `studio.html` stills now also take `aim`, `head`, `look`, `lid` per character, plus `cards` (held signs), `puffs` and `desks` per picture.
+
+## Brian cast, first episode, new plan (23 Dec 2026)
+- Owner picked the glum voice for Brian: `engine/assets/voices/cast/brian-test1.wav`, name `brian` in `same_voice.py`.
+- First full episode is being filmed. Its files are in `engine/output/episodes/` and stay out of this public repo.
+- `docs/monetisation-plan.md`: checked rules, episode checklist, and a proposal for long episodes (waiting for owner's OK).
+- Owner creative input so far: absurd town concept, the name Dunnowhere, cast approval, rejecting the first voices, picking Pam 2, Kevin 1+2, glum Brian.
