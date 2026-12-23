@@ -275,3 +275,8 @@ Next: town name, then characters and look, then workflow. Still no new videos or
 - `engine/pipeline/same_voice.py` speaks new lines in Pam's or Kevin's approved voice (needs /opt/tts/base = Qwen3-TTS-12Hz-1.7B-Base, Apache-2.0). Its match score is weak evidence; always listen.
 - `engine/pipeline/talk.py`: shared helpers for placing lines and making mouth tracks. `tour.py` + `tour.html`: the 15.5 s town tour, a good template for new scenes.
 - Town tour rendered, checked (15.5 s, -15 LUFS) and sent to the owner: `engine/output/dunnowhere-town-tour.mp4` (not in git). Private, not posted.
+
+## First three episodes (23 Dec 2026)
+- Owner approved the town ("loving the town so far continue cooking").
+- Scripts and 12 storyboard pictures are on a private page, "First three episodes". Stories stay out of this repo while it is public. Waiting for the owner to pick which to film and a voice for Brian (auditions in `engine/assets/voices/auditions/brian-*.flac`).
+- `studio.html` stills now also take `aim`, `head`, `look`, `lid` per character, plus `cards` (held signs), `puffs` and `desks` per picture.
