@@ -305,3 +305,7 @@ Owner: Kevin stands for the viewer, so he must be calm, relatable and conversati
 - First readings: lock 60.8% stayed, cut 63.6%. The rule-of-thumb aim is 70%.
 - The nightly snapshot task saves nothing; today's chart point is saved when Refresh is pressed.
 - First finding: the lock Short's biggest drop is from about 4 s to 8 s.
+
+## Episode 1 "Number Six" v2 finished (23 Dec 2026)
+- 36.0 s, 1080x1920, 24 fps, -16.1 LUFS, every spoken line heard by the speech checker, only planned cuts.
+- AWAITING OWNER APPROVAL: Kevin's calmer voice, Pam's new line. Not posted or scheduled.
