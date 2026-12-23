@@ -341,3 +341,8 @@ Owner spotted Kevin's hand behind the bread roll. Before any film is shown: ever
 - User: the calm base story is good, but it needs something that catches and keeps attention. Friends: too random. The horse being the manager doesn't make sense in a first episode; maybe episode 2.
 - Research (vidIQ, 30 credits, 25 left until 23 Jan): breakouts this month are animated people whose bodies are food, and one character with one problem, a day counter and viewer votes. Two were studied beat by beat (109 s and 95 s): one question in the first line, every scene pushes the same question, answer held to the end.
 - Working rule: one strange thing per episode, one question, and don't answer it early. Awaiting the user's pick of direction before any script or filming.
+
+### New episode 1 storyboard (24 Dec 2026)
+- Owner picked a new first episode to answer the v2 feedback (stronger hook, shows the whole town, one clear problem). Storyboard made with the real characters and town: 12 shots, about 101 s. Waiting for the owner's approval; nothing filmed.
+- Private page: https://claude.ai/artifact/5HoeTnSss2hA6WJsPb3WHK (comments there wake the chat). Storyline and stills scene are only in `engine/output/episodes/walk-home/` (not in git): `board.html` renders the stills through `film.cjs`, `page/` is the storyboard page.
+- Next: storyboard approval, then two new voices for approval, then new props, then filming.
