@@ -319,3 +319,5 @@ Owner: Kevin stands for the viewer, so he must be calm, relatable and conversati
 
 ### Physics check for every episode (owner rule, 23 Dec 2026)
 Owner spotted Kevin's hand behind the bread roll. Before any film is shown: every held object must sit in or be wrapped by the hand, nothing passes through anything else, feet and hooves stay on the floor, and food changes when it is dipped or bitten. Measure it (each episode page has `window.check(t)`), then look at close-ups. Do not judge from the wide shot alone.
+
+**Brian Is Fine, first full cut done 23 Dec 2026** (71 s, `engine/output/brian-is-fine-v1.mp4`, private). WAITING: owner to watch and approve. Not uploaded or scheduled anywhere.
