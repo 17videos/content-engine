@@ -321,3 +321,10 @@ Owner: Kevin stands for the viewer, so he must be calm, relatable and conversati
 Owner spotted Kevin's hand behind the bread roll. Before any film is shown: every held object must sit in or be wrapped by the hand, nothing passes through anything else, feet and hooves stay on the floor, and food changes when it is dipped or bitten. Measure it (each episode page has `window.check(t)`), then look at close-ups. Do not judge from the wide shot alone.
 
 **Brian Is Fine, first full cut done 23 Dec 2026** (71 s, `engine/output/brian-is-fine-v1.mp4`, private). WAITING: owner to watch and approve. Not uploaded or scheduled anywhere.
+
+**Owner feedback on v1 (23 Dec 2026):** loves it. v1 is now the MINIMUM quality standard for every episode. Kevin's voice and delivery: keep exactly as is. Rules for this and later episodes:
+- Brian: same voice, more tone, commas and comic pauses.
+- Give jokes room. Slightly longer videos are fine.
+- Every episode needs one loud, shocking moment from a side character (here the Horse) to set off the calm Kevin and Brian chat. The two of them stay calm.
+- Small face expressions (eyebrows, eyelids, mouth corners) matched to each line. Gentle, never exaggerated.
+- `engine/renderer/dunnowhere/chaos.js`: reusable horse scream face, bursting walls, plaster, dust and splashes.

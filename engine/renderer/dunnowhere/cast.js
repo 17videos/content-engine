@@ -1,5 +1,5 @@
 // Residents of Dunnowhere. Every maker returns a Group with userData.{bones,face,pose(name),set}
-import * as THREE from 'three';
+import * as THREE from 'three';import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {sculpt,cap,ell,box,clay,fuzz} from './sculpt.js';
 const M=(g,m)=>{const q=new THREE.Mesh(g,m);q.castShadow=q.receiveShadow=true;return q;};
 const add=(a,b)=>a.map((v,i)=>v+b[i]),mul=(a,s)=>a.map(v=>v*s),v3=a=>new THREE.Vector3(...a);
@@ -26,7 +26,7 @@ function talker(w,sf){const G=new THREE.Group(),N=48,lip=clay('#7a3a2e',{bump:.3
   const up=x=>u*w*Math.pow(Math.max(0,1-(x/ww)**2),ex)*(1-.10*(1-p)*Math.exp(-((x/(.22*ww))**2)))+cor(x),dn=x=>-l*w*Math.pow(Math.max(0,1-(x/ww)**2),ex)+cor(x),xs=[...Array(N+1)].map((_,i)=>-ww*Math.cos(Math.PI*i/N));
   const strip=(top,bot,dz)=>{const P=[],I=[];xs.forEach((x,i)=>{const a=top(x),b=Math.min(a,bot(x));for(let q=0;q<=8;q++){const y=a+(b-a)*q/8;P.push(x,y,zf(x,y)+dz);if(i<N&&q<8){const j=i*9+q;I.push(j,j+1,j+9,j+1,j+10,j+9);}}});const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(P,3));q.setIndex(I);q.computeVertexNormals();return q;};
   const open=u+l>.03,R=.0088+.0035*p,pts=open?[...xs.map(x=>new THREE.Vector3(x,up(x),zf(x,up(x))+.003)),...xs.slice(1,-1).reverse().map(x=>new THREE.Vector3(x,dn(x),zf(x,dn(x))+.003))]:xs.map(x=>new THREE.Vector3(x,cor(x),zf(x,cor(x))+.002));
-  ms.forEach(q=>q.geometry.dispose());ms[0].geometry=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,open),open?120:48,R,10,open);
+  ms.forEach(q=>q.geometry.dispose());{const tb=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,open),open?120:48,R,10,open);ms[0].geometry=open?tb:mergeGeometries([tb,...[pts[0],pts[pts.length-1]].map(p=>new THREE.SphereGeometry(R,12,8).translate(p.x,p.y,p.z))]);}
   ms[1].visible=ms[2].visible=ms[3].visible=open;if(!open)return;ms[1].geometry=strip(up,dn,.004);ms[2].visible=t>.02;const th=Math.min(.19,u+l)*w*t;ms[2].geometry=strip(up,x=>Math.max(dn(x),up(0)*.9-th+cor(x)-cor(0)),.0085);
   ms[3].visible=g>.02;const tw=.66*ww,ty=x=>dn(x)+Math.max(0,(u+l)*w*(.22+.42*g)*Math.sqrt(Math.max(0,1-(x/tw)**2)));ms[3].geometry=strip(x=>Math.min(up(x),ty(x)),dn,.0068);};
  G.userData.shape(VIS.rest);return G;}
