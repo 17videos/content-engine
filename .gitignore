@@ -12,3 +12,4 @@ __pycache__/
 # never commit secrets
 .env
 *.key
+engine/assets/voices/cast/*.txt

@@ -314,5 +314,8 @@ Owner: Kevin stands for the viewer, so he must be calm, relatable and conversati
 - Owner shelved "Number Six" (jokes unclear) and approved the one-minute "Brian Is Fine" script. Brian's soup level rises slowly across the series.
 - Lines recorded: three takes each for Kevin (`kevin-calm` in `same_voice.py`) and Brian. WAITING: owner picks a take each.
 - All voices are on a private page, "Dunnowhere voices". Page work moves to its own session; this one builds the office sets.
-- Owner feedback on the first recordings: lines too short, Brian should sound camp, Kevin sounded like AI. Script now has full sentences; three new voices each being made for Kevin and Brian. WAITING: owner picks.
+- Owner feedback on the first recordings: lines too short, Brian should sound camp, Kevin sounded like AI. Script now has full sentences; three new voices each made for Kevin and Brian. Owner picked RELAXED Kevin and DRY Brian (`kevin-relaxed`, `brian-dry` in `same_voice.py`). Use these from now on.
 - Office, corridor and lunch room built (`engine/renderer/dunnowhere/office.js`); nine test stills posed.
+
+### Physics check for every episode (owner rule, 23 Dec 2026)
+Owner spotted Kevin's hand behind the bread roll. Before any film is shown: every held object must sit in or be wrapped by the hand, nothing passes through anything else, feet and hooves stay on the floor, and food changes when it is dipped or bitten. Measure it (each episode page has `window.check(t)`), then look at close-ups. Do not judge from the wide shot alone.

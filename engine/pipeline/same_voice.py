@@ -9,6 +9,8 @@ from qwen_tts import Qwen3TTSModel
 C=Path(__file__).resolve().parents[1]/'assets/voices/cast'
 CAST={'pam':('pam-test1.wav','Good evening, Dunnowhere. The horse has been promoted. And the knee in the lake... has bent. Officials say this is fine.'),
       'brian':('brian-test1.wav',"Oh, I'm fine. Just a bit warm. ... Hi, Mum."),
+      'kevin-relaxed':('kevin-relaxed.wav',None),  # in use from episode 1; words in kevin-relaxed.txt, kept out of git
+      'brian-dry':('brian-dry.wav',None),  # in use from episode 1; words in brian-dry.txt, kept out of git
       'kevin-calm':('kevin-calm.wav',"There's no house here. So, I wrote them a letter. ... We're at home. Where are you? ... Um. I'm outside. ... Okay. ... What roof? ... Oh. Sorry."),
       'kevin':('kevin-test1.wav','THE KNEE! THE KNEE MOVED!')}
 torch.set_num_threads(int(os.environ.get('TH','2')))
@@ -17,6 +19,6 @@ def emb(a,sr): return torch.nn.functional.normalize(m.model.extract_speaker_embe
 P={};E={}
 for j in json.load(open(sys.argv[1])):
     w=j['who'];x=bool(j.get('xvec'));t=time.time()
-    if (w,x) not in P: a,sr=sf.read(C/CAST[w][0]);E[w]=emb(a,sr);P[w,x]=m.create_voice_clone_prompt(ref_audio=str(C/CAST[w][0]),ref_text=CAST[w][1],x_vector_only_mode=x)
+    if (w,x) not in P: a,sr=sf.read(C/CAST[w][0]);E[w]=emb(a,sr);P[w,x]=m.create_voice_clone_prompt(ref_audio=str(C/CAST[w][0]),ref_text=CAST[w][1] or (C/f"{w}.txt").read_text(),x_vector_only_mode=x)
     torch.manual_seed(j.get('seed',1));o,sr=m.generate_voice_clone(text=j['text'],language='English',voice_clone_prompt=P[w,x],max_new_tokens=j.get('max',100))
     sf.write(j['out'],o[0],sr);print(Path(j['out']).name,round(len(o[0])/sr,2),'s match',round(float(emb(o[0],sr)@E[w]),3),'took',round(time.time()-t),flush=True)
