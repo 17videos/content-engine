@@ -295,3 +295,9 @@ Owner: Kevin stands for the viewer, so he must be calm, relatable and conversati
 - `engine/renderer/dunnowhere/reach.js`: hands that hold real objects, feet that stay planted while he walks.
 - Movement now runs at 24 poses a second. 12 looked choppy.
 - Letterbox has a working flap. Show cause and effect: write, post, reply comes out, take it.
+
+## Dashboard: YouTube Studio numbers added (23 Dec 2026)
+- Buffer's YouTube stats were stale (0 views for the cut Short; YouTube's public page shows about 1.3K). YouTube now comes from the Studio export file dropped onto the dashboard; Instagram and TikTok still come from Buffer.
+- New section: stayed to watch vs swiped, % watched, average time, engaged views, subs per 1,000 views, watch hours, and a plain verdict per video.
+- Tested with a dummy file only. Column names must be confirmed with the owner's first real export.
+- The nightly snapshot task reports success but has saved nothing; subscribers are typed in for now.
