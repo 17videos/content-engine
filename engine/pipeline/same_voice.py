@@ -10,7 +10,8 @@ C=Path(__file__).resolve().parents[1]/'assets/voices/cast'
 CAST={'pam':('pam-test1.wav','Good evening, Dunnowhere. The horse has been promoted. And the knee in the lake... has bent. Officials say this is fine.'),
       'brian':('brian-test1.wav',"Oh, I'm fine. Just a bit warm. ... Hi, Mum."),
       'kevin-relaxed':('kevin-relaxed.wav',None),  # in use from episode 1; words in kevin-relaxed.txt, kept out of git
-      'brian-dry':('brian-dry.wav',None),  # in use from episode 1; words in brian-dry.txt, kept out of git
+      'brian-gravel':('brian-gravel.wav',None),  # Brian's approved voice; words in brian-gravel.txt, kept out of git
+      'brian-dry':('brian-dry.wav',None),  # retired: owner said it sounds like AI
       'kevin-calm':('kevin-calm.wav',"There's no house here. So, I wrote them a letter. ... We're at home. Where are you? ... Um. I'm outside. ... Okay. ... What roof? ... Oh. Sorry."),
       'kevin':('kevin-test1.wav','THE KNEE! THE KNEE MOVED!')}
 torch.set_num_threads(int(os.environ.get('TH','2')))
