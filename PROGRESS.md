@@ -357,3 +357,5 @@ Owner spotted Kevin's hand behind the bread roll. Before any film is shown: ever
 - New film lives in `engine/output/episodes/walk-home/` (not in git): `lines.json` (words), `ep.py` (timing, sound, captions), `film.html` (every shot), `voice/final/` (chosen takes).
 - `lipsync.py` now spells unknown words by itself, so new scripts no longer need every word added by hand.
 - Order that works: record, check every take with speech recognition, build timeline, small draft of the whole film, fix, full render, final checks.
+- **Version 1 finished and sent to the owner**: `engine/output/the-walk-home-v1.mp4` (not in git). 104 s, 1080x1920, 24 fps, 2,498 frames, -15.3 LUFS, peak -1.8 dBFS. Checks passed: no blank frames, every cut where planned, speech recognition hears every line, captions looked at.
+- Full render took about 80 minutes with 3 browsers. Waiting for the owner's feedback and final picks for Mayor Fog and the baker. After approval: title and description for approval, then posting only with a clear yes.
