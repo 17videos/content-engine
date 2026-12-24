@@ -1,0 +1,10 @@
+// node collide.cjs cfg.json out.json workers from to step : physics report for every checked frame (no pictures, so it is quick)
+const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
+const cfg=JSON.parse(fs.readFileSync(process.argv[2])),[out,N,a,b,st]=[process.argv[3],+process.argv[4]||3,+process.argv[5]||0,+process.argv[6]||cfg.frames,+process.argv[7]||2],ROOT=path.resolve(__dirname,'../../..');cfg.w=108;cfg.h=192;
+const q=[];for(let i=a;i<Math.min(b,cfg.frames);i+=st)q.push(i);
+const sv=http.createServer((a,r)=>{const f=path.join(ROOT,path.normalize(decodeURI(a.url.split('?')[0])));fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);return r.end();}r.writeHead(200,{'Content-Type':{'.js':'text/javascript','.html':'text/html'}[path.extname(f)]||'application/octet-stream'});r.end(d);});});
+sv.listen(0,async()=>{const res={};let i=0;const bad=m=>{console.log(m);process.exitCode=1;};
+await Promise.all([...Array(N)].map(async()=>{const B=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}),p=await B.newPage({viewport:{width:cfg.w,height:cfg.h}});p.on('console',m=>{if(m.type()==='error'&&!/favicon|404/.test(m.text()))bad(m.text().slice(0,300));});p.on('pageerror',e=>bad(String(e).slice(0,400)));await p.goto(`http://127.0.0.1:${sv.address().port}/engine/renderer/${cfg.page}`);await p.waitForFunction(()=>window.ready);await p.evaluate(c=>window.init(c),cfg);
+while(i<q.length){const n=q[i++];try{res[n]=await p.evaluate(t=>window.physics(t),n/cfg.fps);}catch(e){bad('FAIL '+n+' '+String(e).slice(0,300));}}await B.close();}));fs.writeFileSync(out,JSON.stringify(res));sv.close();
+const S={};for(const n in res)for(const h of res[n].hits){const k=res[n].shot+' | '+h.a+' in '+h.b,o=S[k]??={mm:0,f:[]};o.f.push(+n);if(h.mm>o.mm){o.mm=h.mm;o.at=h.at;o.w=+n;}}
+console.log(Object.keys(res).length+' frames checked');for(const[k,o]of Object.entries(S).sort((a,b)=>b[1].mm-a[1].mm))console.log(k.padEnd(48),String(o.mm).padStart(6)+' mm  worst f'+o.w,(o.at||[]).join(','),' frames',o.f[0]+'-'+o.f[o.f.length-1],'x'+o.f.length);});
