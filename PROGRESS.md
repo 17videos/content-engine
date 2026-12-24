@@ -359,3 +359,6 @@ Owner spotted Kevin's hand behind the bread roll. Before any film is shown: ever
 - Order that works: record, check every take with speech recognition, build timeline, small draft of the whole film, fix, full render, final checks.
 - **Version 1 finished and sent to the owner**: `engine/output/the-walk-home-v1.mp4` (not in git). 104 s, 1080x1920, 24 fps, 2,498 frames, -15.3 LUFS, peak -1.8 dBFS. Checks passed: no blank frames, every cut where planned, speech recognition hears every line, captions looked at.
 - Full render took about 80 minutes with 3 browsers. Waiting for the owner's feedback and final picks for Mayor Fog and the baker. After approval: title and description for approval, then posting only with a clear yes.
+- **Feedback on version 1 (24 Dec)**: baker's voice stays (Yorkshire). Mayor Fog changed to Hushed. The baker's arm ended in mid-air, so it looked like it came from nowhere. Version 2 fixes both.
+- **New rule for the physics check: no limb or prop may end in view.** Anything reaching into a shot must run on until a wall, door frame, counter or the edge of the picture hides its end. Check it on the way in and the way out, not on one still.
+- When only some scenes change, render just those frames, reuse the rest, and compare one fresh frame per reused shot with the old one.
