@@ -362,3 +362,5 @@ Owner spotted Kevin's hand behind the bread roll. Before any film is shown: ever
 - **Feedback on version 1 (24 Dec)**: baker's voice stays (Yorkshire). Mayor Fog changed to Hushed. The baker's arm ended in mid-air, so it looked like it came from nowhere. Version 2 fixes both.
 - **New rule for the physics check: no limb or prop may end in view.** Anything reaching into a shot must run on until a wall, door frame, counter or the edge of the picture hides its end. Check it on the way in and the way out, not on one still.
 - When only some scenes change, render just those frames, reuse the rest, and compare one fresh frame per reused shot with the old one.
+- **Version 2 finished and sent to the owner (24 Dec)**: `engine/output/the-walk-home-v2.mp4` (not in git). 103.6 s, 2,487 frames, -15.4 LUFS, peak -1.7 dBFS. Hushed Mayor Fog, Yorkshire baker, arm fixed. All checks passed. The owner is a fan of the episode "for now"; that is not a yes to posting. Next: title and description for approval.
+- Episode 2 (about the Horse): story ideas and storyboard are being made in the voices chat.
