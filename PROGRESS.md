@@ -373,3 +373,10 @@ Owner spotted Kevin's hand behind the bread roll. Before any film is shown: ever
 - Nothing gets posted or queued without a new, clear yes.
 - **Episode 2 version 1 finished and sent to the owner (24 Dec)**: `engine/output/nobody-mention-it-v1.mp4` (not in git). 130.2 s, 1080x1920, 24 fps, 3,124 frames, -15.8 LUFS, peak -1.8 dBFS. Checks passed: no missing frames, cuts where planned, speech recognition hears every line in the final mix, captions looked at. Waiting for the owner's verdict. Not posted, not queued.
 - Full render took under an hour with 3 browsers. A 216-pixel draft of every third frame takes about 5 minutes and catches most problems first. Always look at the draft with captions on: they covered a sign that mattered.
+
+### Change of direction: shorter episodes (24 Dec 2026)
+- The owner is not happy with episode 2 version 1. Parked for now, reasons not given yet. Do not post it.
+- Friends' feedback on The Walk Home: not enough wow, weak hook at the start. The owner suggested 30 to 40 seconds with a cliffhanger or an open question.
+- What went wrong in The Walk Home: the problem is only explained at 22 s, and the on-screen meter moved from 3% to 14% over the whole film, so nothing got worse.
+- **Proposed rules for short episodes:** something impossible already happening in the first frame, one problem that keeps escalating, funny on its own, ends on a question.
+- Three storyboards of about 35 s sent for the owner to choose from. Nothing filmed. Test scenes: `engine/output/episodes/short35/` (not in git).
