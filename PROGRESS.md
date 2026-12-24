@@ -390,3 +390,13 @@ Owner spotted Kevin's hand behind the bread roll. Before any film is shown: ever
 - Both storyboards are done as finished-quality stills with timing, lines and sound, plus one short silent moving test each (private artifact "Pilot storyboards"). Scene files: `engine/output/episodes/pilot/` (not in git; a copy is on the episode shelf artifact). Waiting for the owner to choose which one to film. No voices recorded, nothing posted or queued.
 - **New series look:** real contact shadows, soft depth blur, a colour grade with deeper contrast, warm key light against cool rim light. Gold light is only used for the impossible thing. Each character and important object keeps its own colour.
 - **Storyboard check that works:** view every still at phone size for clarity, then zoom in on each hand, foot and prop at full size. The zoom caught a hand not touching a phone, a badge sticking out past a shirt and a hand inside a collar.
+
+### Voices that end properly, and the pilot (24 Dec 2026)
+- **Owner's rule for every character:** a statement must never go up at the end like a question. `engine/pipeline/endings.py` measures the end of each sentence and marks the ones that rise. Run it on every take before using it.
+- **Why it happened:** short lines were recorded one at a time. In the last three episodes 9 of Brian's 36 statements clearly rose, and 5 of Kevin's 22. Mayor Fog's reference clip rises too, so he needs a new one before his next episode.
+- **Voice recipe from now on:** record all of a character's lines for a scene in one take, with " ... " between them, then cut. Then check three things: every word is right, no statement rises, and the typical pitch of each sentence stays close (Brian's chosen take stays within about 4 semitones, others wandered by 9). Record two or three takes and keep the steadiest.
+- **Brian's new voice:** `brian-velvet`, picked by measurement while the owner was asleep. Five more are on the private voices page for comparison. Waiting for the owner's verdict.
+- `engine/pipeline/turbo_voice.py` is a second free voice tool, about three times faster. Tested, not used yet. Its takes came out higher than we want for Brian.
+- **The pilot is being filmed** from the approved storyboard. Files are in `engine/output/episodes/cupboard/` (not in git). `ep.py` takes any voice recording as an option and re-times the whole film around it, so swapping Brian's voice means one command and a new render (about half an hour).
+- **Rendering tip:** one browser only uses about one processor core however many pages it has open. Run four separate `film.cjs` processes with a quarter of the frames each.
+- Nothing gets posted or queued without a new, clear yes.
