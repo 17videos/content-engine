@@ -371,3 +371,5 @@ Owner spotted Kevin's hand behind the bread roll. Before any film is shown: ever
 - The story's big open question now has a decided answer. It is only hinted at in this episode. The answer is kept with the episode files, not here.
 - Film files live in `engine/output/episodes/nobody-mention-it/` (not in git), built the same way as episode 1.
 - Nothing gets posted or queued without a new, clear yes.
+- **Episode 2 version 1 finished and sent to the owner (24 Dec)**: `engine/output/nobody-mention-it-v1.mp4` (not in git). 130.2 s, 1080x1920, 24 fps, 3,124 frames, -15.8 LUFS, peak -1.8 dBFS. Checks passed: no missing frames, cuts where planned, speech recognition hears every line in the final mix, captions looked at. Waiting for the owner's verdict. Not posted, not queued.
+- Full render took under an hour with 3 browsers. A 216-pixel draft of every third frame takes about 5 minutes and catches most problems first. Always look at the draft with captions on: they covered a sign that mattered.
