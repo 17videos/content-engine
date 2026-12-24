@@ -364,3 +364,4 @@ Owner spotted Kevin's hand behind the bread roll. Before any film is shown: ever
 - When only some scenes change, render just those frames, reuse the rest, and compare one fresh frame per reused shot with the old one.
 - **Version 2 finished and sent to the owner (24 Dec)**: `engine/output/the-walk-home-v2.mp4` (not in git). 103.6 s, 2,487 frames, -15.4 LUFS, peak -1.7 dBFS. Hushed Mayor Fog, Yorkshire baker, arm fixed. All checks passed. The owner is a fan of the episode "for now"; that is not a yes to posting. Next: title and description for approval.
 - Episode 2 (about the Horse): story ideas and storyboard are being made in the voices chat.
+- **The owner approved version 2 of The Walk Home (24 Dec), and said not to post or queue anything for now.** The finished file is held in `engine/output/`. Draft title and description written, waiting for approval. Posting needs a new, clear yes.
