@@ -400,4 +400,7 @@ Owner spotted Kevin's hand behind the bread roll. Before any film is shown: ever
 - **The pilot is finished, version 1 (24 Dec 2026)**, made from the approved storyboard: 39 s, 1080x1920, 24 fps, -15.4 LUFS. It is on the private episode shelf. Waiting for the owner's verdict on the film and on Brian's voice. Files are in `engine/output/episodes/cupboard/` (not in git). `ep.py` takes any voice recording as an option and re-times the whole film around it, so swapping Brian's voice means one command and a new render (about half an hour).
 - **Rendering tip:** one browser only uses about one processor core however many pages it has open. Run four separate `film.cjs` processes with a quarter of the frames each.
 - **Check moving arms near walls and door frames.** Stills looked fine, but the frame-by-frame look caught an elbow going through a door frame.
+- **Owner's verdict on pilot version 1:** Brian's new voice is approved (`brian-velvet`). The film feels slightly rushed, has no main punchline, and one arm pose was the wrong way round. Going a little over 40 seconds is fine, the length is only a guide.
+- **Next:** version 2 with longer pauses, the corrected pose and a proper punchline ending. Ending ideas sent with test pictures, waiting for the owner to choose.
+- **Rule added:** every episode needs one clear main joke, set up early and paid off at the end. Check that hands push with the palm and thumbs are on the right side.
 - Nothing gets posted or queued without a new, clear yes.
