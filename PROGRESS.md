@@ -380,3 +380,5 @@ Owner spotted Kevin's hand behind the bread roll. Before any film is shown: ever
 - What went wrong in The Walk Home: the problem is only explained at 22 s, and the on-screen meter moved from 3% to 14% over the whole film, so nothing got worse.
 - **Proposed rules for short episodes:** something impossible already happening in the first frame, one problem that keeps escalating, funny on its own, ends on a question.
 - Three storyboards of about 35 s sent for the owner to choose from. Nothing filmed. Test scenes: `engine/output/episodes/short35/` (not in git).
+- **24 Dec, new episode 1 chosen and made:** the owner picked the second storyboard, with the note that it must make sense to someone who has never seen the show. Version 1 is about 39 s (video and scene files are not in git). Waiting for the owner's opinion. Nothing posted or queued.
+- Rules added for a first episode: introduce one strange thing at a time, give a reason for it, and mark the main character clearly.
