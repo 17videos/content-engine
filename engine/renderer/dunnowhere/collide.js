@@ -19,7 +19,7 @@ function person(name,g){const out={},put=(k,P,I)=>{(out[k]??=[]).push([P,I]);};
  const L=[];for(const k in out)if(k!=='_full'){let n=0;for(const[,I]of out[k])n+=I.length;const Q=new Float32Array(n*3);let j=0;for(const[P,I]of out[k])for(const i of I){Q[j++]=P[i*3];Q[j++]=P[i*3+1];Q[j++]=P[i*3+2];}L.push(new Part(k,name,Q,null));}
  L.full=out._full.map(([P,I,k])=>new Part(k,name,P,I));return L;}
 const mesh=(name,o)=>{const L=[];o.traverse(m=>{if(m.isMesh&&!m.isInstancedMesh&&shown(m)&&!m.userData.fx&&!m.material.isShaderMaterial&&!m.material.isMeshBasicMaterial&&m.geometry.type!=='PlaneGeometry')L.push(new Part(name,name,world(m),m.geometry.index?.array));});return L;};
-export function collide({people=[],props=[],set=[],ok=()=>0,step=1}){const A=[],R={};
+export function collide({people=[],props=[],set=[],ok=()=>0,wrap=()=>true,step=1}){const A=[],R={};
  const Pp=people.filter(([,g])=>g.visible).map(([n,g])=>[n,person(n,g)]),Pr=props.filter(([,o])=>shown(o)).map(([n,o])=>[n,mesh(n,o)]),St=set.filter(([,o])=>shown(o)).map(([n,o])=>[n,mesh(n,o)]);
  const test=(a,an,b,bn)=>{if(!a.box.intersectsBox(b.box))return;const lim=ok(an,bn);if(lim===Infinity)return;const seen=new Set();for(let i=0;i<a.P.length;i+=3*step){v.set(a.P[i],a.P[i+1],a.P[i+2]);if(!b.box.containsPoint(v))continue;const key=(v.x*500|0)+','+(v.y*500|0)+','+(v.z*500|0);if(seen.has(key))continue;seen.add(key);const p=v.clone(),d=b.depth(p)*1000;if(d>lim){const k=an+' in '+bn,r=R[k]??={a:an,b:bn,mm:0,n:0};r.n++;if(d>r.mm){r.mm=d;r.at=p.toArray().map(x=>+x.toFixed(3));}}}};
  for(const[n,L]of Pp){for(const a of L){
@@ -30,4 +30,10 @@ export function collide({people=[],props=[],set=[],ok=()=>0,step=1}){const A=[],
   for(const[m,Q]of Pr)for(const b of Q)for(const c of L.full)test(b,m,c,n+'.'+c.name);
   let lo=1e9;for(const a of L)lo=Math.min(lo,a.box.min.y);if(lo<-.012)R[n+' under floor']={a:n,b:'floor',mm:-lo*1000,n:1};}
  for(const[m,Q]of Pr)for(const b of Q){for(const[s,T]of St)for(const c of T)test(b,m,c,s);for(const[m2,Q2]of Pr)if(m2!==m)for(const c of Q2)test(b,m,c,m2);}
+ // a hand that comes out of the other side of something thin: two opposite faces of the thing are inside the hand at the same spot
+ for(const[n,L]of Pp)for(const h of L)if(/^hand/.test(h.name))for(const[m,Q]of Pr)for(const b of Q){if(!wrap(n+'.'+h.name,m)||!h.box.intersectsBox(b.box))continue;const I=b.I,N=I?I.length:b.P.length/3,ix=i=>(I?I[i]:i)*3,In=[],A3=new THREE.Vector3(),B3=new THREE.Vector3(),C3=new THREE.Vector3(),T3=new THREE.Box3();
+  for(let f=0;f<N;f+=3){A3.fromArray(b.P,ix(f));B3.fromArray(b.P,ix(f+1));C3.fromArray(b.P,ix(f+2));T3.makeEmpty().expandByPoint(A3).expandByPoint(B3).expandByPoint(C3);if(!T3.intersectsBox(h.box))continue;const e1=B3.clone().sub(A3),e2=C3.clone().sub(A3),nn=e1.clone().cross(e2);if(nn.lengthSq()<1e-14)continue;nn.normalize();const k=Math.min(60,Math.max(1,Math.ceil(Math.max(e1.length(),e2.length(),B3.distanceTo(C3))/.005)));
+   for(let i=0;i<=k;i++)for(let j=0;j<=k-i;j++){const p=A3.clone().addScaledVector(e1,(i+.33)/(k+1)).addScaledVector(e2,(j+.33)/(k+1));if(h.box.containsPoint(p)&&h.depth(p)>.0008)In.push([p,nn]);}}
+  let w=0,at=null;for(let i=0;i<In.length;i++)for(let j=i+1;j<In.length;j++)if(In[i][1].dot(In[j][1])<-.75){const d=In[i][0].distanceTo(In[j][0]);if(d<.035&&d>w){w=d;at=In[i][0];}}
+  if(at)R[h.name+' pokes through '+m+n]={a:n+'.'+h.name+' POKES THROUGH',b:m,mm:w*1000,n:1,at:at.toArray().map(x=>+x.toFixed(3))};}
  return Object.values(R).map(r=>({...r,mm:+r.mm.toFixed(1)})).sort((a,b)=>b.mm-a.mm);}
