@@ -34,7 +34,7 @@ Sources: support.google.com/youtube/answer/12843009, /answer/72851, /answer/1342
 - [ ] Keep proof of the human work: owner's picks, rejected voices, storyboards, script changes. If refused, the appeal is an unlisted video under 5 minutes showing how we make it (his advice; appeal window 21 days per him).
 
 ## Action plan to 1 February 2027 (written 26 Dec 2026; proposed, waiting for the owner's yes)
-- Separate channel for the town. See Inside It stays separate and is never mixed in. An old, barely used channel the owner already owns is best; otherwise a new one.
+- Separate channel for the town. See Inside It stays separate and is never mixed in. Recommended 27 Dec: a new channel on the business Google account. The owner's old channel is their personal viewing one with no uploads or audience, so it gives no proven head start (YouTube says every Short gets a chance whatever the channel). Waiting for the owner's yes.
 - Priority: YouTube, then TikTok, then Instagram. YouTube is uploaded and scheduled in YouTube Studio (free), because all 3 free Buffer channel slots are used by See Inside It and only 10 posts can be scheduled.
 - Sun 27 Dec: owner sets up and verifies the channel. 27 to 29 Dec: owner uses it as a normal viewer. Wed 30 Dec: pilot. Sat 2 Jan: episode 2, if approved. After that 2 full episodes a week plus 1 short clip cut from them.
 - Checkpoints: 10 Jan (first four videos: stayed to watch, average percentage viewed; change one thing), 20 Jan (realistic to apply or not).
