@@ -427,3 +427,11 @@ Owner spotted Kevin's hand behind the bread roll. Before any film is shown: ever
 - Checks: collision report empty on every frame, no stray cuts or odd frames, every line heard by speech recognition. Nobody has judged the voices by ear yet.
 - Waiting for the owner: notes on the film, and approval of the new character looks in it. Not posted or queued.
 - Lesson: captions sat on the key prop in one scene, and a shadow on a fingertip looked like a hole. Zoom in on both before the full render.
+
+### 27 Dec 2026: episode 2, version 2, rough cut (waiting for the owner's verdict)
+- Version 1 was judged boring. New script approved, then a rough cut made from still pictures with mouths that move: 92 seconds, first word at 0.2 s, 24 lines picked from 16 new recordings, and the show's first original tune (made in code, no licence needed).
+- Kevin's voice now sits clearly above Brian's and moves around much more than in version 1. No "er" or "um" anywhere.
+- New sets and props: open office with double doors at the back, floor button, ceiling speakers, sandwich trolley, motorbike with sidecar.
+- **Do not start the full animation until the owner has watched the rough cut and said yes.** Nan's, the sandwich lady's and the office staff's looks are also waiting for approval.
+- To fix in the full version: hair spikes poke through the two helmets; run the every-frame collision check (not run on the rough cut).
+- Files (not in git): `engine/output/the-pay-rise-v2-rough-cut.mp4`, `engine/output/new-looks-v2.jpg`; source in `engine/output/episodes/payrise2/` (`rough.js`, `props.js`, `ep2.py`, `lines.json`, `build/`).
