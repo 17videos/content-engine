@@ -420,3 +420,10 @@ Owner spotted Kevin's hand behind the bread roll. Before any film is shown: ever
 - The owner approved one list of everything learned so far. It is now `CLAUDE.md`.
 - Two checking tools were made permanent: `engine/pipeline/check_voice.py` and `engine/pipeline/check_film.py`. Both were tested on the finished pilot.
 - Episode 2: the owner likes the story. Next: storyboard, plus designs for the new characters, for approval.
+
+## 26 Dec 2026: episode 2, first full version
+- Finished film: `engine/output/the-pay-rise-final.mp4` (full quality) and `the-pay-rise-share.mp4` (under 30 MB). 2 min 4 s, 1080x1920, 24 fps, -15.5 LUFS. Spend: $0.
+- Sources: `engine/output/episodes/payrise/` (film.js, ep.py, lines.json, voice/). Copy on the private episode shelf.
+- Checks: collision report empty on every frame, no stray cuts or odd frames, every line heard by speech recognition. Nobody has judged the voices by ear yet.
+- Waiting for the owner: notes on the film, and approval of the new character looks in it. Not posted or queued.
+- Lesson: captions sat on the key prop in one scene, and a shadow on a fingertip looked like a hole. Zoom in on both before the full render.
