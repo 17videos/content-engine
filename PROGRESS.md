@@ -1,5 +1,7 @@
 # Content Business – Progress Log
 
+**Standing rules for every episode are in `CLAUDE.md`. Read them first; they win over older notes below.**
+
 ## Status: Milestone 2 (Free prototype) – 5 test videos produced, awaiting owner review + GitHub connection
 
 ### Done
@@ -413,3 +415,8 @@ Owner spotted Kevin's hand behind the bread roll. Before any film is shown: ever
 - Disk: delete the full-size frames of finished versions before a new render. They take about 2.4 MB each and filled the disk once.
 - **Physics check, required for every film from now on:** `node engine/renderer/dunnowhere/collide.cjs cfg.json out.json workers from to step` measures how deep any hand, arm, body, prop, beard, door or wall goes into another one. The film page must offer `window.physics(t)`. A film is only sent to the owner when the report is empty over the whole film. Never exempt a pair from the check just because the parts are worn or attached: version 2 went out with a cape inside a door, a beard drifting on the face and a hand through a thin object because those pairs were exempt or too loosely limited. The tool now also reports a hand that comes out of the far side of a thin object. The tool cannot see a hand that is the wrong way round or floating next to an object, so also zoom in on every moment of contact by eye.
 - Nothing gets posted or queued without a new, clear yes.
+
+### Standing rules saved (26 Dec 2026)
+- The owner approved one list of everything learned so far. It is now `CLAUDE.md`.
+- Two checking tools were made permanent: `engine/pipeline/check_voice.py` and `engine/pipeline/check_film.py`. Both were tested on the finished pilot.
+- Episode 2: the owner likes the story. Next: storyboard, plus designs for the new characters, for approval.
