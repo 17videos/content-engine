@@ -6,6 +6,7 @@ The owner approved these on 26 Dec 2026 so that they never have to repeat them. 
 
 ## Voices
 - Conversational: a real person chatting, with ums, half-starts and uneven rhythm. Write them into the lines.
+- Thinking words ("um", "er", "so") must sound human. Any pause around them is very short. If the "er" sounds robotic, use another word or drop it (owner feedback, 27 Dec).
 - Warm, varied tone in every line. Nothing flat, robotic or read aloud.
 - A statement never goes up at the end like a question.
 - An existing character only ever speaks through a clone of the approved voice (`same_voice.py`), whatever the emotion: `kevin-relaxed`, `brian-velvet`. Never design a new voice for one line. `age_voice.py` adds the old-throat sound.
@@ -19,6 +20,7 @@ The owner approved these on 26 Dec 2026 so that they never have to repeat them. 
 - Every joke and reveal gets a held, dramatic pause. Nothing feels rushed.
 - Pauses go between lines, never inside a phrase. No gap before a name.
 - Give suspense extra time before a reveal.
+- Never boring (owner feedback on episode 2, 27 Dec). It had 59% silence and no speech for 7 seconds. Keep the talk moving, start fast, and save the one or two long silences for the biggest moments.
 - About 40 seconds is only a guide. Longer is fine when the joke needs it.
 
 ## Acting
