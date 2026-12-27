@@ -20,6 +20,8 @@ The owner approved these on 26 Dec 2026 so that they never have to repeat them. 
 - Every joke and reveal gets a held, dramatic pause. Nothing feels rushed.
 - Pauses go between lines, never inside a phrase. No gap before a name.
 - Give suspense extra time before a reveal.
+- The most important line of an episode is slow and low, with quiet before it and after it, and no music under it. If it sounds rushed, it has no impact (owner feedback, 27 Dec).
+- Music sits well under the voices: at least 20 dB quieter while anyone speaks (owner feedback, 27 Dec: it was too loud).
 - Never boring (owner feedback on episode 2, 27 Dec). It had 59% silence and no speech for 7 seconds. Keep the talk moving, start fast, and save the one or two long silences for the biggest moments.
 - About 40 seconds is only a guide. Longer is fine when the joke needs it.
 
@@ -32,6 +34,8 @@ The owner approved these on 26 Dec 2026 so that they never have to repeat them. 
 - Nothing passes through anything: hands, clothes, capes, hair, beards, doors, walls, props.
 - Attached things (beard, hair, tie, badge) stay fixed to the body and do not drift.
 - Held objects are gripped, with fingers closed around them. Nothing looks glued on or floats beside a hand.
+- Fingers and thumb visibly close round what they hold, from the first frame to the last. Check from both sides, and through the moment of picking up and putting down.
+- Every arm must really reach its target. Empty `globalThis.OUT_OF_REACH` before each pose and read it afterwards (`reach.js`): it lists each arm or leg that fell short.
 - Hands push with the palm, thumbs on the right side, no arm bent backwards.
 - A resting hand rests with the whole palm, not only the fingertips.
 - Feet and hooves stay planted. Walking looks like walking.
@@ -44,6 +48,7 @@ The owner approved these on 26 Dec 2026 so that they never have to repeat them. 
 - One clear thing to look at per shot. A stranger must understand it within a second, on a phone.
 - The place stays ordinary so the strange thing stands out. Gold light only ever means something impossible.
 - Each character and key object keeps its own colours. New character designs need the owner's approval.
+- An interview must look like one at a glance: its own plain room, a chair, a microphone and a name tag. Never next to a door in the middle of a scene (owner feedback, 27 Dec).
 - Calm, mostly still camera. One huge picture per episode.
 - Captions never cover a face, sign or prop that matters.
 

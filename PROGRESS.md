@@ -435,3 +435,12 @@ Owner spotted Kevin's hand behind the bread roll. Before any film is shown: ever
 - **Do not start the full animation until the owner has watched the rough cut and said yes.** Nan's, the sandwich lady's and the office staff's looks are also waiting for approval.
 - To fix in the full version: hair spikes poke through the two helmets; run the every-frame collision check (not run on the rough cut).
 - Files (not in git): `engine/output/the-pay-rise-v2-rough-cut.mp4`, `engine/output/new-looks-v2.jpg`; source in `engine/output/episodes/payrise2/` (`rough.js`, `props.js`, `ep2.py`, `lines.json`, `build/`).
+
+### 27 Dec 2026: episode 2, version 2, full film
+- The owner watched the rough cut and asked for the full film with fixes: conversational voices, a slower and lower punchline, a proper interview room, quieter music, a sadder Brian, and hands that really grip.
+- Hands now have a second finger joint and a moving thumb (`cast.js`). `set.grip(side, knuckle, tip, thumb)`. Shoes are two separate pieces for everyone, because one thin web joined them when the feet moved apart.
+- `reach.js` now lists every arm or leg that falls short of its target. It found a phone floating up into a hand and a palm stopping 4 cm short of a door frame. The pass-through check cannot see that kind of error, so run both.
+- Shadows on characters are softer: `PCFShadowMap` with a sun radius of 5. A hard shadow of a head looked like a dent in a shoulder.
+- Music is at least 19 dB under every line, and silent around the punchline.
+- Sources (not in git): `engine/output/episodes/payrise2/` (`anim.part.js`, `head.js`, `grip.js`, `props.js`, `ep3.py`, `lines.json`) and the private episode shelf.
+- Not posted or queued.
