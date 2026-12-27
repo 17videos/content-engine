@@ -26,6 +26,8 @@ The owner approved these on 26 Dec 2026 so that they never have to repeat them. 
 - About 40 seconds is only a guide. Longer is fine when the joke needs it.
 
 ## Acting
+- Never slow down or pitch-shift a finished voice take: the owner heard it as robotic and not the character. Record a new take in the right mood, copying from that character's own lines in the same film, and measure the single line, not the whole take.
+- Use real recordings for natural sounds like chewing, never made-up noise (it sounds like static). FSD50K on Hugging Face has them: check each clip's licence, use CC0. Time the movement to the sound.
 - Hands take about half a second to come up or go down. Faster looks jerky.
 - Reactions are small and human: a freeze, a blink, a lean, an eyebrow. Never a kids' cartoon, no flailing or jumping.
 - Faces change gently to match each line: eyebrows, eyelids, mouth corners. Nobody is blank.
