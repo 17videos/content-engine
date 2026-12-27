@@ -444,3 +444,6 @@ Owner spotted Kevin's hand behind the bread roll. Before any film is shown: ever
 - Music is at least 19 dB under every line, and silent around the punchline.
 - Sources (not in git): `engine/output/episodes/payrise2/` (`anim.part.js`, `head.js`, `grip.js`, `props.js`, `ep3.py`, `lines.json`) and the private episode shelf.
 - Not posted or queued.
+- Finished and sent 27 Dec: `engine/output/the-pay-rise-v2-final.mp4` (full quality) and `the-pay-rise-v2-share.mp4` (under 30 MB). 1 min 49 s, 1080x1920, 24 fps, -15.9 LUFS, spend $0. Waiting for the owner's verdict.
+- Hands that go from rest to a gesture in 0.2 s look jerky. Allow about half a second, and list any hand that moves more than 10 cm in one frame before the full render.
+- The cloud machine can restart right after a turn ends. Stay in the turn while a long render runs, and render only missing frames so it can carry on.

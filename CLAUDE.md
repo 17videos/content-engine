@@ -26,6 +26,7 @@ The owner approved these on 26 Dec 2026 so that they never have to repeat them. 
 - About 40 seconds is only a guide. Longer is fine when the joke needs it.
 
 ## Acting
+- Hands take about half a second to come up or go down. Faster looks jerky.
 - Reactions are small and human: a freeze, a blink, a lean, an eyebrow. Never a kids' cartoon, no flailing or jumping.
 - Faces change gently to match each line: eyebrows, eyelids, mouth corners. Nobody is blank.
 - The situation is outrageous. Kevin and Brian stay calm. Big moments come from what happens, not from overacting.
