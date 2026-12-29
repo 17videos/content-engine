@@ -462,3 +462,10 @@ Owner spotted Kevin's hand behind the bread roll. Before any film is shown: ever
 - The owner called version 4 "perfect". Taken as approval of the film and of the new looks in it. They asked for everything about it to be remembered: the general lessons are in `CLAUDE.md` under "The approved recipe", and the full version with the script and voice settings is private (`payrise2/RECIPE.md`, also in `sources.json` on the episode shelf).
 - New tool: `engine/pipeline/mood_voice.py` says a line in a character's own voice while copying the mood of another take.
 - Not posted or queued. Posting still needs a clear yes.
+
+### 29 Dec 2026: posting plan rethink (proposed, waiting for the owner's yes)
+- The owner is fine with taking See Inside It off TikTok, Instagram or everything, to put more behind Dunnowhere.
+- Recommended: let the See Inside It queue finish (last post 31 Dec, 6 pm Sydney), then swap all three free Buffer slots to Dunnowhere YouTube, TikTok and Instagram, and launch the pilot on all three on Fri 1 Jan at 6 pm. The old accounts stay online, nothing is deleted there.
+- Buffer deletes a channel's queue and its analytics when it is disconnected, and that cannot be undone. See Inside It views saved from Buffer (updated 28 Dec): YouTube 6,166 from 6 posts, Instagram 5,120 from 8, TikTok 2,571 from 8. YouTube has 7 subscribers.
+- Two See Inside It posts failed on YouTube because of posting limits: petrol pump (25 Dec) and seatbelt (28 Dec). On launch day, check that the YouTube post really went out.
+- TikTok's payments for views: most sources say Australia is not included. Not confirmed on an official page.
