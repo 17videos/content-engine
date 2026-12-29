@@ -62,6 +62,7 @@ The owner approved these on 26 Dec 2026 so that they never have to repeat them. 
 - Deadpan workplace documentary tone. Every line is at least a full sentence.
 - End on a cliffhanger or question with a viewer vote.
 - Bring in new characters slowly. The Horse never talks.
+- Later, once the show really takes off after the first few videos: add an end credit that lets viewers pick the next character (owner's idea, 29 Dec 2026). Not before. Raise it with the owner when the numbers show it, and get each new character's look and voice approved as usual.
 - Original characters and stories only. No trending sounds or memes. Search for similar work before pitching, and say what you find.
 
 ## The approved recipe (episode 2, version 4, "perfect", 29 Dec 2026)
