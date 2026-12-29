@@ -457,3 +457,8 @@ Owner spotted Kevin's hand behind the bread roll. Before any film is shown: ever
 - Changing a line is now quick: `ep3.py` moves everything after a new line by a whole number of frames, so untouched shots are reused and only the changed shots are drawn again (`payrise2/drafts/previous/map.py`).
 - 28 Dec, last: the owner's real picks were pay line D, Brian F, interview C, horse B (also saved on the picking page). Version 3 used the wrong defaults and is replaced. **Episode 2 version 4** is finished and sent: `engine/output/the-pay-rise-v4-final.mp4` and `the-pay-rise-v4-share.mp4`, 1 min 49 s, -16.1 LUFS, no collisions in the 284 redrawn frames, spend $0. Waiting for the owner's verdict. Not posted or queued.
 - Lesson: any page where the owner picks something must save the picks to its database from the start. Confirm the picks before drawing anything.
+
+### 29 Dec 2026: episode 2 approved
+- The owner called version 4 "perfect". Taken as approval of the film and of the new looks in it. They asked for everything about it to be remembered: the general lessons are in `CLAUDE.md` under "The approved recipe", and the full version with the script and voice settings is private (`payrise2/RECIPE.md`, also in `sources.json` on the episode shelf).
+- New tool: `engine/pipeline/mood_voice.py` says a line in a character's own voice while copying the mood of another take.
+- Not posted or queued. Posting still needs a clear yes.
